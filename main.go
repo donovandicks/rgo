@@ -1,13 +1,56 @@
 package main
 
 import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/danielgtaylor/huma/v2/humacli"
 )
 
-type Options struct{}
+// Options defines the available configuration options for the server.
+type Options struct {
+	Name    string `help:"Name of the API" short:"n" default:"rgo"`
+	Version string `help:"API Version" short:"v" default:"1.0.0"`
+	Port    int    `help:"Port to listen on" short:"p" default:"9000"`
+}
 
 func main() {
 	cli := humacli.New(func(hooks humacli.Hooks, opts *Options) {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+		defer stop()
+
+		mux := http.NewServeMux()
+		hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
+
+		srv := &http.Server{
+			Addr:    fmt.Sprintf(":%d", opts.Port),
+			Handler: mux,
+		}
+
+		hooks.OnStart(func() {
+			slog.Info("starting server", "port", opts.Port)
+
+			if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				slog.Error("could not start server", "error", err)
+				os.Exit(1)
+			}
+		})
+
+		hooks.OnStop(func() {
+			ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+			defer cancel()
+
+			if err := srv.Shutdown(ctx); err != nil {
+				slog.Error("shutting down server", "error", err)
+			}
+		})
 	})
 
 	cli.Run()
