@@ -1,21 +1,43 @@
 package rules
 
+import "slices"
+
 type OpName string
 
 const (
 	OpEquals    OpName = "equals"
 	OpNotEquals OpName = "notEquals"
+	OpOneOf     OpName = "oneOf"
+	OpAllOf     OpName = "allOf"
 )
 
-type OpRegistry map[OpName]func(a, b string) bool
+// TODO: Enhance type safety on operations
 
-// TODO: Operations currently only support strings. If possible,
-// this should be extended to handle more types. One of the
-// challenges here may be type assertions/casting, which may
-// carry certain performance tradeoffs.
+type OpRegistry map[OpName]func(a, b any) bool
 
 // Ops defines the implementations for a given Operation
 var Ops OpRegistry = OpRegistry{
-	OpEquals:    func(a, b string) bool { return a == b },
-	OpNotEquals: func(a, b string) bool { return a != b },
+	OpEquals:    func(a, b any) bool { return a == b },
+	OpNotEquals: func(a, b any) bool { return a != b },
+	OpOneOf: func(a, b any) bool {
+		haystack, ok := b.([]any)
+		if !ok {
+			return false
+		}
+
+		return slices.Contains(haystack, a)
+	},
+	OpAllOf: func(a, b any) bool {
+		haystack, ok := b.([]any)
+		if !ok {
+			return false
+		}
+
+		for _, e := range haystack {
+			if a != e {
+				return false
+			}
+		}
+		return true
+	},
 }
