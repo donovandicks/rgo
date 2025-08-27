@@ -22,4 +22,16 @@ func (r *RulesRoute) Register(api huma.API) {
 		},
 		FormatRule,
 	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-evaluate",
+			Method:      http.MethodPost,
+			Path:        "/evaluate",
+			Summary:     "Evaluate a rule.",
+			Tags:        []string{"rules"},
+		},
+		EvaluateRule,
+	)
 }

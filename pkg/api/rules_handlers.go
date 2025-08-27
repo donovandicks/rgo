@@ -45,3 +45,23 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 	resp.Body.Rule = string(data)
 	return resp, nil
 }
+
+type EvaluateRuleInput struct {
+	Body struct {
+		Rule rules.Rule     `json:"rule"`
+		Data map[string]any `json:"data"`
+	}
+}
+
+type EvaluateRuleOutput struct {
+	Body struct {
+		Result bool `json:"result"`
+	}
+}
+
+// EvaluateRule evaluates a single rule against a single input object.
+func EvaluateRule(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
+	resp := &EvaluateRuleOutput{}
+	resp.Body.Result = input.Body.Rule.Graph.Eval(input.Body.Data)
+	return resp, nil
+}
