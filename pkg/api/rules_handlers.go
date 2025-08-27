@@ -12,9 +12,9 @@ import (
 )
 
 type FormatRuleInput struct {
-	Body struct {
-		Format string     `json:"format" enum:"json,yaml"`
-		Rule   rules.Rule `json:"rule"`
+	Format string `query:"format" enum:"json,yaml"`
+	Body   struct {
+		Rule rules.Rule `json:"rule"`
 	}
 }
 
@@ -33,9 +33,9 @@ var formatters = map[string]func(v any) ([]byte, error){
 func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput, error) {
 	resp := &FormatRuleOutput{}
 
-	marshaler, ok := formatters[input.Body.Format]
+	marshaler, ok := formatters[input.Format]
 	if !ok {
-		return nil, huma.Error422UnprocessableEntity(fmt.Sprintf("Invalid format: '%s'", input.Body.Format))
+		return nil, huma.Error422UnprocessableEntity(fmt.Sprintf("Invalid format: '%s'", input.Format))
 	}
 
 	data, err := marshaler(input.Body.Rule)
