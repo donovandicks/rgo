@@ -12,6 +12,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/danielgtaylor/huma/v2/humacli"
+	"github.com/donovandicks/rgo/pkg/api"
 )
 
 // Options defines the available configuration options for the server.
@@ -28,6 +29,8 @@ func main() {
 
 		mux := http.NewServeMux()
 		hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
+
+		api.Register(hapi)
 
 		srv := &http.Server{
 			Addr:    fmt.Sprintf(":%d", opts.Port),

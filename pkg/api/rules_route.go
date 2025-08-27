@@ -1,0 +1,25 @@
+package api
+
+import (
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+)
+
+type RulesRoute struct{}
+
+func (r *RulesRoute) Register(api huma.API) {
+	group := huma.NewGroup(api, "/rules")
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-format",
+			Method:      http.MethodPost,
+			Path:        "/format",
+			Summary:     "Format a rule.",
+			Tags:        []string{"rules"},
+		},
+		FormatRule,
+	)
+}
