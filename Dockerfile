@@ -5,22 +5,18 @@ RUN go mod download
 
 FROM setup AS build-hc
 COPY cmd/healthcheck/ ./cmd/healthcheck/
-RUN \
-  GOEXPERIMENT=jsonv2 \
-  GOEXPERIMENT=greenteagc \
-  CGO_ENABLED=0 \
-  GOOS=linux \
-  go build -o ./healthcheck ./cmd/healthcheck/
+ENV GOOS=linux \
+    CGO_ENABLED=0 \
+    GOEXPERIMENT=jsonv2,greenteagc
+RUN go build -ldflags="-s -w" -o ./healthcheck ./cmd/healthcheck/
 
 FROM setup AS build-app
 COPY main.go .
 COPY pkg/ ./pkg/
-RUN \
-  GOEXPERIMENT=jsonv2 \
-  GOEXPERIMENT=greenteagc \
-  CGO_ENABLED=0 \
-  GOOS=linux \
-  go build -o ./main .
+ENV GOOS=linux \
+    CGO_ENABLED=0 \
+    GOEXPERIMENT=jsonv2,greenteagc
+RUN go build -ldflags="-s -w" -o ./main .
 
 FROM gcr.io/distroless/static-debian12
 WORKDIR /app
