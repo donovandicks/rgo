@@ -1,0 +1,15 @@
+services:
+
+  rule_engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "9000:9000"
+    healthcheck:
+      test:
+        ["CMD", "/app/healthcheck", "-address", "http://localhost:9000/healthz/liveness"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+
