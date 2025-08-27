@@ -8,6 +8,8 @@ import (
 	"github.com/donovandicks/rgo/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/yaml.v3"
 )
 
@@ -31,6 +33,8 @@ var formatters = map[string]func(v any) ([]byte, error){
 
 // FormatRule serializes a given rule graph in the desired format (JSON|YAML).
 func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput, error) {
+	trace.SpanFromContext(ctx).SetAttributes(attribute.String("format", input.Format))
+
 	resp := &FormatRuleOutput{}
 
 	marshaler, ok := formatters[input.Format]
