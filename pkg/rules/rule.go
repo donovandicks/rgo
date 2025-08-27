@@ -49,6 +49,6 @@
 package rules
 
 type Rule struct {
-	Name  string
-	Graph *Node
+	Name  string `json:"name" yaml:"name"`
+	Graph *Node  `json:"graph" yaml:"graph"`
 }
