@@ -8,12 +8,15 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func ExampleNode_serde_json() {
-	r := rules.Node{
-		Condition: rules.Condition{
-			Attribute: "size",
-			Operation: rules.OpEquals,
-			TestValue: "small",
+func ExampleRule_serde_json() {
+	r := rules.Rule{
+		Name: "Size Small",
+		Graph: &rules.Node{
+			Condition: rules.Condition{
+				Attribute: "size",
+				Operation: rules.OpEquals,
+				TestValue: "small",
+			},
 		},
 	}
 
@@ -22,20 +25,26 @@ func ExampleNode_serde_json() {
 
 	// Output:
 	// {
-	//   "condition": {
-	//     "attribute": "size",
-	//     "operation": "equals",
-	//     "testValue": "small"
+	//   "name": "Size Small",
+	//   "graph": {
+	//     "condition": {
+	//       "attribute": "size",
+	//       "operation": "equals",
+	//       "testValue": "small"
+	//     }
 	//   }
 	// }
 }
 
-func ExampleNode_serde_yaml() {
-	r := rules.Node{
-		Condition: rules.Condition{
-			Attribute: "size",
-			Operation: rules.OpEquals,
-			TestValue: "small",
+func ExampleRule_serde_yaml() {
+	r := rules.Rule{
+		Name: "Size Small",
+		Graph: &rules.Node{
+			Condition: rules.Condition{
+				Attribute: "size",
+				Operation: rules.OpEquals,
+				TestValue: "small",
+			},
 		},
 	}
 
@@ -43,8 +52,10 @@ func ExampleNode_serde_yaml() {
 	fmt.Println(string(bs))
 
 	// Output:
-	// condition:
-	//     attribute: size
-	//     operation: equals
-	//     testValue: small
+	// name: Size Small
+	// graph:
+	//     condition:
+	//         attribute: size
+	//         operation: equals
+	//         testValue: small
 }
