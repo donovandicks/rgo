@@ -1,5 +1,10 @@
 package rules
 
+import (
+	"fmt"
+	"slices"
+)
+
 type EdgeKind string
 
 const (
@@ -7,9 +12,13 @@ const (
 	EdgeOr  EdgeKind = "or"
 )
 
+// Edges represents the connections that one Node has with others.
 type Edges struct {
-	Kind  EdgeKind `json:"kind" yaml:"kind" enum:"and,or" dependentRequired:"nodes"`
-	Nodes []*Node  `json:"nodes" yaml:"nodes"`
+	// Kind (and|or) determines the predicate quanitifer used to
+	// evaluate the results of current node with its edges.
+	Kind EdgeKind `json:"kind" yaml:"kind" enum:"and,or" dependentRequired:"nodes"`
+	// Nodes is the list of nodes that the current node has an edge with.
+	Nodes []*Node `json:"nodes" yaml:"nodes"`
 }
 
 // Count returns the number of nodes mapped by the current `Edges` object
@@ -20,14 +29,31 @@ type Node struct {
 	Edges     *Edges    `json:"edges,omitempty" yaml:"edges,omitempty"`
 }
 
+// HasEdges returns true if the current node has at least 1 edge.
 func (n *Node) HasEdges() bool {
 	return n.Edges != nil && n.Edges.Count() > 0
 }
 
+// Eval traverses the graph, evaluating the condition at each
+// node against the given data.
 func (n *Node) Eval(data map[string]any) bool {
 	currResult := n.Condition.Eval(data)
+	if !n.HasEdges() {
+		return currResult
+	}
 
-	// TODO: Traverse the graph
+	edgeResults := make([]bool, n.Edges.Count())
+	for i, edge := range n.Edges.Nodes {
+		edgeResults[i] = edge.Eval(data)
+	}
 
-	return currResult
+	switch kind := n.Edges.Kind; kind {
+	case EdgeAnd:
+		return currResult && !slices.Contains(edgeResults, false)
+	case EdgeOr:
+		return currResult && slices.Contains(edgeResults, true)
+	default:
+		// Unreachable
+		panic(fmt.Sprintf("unknown EdgeKind '%v'", kind))
+	}
 }
