@@ -9,6 +9,7 @@ type Route interface {
 
 var routes []Route = []Route{
 	new(RulesRoute),
+	new(HealthRoute),
 }
 
 func Register(api huma.API) {
