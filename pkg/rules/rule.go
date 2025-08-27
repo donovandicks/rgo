@@ -64,3 +64,15 @@ type Node struct {
 	Condition Condition `json:"condition" yaml:"condition"`
 	Edges     *Edges    `json:"edges,omitempty" yaml:"edges,omitempty"`
 }
+
+func (n *Node) HasEdges() bool {
+	return n.Edges != nil && n.Edges.Count() > 0
+}
+
+func (n *Node) Eval(data map[string]any) bool {
+	currResult := n.Condition.Eval(data)
+
+	// TODO: Traverse the graph
+
+	return currResult
+}
