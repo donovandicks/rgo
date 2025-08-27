@@ -1,4 +1,19 @@
 services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    environment:
+      - GF_PATHS_DATA=/data/grafana
+    ports:
+      - 3004:3000 # User Interface
+      - 3100:3100 # Loki
+      - 4040:4040 # Pyroscope
+      - 4317:4317 # gRPC endpoint
+      - 4318:4318 # HTTP endpoint
+    volumes:
+      - "${PWD}/lgtm/grafana:/data/grafana"
+      - "${PWD}/lgtm/prometheus:/data/prometheus"
+      - "${PWD}/lgtm/loki:/data/loki"
+      - "${PWD}/lgtm/pyroscope:/data/pyroscope"
 
   rule_engine:
     build:
@@ -6,6 +21,12 @@ services:
       dockerfile: Dockerfile
     ports:
       - "9000:9000"
+    environment:
+      OTEL_SERVICE_NAME: rule_engine
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_EXPORTER_PYROSCOPE_ENDPOINT: http://lgtm:4040
+      OTEL_RESOURCE_ATTRIBUTES: service.name=rule_engine
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
     healthcheck:
       test:
         ["CMD", "/app/healthcheck", "-address", "http://localhost:9000/healthz/liveness"]
