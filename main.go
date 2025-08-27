@@ -24,6 +24,18 @@ type Options struct {
 	Port    int    `help:"Port to listen on" short:"p" default:"9000"`
 }
 
+func makeServer(opts *Options) *http.Server {
+	mux := http.NewServeMux()
+	hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
+	hapi.UseMiddleware(api.LoggingMiddleware)
+	api.Register(hapi)
+
+	return &http.Server{
+		Addr:    fmt.Sprintf(":%d", opts.Port),
+		Handler: mux,
+	}
+}
+
 func main() {
 	cli := humacli.New(func(hooks humacli.Hooks, opts *Options) {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -35,15 +47,7 @@ func main() {
 			os.Exit(1)
 		}
 
-		mux := http.NewServeMux()
-		hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
-
-		api.Register(hapi)
-
-		srv := &http.Server{
-			Addr:    fmt.Sprintf(":%d", opts.Port),
-			Handler: mux,
-		}
+		srv := makeServer(opts)
 
 		hooks.OnStart(func() {
 			slog.Info("starting server", "port", opts.Port)
