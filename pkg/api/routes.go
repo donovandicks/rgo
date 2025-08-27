@@ -3,13 +3,15 @@ package api
 
 import "github.com/danielgtaylor/huma/v2"
 
+// Route defines a logical grouping of HTTP endpoints.
 type Route interface {
+	// Register accepts a huma.API and registers HTTP endpoints on the API.
 	Register(api huma.API)
 }
 
 var routes []Route = []Route{
-	new(RulesRoute),
 	new(HealthRoute),
+	new(RulesRoute),
 }
 
 func Register(api huma.API) {
