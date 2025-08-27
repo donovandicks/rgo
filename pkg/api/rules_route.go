@@ -20,7 +20,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Format a rule.",
 			Tags:        []string{"rules"},
 		},
-		FormatRule,
+		TraceRoute("format rule", FormatRule),
 	)
 
 	huma.Register(
@@ -32,6 +32,6 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Evaluate a rule.",
 			Tags:        []string{"rules"},
 		},
-		EvaluateRule,
+		TraceRoute("evaluate rule", EvaluateRule),
 	)
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/danielgtaylor/huma/v2/humacli"
+	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/pkg/api"
 )
 
@@ -26,6 +28,12 @@ func main() {
 	cli := humacli.New(func(hooks humacli.Hooks, opts *Options) {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 		defer stop()
+
+		otelShutdown, err := o11y.SetupOTelSDK(ctx)
+		if err != nil {
+			slog.Error("setting up OTel SDK", "error", err)
+			os.Exit(1)
+		}
 
 		mux := http.NewServeMux()
 		hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
@@ -50,7 +58,9 @@ func main() {
 			ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 			defer cancel()
 
-			if err := srv.Shutdown(ctx); err != nil {
+			err := otelShutdown(ctx)
+			err = errors.Join(err, srv.Shutdown(ctx))
+			if err != nil {
 				slog.Error("shutting down server", "error", err)
 			}
 		})

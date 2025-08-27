@@ -13,6 +13,7 @@ RUN go build -ldflags="-s -w" -o ./healthcheck ./cmd/healthcheck/
 FROM setup AS build-app
 COPY main.go .
 COPY pkg/ ./pkg/
+COPY internal/ ./internal/
 ENV GOOS=linux \
     CGO_ENABLED=0 \
     GOEXPERIMENT=jsonv2,greenteagc
