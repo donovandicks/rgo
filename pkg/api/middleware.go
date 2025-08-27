@@ -7,6 +7,9 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
+// LoggingMiddleware logs a debug message when receiving requests and after completing them.
+//
+// Requests to paths beginning with `/healthz` are excluded to reduce noise.
 func LoggingMiddleware(ctx huma.Context, next func(huma.Context)) {
 	path := ctx.Operation().Path
 	if strings.HasPrefix(path, "/healthz") {
