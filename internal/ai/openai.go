@@ -2,10 +2,14 @@ package ai
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/openai/openai-go"
 	"github.com/openai/openai-go/responses"
 	"github.com/openai/openai-go/shared"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 )
 
 type OpenAIAgent struct {
@@ -15,15 +19,17 @@ type OpenAIAgent struct {
 	reasoningLevel ReasoningLevel
 	responseSchema *responses.ResponseFormatJSONSchemaJSONSchema
 	systemPrompt   string
+	tracingEnabled bool
 }
 
-func NewOpenAIAgent(opts *AgentOptions) (*OpenAIAgent, error) {
+func NewOpenAIAgent(opts *AgentOptions) (Agent, error) {
 	agent := &OpenAIAgent{
 		client:         openai.NewClient(),
 		model:          opts.Model,
 		name:           opts.Name,
 		reasoningLevel: opts.ReasoningLevel,
 		systemPrompt:   opts.SystemPrompt,
+		tracingEnabled: opts.TracingEnabled,
 	}
 
 	if opts.ResponseSchema != nil {
@@ -46,7 +52,19 @@ func (a *OpenAIAgent) Name() string {
 	return a.name
 }
 
+func (a *OpenAIAgent) Provider() Provider {
+	return ProviderOpenAI
+}
+
 func (a *OpenAIAgent) Run(ctx context.Context, prompt string) (string, error) {
+	var traceCtx context.Context
+	var span trace.Span
+	if a.tracingEnabled {
+		traceCtx, span = startAgentTrace(ctx, a, prompt)
+		defer span.End()
+		ctx = traceCtx
+	}
+
 	params := responses.ResponseNewParams{
 		Model:        a.model,
 		Instructions: openai.String(a.systemPrompt),
@@ -71,10 +89,22 @@ func (a *OpenAIAgent) Run(ctx context.Context, prompt string) (string, error) {
 	}
 
 	response, err := a.client.Responses.New(ctx, params)
+	if span != nil {
+		usage, _ := json.Marshal(response.Usage)
+		span.SetAttributes(attribute.String("usage", string(usage)))
+	}
+
 	if err != nil {
+		if span != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, err.Error())
+		}
 		return "", err
 	}
 
 	output := response.OutputText()
+	if span != nil {
+		span.SetAttributes(attribute.String("output", output))
+	}
 	return output, nil
 }

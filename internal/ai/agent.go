@@ -38,6 +38,8 @@ type Agent interface {
 	Model() string
 	// Name returns the given name of the agent.
 	Name() string
+	// Provider returns the current provider of the AI model.
+	Provider() Provider
 	// Run executes the agent using the given prompt.
 	Run(context.Context, string) (string, error)
 }
@@ -54,6 +56,7 @@ type AgentOptions struct {
 	ReasoningLevel ReasoningLevel
 	ResponseSchema *ResponseSchema
 	SystemPrompt   string
+	TracingEnabled bool
 }
 
 type AgentBuilder struct {
@@ -93,6 +96,11 @@ func (b *AgentBuilder) WithResponseSchema(name, description string, schema map[s
 
 func (b *AgentBuilder) WithSystemPrompt(prompt string) *AgentBuilder {
 	b.Options.SystemPrompt = prompt
+	return b
+}
+
+func (b *AgentBuilder) WithTracing(enabled bool) *AgentBuilder {
+	b.Options.TracingEnabled = enabled
 	return b
 }
 
