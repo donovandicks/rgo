@@ -70,7 +70,7 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 	resp := &EvaluateRuleOutput{}
 	resp.Body.Result = input.Body.Rule.Graph.Eval(input.Body.Data)
 
-	if input.Explain {
+	if r.explainer == nil && input.Explain {
 		r.ExplainRuleResult(ctx, input.Body.Rule.Graph, input.Body.Data, resp.Body.Result)
 	}
 
