@@ -61,7 +61,8 @@ type EvaluateRuleInput struct {
 
 type EvaluateRuleOutput struct {
 	Body struct {
-		Result bool `json:"result"`
+		Result      bool   `json:"result"`
+		Explanation string `json:"explanation,omitempty"`
 	}
 }
 
@@ -70,8 +71,13 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 	resp := &EvaluateRuleOutput{}
 	resp.Body.Result = input.Body.Rule.Graph.Eval(input.Body.Data)
 
-	if r.explainer == nil && input.Explain {
-		r.ExplainRuleResult(ctx, input.Body.Rule.Graph, input.Body.Data, resp.Body.Result)
+	if r.explainer != nil && input.Explain {
+		explanation, err := r.ExplainRuleResult(ctx, input.Body.Rule.Graph, input.Body.Data, resp.Body.Result)
+		if err != nil {
+			slog.Error("failed to explain eval result", "error", err)
+			explanation = "Could not explain conclusion"
+		}
+		resp.Body.Explanation = explanation
 	}
 
 	return resp, nil

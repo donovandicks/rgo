@@ -1,6 +1,10 @@
 package agents
 
-import "github.com/donovandicks/rgo/internal/ai"
+import (
+	"os"
+
+	"github.com/donovandicks/rgo/internal/ai"
+)
 
 const explainerPrompt = `
 <role>You are a helpful assistant.</role>
@@ -20,5 +24,6 @@ func NewExplainerAgent() (ai.Agent, error) {
 		WithName("rule-explainer").
 		WithReasoningLevel(ai.ReasoningMedium).
 		WithSystemPrompt(explainerPrompt).
+		WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true").
 		Build(ai.ProviderOpenAI)
 }
