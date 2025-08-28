@@ -122,6 +122,10 @@ type ExplainRuleOutput struct {
 func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (*ExplainRuleOutput, error) {
 	resp := &ExplainRuleOutput{}
 
+	if r.explainer == nil {
+		return nil, huma.Error400BadRequest("AI features not enabled")
+	}
+
 	reason, err := r.ExplainRuleMeaning(ctx, &input.Body.Rule)
 	if err != nil {
 		slog.ErrorContext(ctx, "explaining the meaning of the rule", "error", err)

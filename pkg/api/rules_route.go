@@ -3,7 +3,6 @@ package api
 import (
 	"log/slog"
 	"net/http"
-	"os"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/donovandicks/rgo/internal/ai"
@@ -15,10 +14,12 @@ type RulesRoute struct {
 }
 
 func NewRulesRoute() *RulesRoute {
+	route := &RulesRoute{}
+
 	explainerAgent, err := agents.NewExplainerAgent()
 	if err != nil {
 		slog.Error("failed to construct explainer agent", "error", err)
-		os.Exit(1)
+		return route
 	}
 
 	return &RulesRoute{
