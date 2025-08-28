@@ -24,6 +24,7 @@ services:
     environment:
       LOG_LEVEL: DEBUG
       OPENAI_API_KEY: ${OPENAI_API_KEY}
+      AGENT_TRACING_ENABLED: true
       OTEL_SERVICE_NAME: rule_engine
       OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
       OTEL_EXPORTER_PYROSCOPE_ENDPOINT: http://lgtm:4040
