@@ -11,6 +11,7 @@ import (
 
 type RulesRoute struct {
 	explainer ai.Agent
+	generator ai.Agent
 }
 
 func NewRulesRoute() *RulesRoute {
@@ -21,10 +22,16 @@ func NewRulesRoute() *RulesRoute {
 		slog.Error("failed to construct explainer agent", "error", err)
 		return route
 	}
+	route.explainer = explainerAgent
 
-	return &RulesRoute{
-		explainer: explainerAgent,
+	generatorAgent, err := agents.NewGeneratorAgent()
+	if err != nil {
+		slog.Error("failed to construct generator agent", "error", err)
+		return route
 	}
+	route.generator = generatorAgent
+
+	return route
 }
 
 func (r *RulesRoute) Register(api huma.API) {
@@ -64,5 +71,17 @@ func (r *RulesRoute) Register(api huma.API) {
 			Tags:        []string{"rules"},
 		},
 		TraceRoute("explain rule", r.ExplainRule),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-generate",
+			Method:      http.MethodPost,
+			Path:        "/generate",
+			Summary:     "Generate a rule.",
+			Tags:        []string{"rules"},
+		},
+		TraceRoute("generate rule", r.GenerateRule),
 	)
 }

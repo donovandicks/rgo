@@ -10,6 +10,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/yaml.v3"
 )
@@ -74,7 +75,7 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 	if r.explainer != nil && input.Explain {
 		explanation, err := r.ExplainRuleResult(ctx, input.Body.Rule.Graph, input.Body.Data, resp.Body.Result)
 		if err != nil {
-			slog.Error("failed to explain eval result", "error", err)
+			slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
 			explanation = "Could not explain conclusion"
 		}
 		resp.Body.Explanation = explanation
@@ -125,14 +126,21 @@ type ExplainRuleOutput struct {
 /// which is naturally obvious. Context around what the 'Gold Team' is in an organization, what it
 /// does, or who is in it may lead to a more useful explanation.
 
+// ExplainRule asks an LLM to explain in plain language what the given rule is
+// intended to capture.
 func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (*ExplainRuleOutput, error) {
 	resp := &ExplainRuleOutput{}
 
 	if r.explainer == nil {
-		return nil, huma.Error400BadRequest("AI features not enabled")
+		return nil, huma.Error403Forbidden("AI features not enabled")
 	}
 
-	reason, err := r.ExplainRuleMeaning(ctx, &input.Body.Rule)
+	ruleJSON, _ := json.Marshal(input.Body.Rule)
+	prompt := fmt.Sprintf(`
+<system-msg>Explain what logic the given rule represents.</system-msg>
+<rule>%s<rule>
+`, ruleJSON)
+	reason, err := r.explainer.Run(ctx, prompt)
 	if err != nil {
 		slog.ErrorContext(ctx, "explaining the meaning of the rule", "error", err)
 		return nil, huma.Error500InternalServerError("Internal Server Error")
@@ -142,15 +150,45 @@ func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (
 	return resp, nil
 }
 
-// ExplainRuleMeaning asks an LLM to explain what a given rule means in plain English.
-func (r *RulesRoute) ExplainRuleMeaning(ctx context.Context, rule *rules.Node) (string, error) {
-	ruleJSON, _ := json.Marshal(rule)
+type GenerateRuleInput struct {
+	Body struct {
+		Prompt string `json:"prompt"`
+	}
+}
+
+type GenerateRuleOutput struct {
+	Body struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput) (*GenerateRuleOutput, error) {
+	span := trace.SpanFromContext(ctx)
+	resp := &GenerateRuleOutput{}
+
+	if r.generator == nil {
+		return nil, huma.Error403Forbidden("AI features not enabled")
+	}
 
 	prompt := fmt.Sprintf(`
-<system-msg>Explain what logic the given rule represents.</system-msg>
-<rule>%s<rule>
-`, ruleJSON)
+<system-msg>The user has provided the following request to generate a rule.</system-msg>
+<user-msg>%s</user-msg>
+		`, input.Body.Prompt)
 
-	reason, err := r.explainer.Run(ctx, prompt)
-	return reason, err
+	ruleJSON, err := r.generator.Run(ctx, prompt)
+	if err != nil {
+		span.SetStatus(codes.Error, err.Error())
+		span.RecordError(err)
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	var rule rules.Rule
+	if err := json.Unmarshal([]byte(ruleJSON), &rule); err != nil {
+		span.SetStatus(codes.Error, err.Error())
+		span.RecordError(err)
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	resp.Body.Rule = rule
+	return resp, nil
 }
