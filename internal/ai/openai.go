@@ -89,7 +89,7 @@ func (a *OpenAIAgent) Run(ctx context.Context, prompt string) (string, error) {
 	}
 
 	response, err := a.client.Responses.New(ctx, params)
-	if span != nil {
+	if span != nil && response != nil {
 		usage, _ := json.Marshal(response.Usage)
 		span.SetAttributes(attribute.String("usage", string(usage)))
 	}
