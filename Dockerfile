@@ -4,20 +4,18 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 FROM setup AS build-hc
+COPY Makefile .
 COPY cmd/healthcheck/ ./cmd/healthcheck/
-ENV GOOS=linux \
-    CGO_ENABLED=0 \
-    GOEXPERIMENT=jsonv2,greenteagc
-RUN go build -ldflags="-s -w" -o ./healthcheck ./cmd/healthcheck/
+ENV GOOS=linux
+RUN make build_hc
 
 FROM setup AS build-app
+COPY Makefile .
 COPY main.go .
 COPY pkg/ ./pkg/
 COPY internal/ ./internal/
-ENV GOOS=linux \
-    CGO_ENABLED=0 \
-    GOEXPERIMENT=jsonv2,greenteagc
-RUN go build -ldflags="-s -w" -o ./main .
+ENV GOOS=linux
+RUN make build_main
 
 FROM gcr.io/distroless/static-debian12
 WORKDIR /app
