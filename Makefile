@@ -2,10 +2,13 @@
 
 .EXPORT_ALL_VARIABLES:
 
-.PHONY: build build_main build_hc test
+.PHONY: test build_hc build_main build build_docker compose_up compose_down
 
 CGO_ENABLED = 0
 GOEXPERIMENT = jsonv2,greenteagc
+
+test:
+	go test -v ./...
 
 build_hc:
 	go build -ldflags="-s -w" -o ./dist/healthcheck ./cmd/healthcheck/
@@ -15,5 +18,11 @@ build_main:
 
 build: build_hc build_main
 
-test:
-	go test -v ./...
+build_docker:
+	docker buildx bake
+
+compose_up:
+	COMPOSE_BAKE=true docker compose up --build -d --wait
+
+compose_down:
+	docker compose down --remove-orphans
