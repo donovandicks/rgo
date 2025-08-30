@@ -15,6 +15,21 @@ services:
       - "${PWD}/lgtm/loki:/data/loki"
       - "${PWD}/lgtm/pyroscope:/data/pyroscope"
 
+  db:
+    image: postgres:17
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: password
+    volumes:
+      - ${PWD}/postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   rgo:
     build:
       context: .
@@ -22,9 +37,16 @@ services:
     ports:
       - "9000:9000"
     environment:
+      # APP CONFIG
       LOG_LEVEL: DEBUG
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       AGENT_TRACING_ENABLED: true
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: rgo
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: rgo
+      # OTEL CONFIG
       OTEL_SERVICE_NAME: rgo
       OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
       OTEL_EXPORTER_PYROSCOPE_ENDPOINT: http://lgtm:4040

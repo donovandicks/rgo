@@ -2,12 +2,20 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
+	"gorm.io/gorm"
 )
 
-type HealthRoute struct{}
+type HealthRoute struct {
+	db *gorm.DB
+}
+
+func NewHealthRoute(db *gorm.DB) *HealthRoute {
+	return &HealthRoute{db}
+}
 
 type LivenessInput struct{}
 
@@ -55,6 +63,18 @@ func (r *HealthRoute) Register(api huma.API) {
 		},
 		func(ctx context.Context, input *ReadinessInput) (*ReadinessOutput, error) {
 			resp := &ReadinessOutput{}
+
+			sqlDB, err := r.db.DB()
+			if err != nil {
+				slog.Error("failed to acquire sql db handle", "error", err)
+				return nil, huma.Error500InternalServerError("Internal Server Error")
+			}
+
+			if err := sqlDB.PingContext(ctx); err != nil {
+				slog.Error("failed to ping db", "error", err)
+				return nil, huma.Error500InternalServerError("Internal Server Error")
+			}
+
 			resp.Body.Status = "ok"
 			return resp, nil
 		},

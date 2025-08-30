@@ -1,7 +1,10 @@
 // Package api defines all of the HTTP API routes and handlers.
 package api
 
-import "github.com/danielgtaylor/huma/v2"
+import (
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/donovandicks/rgo/internal/db"
+)
 
 // Route defines a logical grouping of HTTP endpoints.
 type Route interface {
@@ -10,7 +13,7 @@ type Route interface {
 }
 
 var routes []Route = []Route{
-	new(HealthRoute),
+	NewHealthRoute(db.Client),
 	NewRulesRoute(),
 }
 
