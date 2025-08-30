@@ -25,8 +25,8 @@ import (
 )
 
 var (
-	Tracer = otel.Tracer("rule_engine")
-	Logger = otelslog.NewLogger("rule_engine")
+	Tracer = otel.Tracer("rgo")
+	Logger = otelslog.NewLogger("rgo")
 )
 
 // SetupOTelSDK bootstraps the OpenTelemetry pipeline.
