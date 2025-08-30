@@ -29,3 +29,7 @@ go.work.sum
 
 # LGTM stack
 lgtm/
+
+# Binaries
+main
+healthcheck
