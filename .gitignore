@@ -31,5 +31,4 @@ go.work.sum
 lgtm/
 
 # Binaries
-main
-healthcheck
+dist/

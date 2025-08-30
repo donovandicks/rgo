@@ -19,8 +19,8 @@ RUN make build_main
 
 FROM gcr.io/distroless/static-debian12
 WORKDIR /app
-COPY --from=build-hc /app/healthcheck ./healthcheck
-COPY --from=build-app /app/main ./main
+COPY --from=build-hc /app/dist/healthcheck ./healthcheck
+COPY --from=build-app /app/dist/main ./main
 EXPOSE 9000
 ENTRYPOINT ["./main"]
 
