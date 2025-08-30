@@ -4,8 +4,8 @@
 
 .PHONY: build build_main build_hc test
 
-CGO_ENABLED=0
-GOEXPERIMENT=jsonv2,greenteagc
+CGO_ENABLED = 0
+GOEXPERIMENT = jsonv2,greenteagc
 
 build_hc:
 	go build -ldflags="-s -w" -o ./healthcheck ./cmd/healthcheck/
