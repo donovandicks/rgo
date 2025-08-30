@@ -2,7 +2,7 @@
 
 .EXPORT_ALL_VARIABLES:
 
-.PHONY: test build_hc build_main build build_docker compose_up compose_down
+.PHONY: test build_hc build_main build docker_build compose_up compose_down
 
 CGO_ENABLED = 0
 GOEXPERIMENT = jsonv2,greenteagc
@@ -18,7 +18,7 @@ build_main:
 
 build: build_hc build_main
 
-build_docker:
+docker_build:
 	docker buildx bake
 
 compose_up:
