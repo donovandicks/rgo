@@ -80,10 +80,14 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 		return nil, err
 	}
 
+	hash := r.GenerateHash()
+	id := hash[:12]
+
 	return &db.Rule{
+		ID:   id,
 		Name: r.Name,
 		Rule: datatypes.JSON(graphJSON),
-		Hash: r.GenerateHash(),
+		Hash: hash,
 	}, nil
 }
 

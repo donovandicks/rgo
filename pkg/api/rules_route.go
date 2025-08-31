@@ -116,7 +116,7 @@ func (r *RulesRoute) Register(api huma.API) {
 		huma.Operation{
 			OperationID: "rules-get",
 			Method:      http.MethodGet,
-			Path:        "/{name}",
+			Path:        "/{id}",
 			Summary:     "Get a rule from the database.",
 			Tags:        []string{"rules"},
 		},

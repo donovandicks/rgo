@@ -197,7 +197,7 @@ type SaveRuleInput struct {
 
 type SaveRuleOutput struct {
 	Body struct {
-		ID uint `json:"id"`
+		ID string `json:"id"`
 	}
 }
 
@@ -247,7 +247,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 }
 
 type GetRuleInput struct {
-	Name string `path:"name"`
+	ID string `path:"id" minLength:"12" maxLength:"12"`
 }
 
 type GetRuleOutput struct {
@@ -257,7 +257,7 @@ type GetRuleOutput struct {
 }
 
 func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRuleOutput, error) {
-	ruleORM, err := gorm.G[db.Rule](r.db).Where(&db.Rule{Name: input.Name}).First(ctx)
+	ruleORM, err := gorm.G[db.Rule](r.db).Where(&db.Rule{ID: input.ID}).First(ctx)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, huma.Error404NotFound("Rule not found")
