@@ -1,3 +1,4 @@
+// Package ai defines all LLM/AI related operations.
 package ai
 
 import (
