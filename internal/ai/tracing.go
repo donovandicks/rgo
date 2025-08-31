@@ -17,6 +17,7 @@ func startAgentTrace(ctx context.Context, a Agent, input string) (context.Contex
 			attribute.String("provider", string(a.Provider())),
 			attribute.String("model", a.Model()),
 			attribute.String("input", input),
+			attribute.String("agent", a.Name()),
 		),
 	)
 }
