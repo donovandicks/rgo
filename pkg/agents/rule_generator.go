@@ -79,9 +79,11 @@ const (
 func NewGeneratorAgent() (ai.Agent, error) {
 	return ai.NewAgentBuilder().
 		WithModel("gpt-5").
+		WithName("rule-generator").
+		WithProvider(ai.ProviderOpenAI).
 		WithReasoningLevel(ai.ReasoningMedium).
 		WithResponseSchema("rule_schema", "The desired schema of the generated rule", rules.RuleSchema()).
 		WithSystemPrompt(generatorPrompt).
 		WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true").
-		Build(ai.ProviderOpenAI)
+		Build()
 }

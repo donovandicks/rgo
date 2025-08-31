@@ -22,8 +22,9 @@ func NewExplainerAgent() (ai.Agent, error) {
 	return ai.NewAgentBuilder().
 		WithModel("gpt-5").
 		WithName("rule-explainer").
+		WithProvider(ai.ProviderOpenAI).
 		WithReasoningLevel(ai.ReasoningMedium).
 		WithSystemPrompt(explainerPrompt).
 		WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true").
-		Build(ai.ProviderOpenAI)
+		Build()
 }

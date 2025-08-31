@@ -3,8 +3,9 @@ package ai
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"log/slog"
+	"slices"
 
 	_ "github.com/joho/godotenv/autoload"
 )
@@ -14,6 +15,8 @@ type Provider string
 const (
 	ProviderOpenAI Provider = "openai"
 )
+
+var Providers []Provider = []Provider{ProviderOpenAI}
 
 // Role defines the source of the message in an AI chat.
 type Role string
@@ -54,6 +57,7 @@ type ResponseSchema struct {
 type AgentOptions struct {
 	Model          string
 	Name           string
+	Provider       Provider
 	ReasoningLevel ReasoningLevel
 	ResponseSchema *ResponseSchema
 	SystemPrompt   string
@@ -77,6 +81,11 @@ func (b *AgentBuilder) WithName(name string) *AgentBuilder {
 
 func (b *AgentBuilder) WithModel(model string) *AgentBuilder {
 	b.Options.Model = model
+	return b
+}
+
+func (b *AgentBuilder) WithProvider(provider Provider) *AgentBuilder {
+	b.Options.Provider = provider
 	return b
 }
 
@@ -105,13 +114,34 @@ func (b *AgentBuilder) WithTracing(enabled bool) *AgentBuilder {
 	return b
 }
 
-func (b *AgentBuilder) Build(provider Provider) (Agent, error) {
-	slog.Debug("building AI agent", "provider", provider)
-	switch provider {
+func (b *AgentBuilder) Validate() error {
+	if b.Options.Name == "" {
+		return NewInvalidAgentOptionError("Name", "agent name cannot be empty")
+	}
+
+	if b.Options.Provider == "" || !slices.Contains(Providers, b.Options.Provider) {
+		return NewInvalidAgentOptionError("Provider", fmt.Sprintf("'%s' is not a valid provider", b.Options.Provider))
+	}
+
+	if b.Options.SystemPrompt == "" {
+		return NewInvalidAgentOptionError("System Prompt", "system prompt cannot be empty")
+	}
+
+	return nil
+}
+
+func (b *AgentBuilder) Build() (Agent, error) {
+	slog.Debug("validating AI agent options", "options", b.Options)
+	if err := b.Validate(); err != nil {
+		return nil, err
+	}
+
+	slog.Debug("building AI agent", "provider", b.Options.Provider)
+	switch b.Options.Provider {
 	case ProviderOpenAI:
 		return NewOpenAIAgent(b.Options)
 	default:
 		// Unreachable
-		return nil, errors.New("received invalid model provider")
+		panic(fmt.Sprintf("'%s' is not a valid provider", b.Options.Provider))
 	}
 }
