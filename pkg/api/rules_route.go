@@ -110,4 +110,16 @@ func (r *RulesRoute) Register(api huma.API) {
 		},
 		TraceRoute("save rule", r.SaveRule),
 	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-get",
+			Method:      http.MethodGet,
+			Path:        "/{name}",
+			Summary:     "Get a rule from the database.",
+			Tags:        []string{"rules"},
+		},
+		TraceRoute("get rule", r.GetRule),
+	)
 }

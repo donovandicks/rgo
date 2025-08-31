@@ -87,3 +87,8 @@ func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 
 	return r, nil
 }
+
+func FromORM(rule *db.Rule) (*Rule, error) {
+	r := &Rule{}
+	return r.FromORM(rule)
+}

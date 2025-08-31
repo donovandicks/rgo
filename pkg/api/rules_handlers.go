@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 
@@ -241,8 +242,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	resp := &ListRuleOutput{}
 	resp.Body.Rules = make([]*rules.Rule, len(results))
 	for i, ruleORM := range results {
-		ruleDTO := &rules.Rule{}
-		_, err := ruleDTO.FromORM(&ruleORM)
+		ruleDTO, err := rules.FromORM(&ruleORM)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("Internal Server Error")
 		}
@@ -250,5 +250,33 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 		resp.Body.Rules[i] = ruleDTO
 	}
 
+	return resp, nil
+}
+
+type GetRuleInput struct {
+	Name string `path:"name"`
+}
+
+type GetRuleOutput struct {
+	Body struct {
+		Rule *rules.Rule `json:"rule"`
+	}
+}
+
+func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRuleOutput, error) {
+	ruleORM, err := gorm.G[db.Rule](r.db).Where(&db.Rule{Name: input.Name}).First(ctx)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, huma.Error404NotFound("Rule not found")
+		}
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	resp := &GetRuleOutput{}
+	ruleDTO, err := rules.FromORM(&ruleORM)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+	resp.Body.Rule = ruleDTO
 	return resp, nil
 }
