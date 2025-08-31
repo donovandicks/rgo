@@ -58,7 +58,7 @@ import (
 type Rule struct {
 	Name  string `json:"name" yaml:"name"`
 	Graph *Node  `json:"graph" yaml:"graph"`
-	Hash  string `json:"hash" yaml:"hash" required:"false"`
+	Hash  string `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"`
 }
 
 // Eval executes the rule graph against the given data.

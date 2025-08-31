@@ -84,7 +84,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Generate a rule.",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("generate rule", r.GenerateRule),
+		TraceRoute("generate rule", r.GenerateRule, WithInput[GenerateRuleInput, GenerateRuleOutput]()),
 	)
 
 	huma.Register(
