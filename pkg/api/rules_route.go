@@ -7,15 +7,17 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/donovandicks/rgo/internal/ai"
 	"github.com/donovandicks/rgo/pkg/agents"
+	"gorm.io/gorm"
 )
 
 type RulesRoute struct {
 	explainer ai.Agent
 	generator ai.Agent
+	db        *gorm.DB
 }
 
-func NewRulesRoute() *RulesRoute {
-	route := &RulesRoute{}
+func NewRulesRoute(db *gorm.DB) *RulesRoute {
+	route := &RulesRoute{db: db}
 
 	explainerAgent, err := agents.NewExplainerAgent()
 	if err != nil {
@@ -83,5 +85,29 @@ func (r *RulesRoute) Register(api huma.API) {
 			Tags:        []string{"rules"},
 		},
 		TraceRoute("generate rule", r.GenerateRule),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-list",
+			Method:      http.MethodGet,
+			Path:        "/",
+			Summary:     "List rules.",
+			Tags:        []string{"rules"},
+		},
+		TraceRoute("list rules", r.ListRules),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-save",
+			Method:      http.MethodPost,
+			Path:        "/",
+			Summary:     "Save a rule to the database.",
+			Tags:        []string{"rules"},
+		},
+		TraceRoute("save rule", r.SaveRule),
 	)
 }

@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/pkg/rules"
+	"gorm.io/gorm"
 
 	"github.com/danielgtaylor/huma/v2"
 	"go.opentelemetry.io/otel/attribute"
@@ -164,7 +166,6 @@ type GenerateRuleOutput struct {
 
 func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput) (*GenerateRuleOutput, error) {
 	span := trace.SpanFromContext(ctx)
-	resp := &GenerateRuleOutput{}
 
 	if r.generator == nil {
 		return nil, huma.Error403Forbidden("AI features not enabled")
@@ -189,6 +190,65 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 		return nil, huma.Error500InternalServerError("Internal Server Error")
 	}
 
+	resp := &GenerateRuleOutput{}
 	resp.Body.Rule = rule
+	return resp, nil
+}
+
+type SaveRuleInput struct {
+	Body struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+type SaveRuleOutput struct {
+	Body struct {
+		ID uint `json:"id"`
+	}
+}
+
+func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveRuleOutput, error) {
+	orm, err := input.Body.Rule.ToORM()
+	if err != nil {
+		return nil, huma.Error400BadRequest("Invalid Rule")
+	}
+
+	if err = gorm.G[db.Rule](r.db).Create(ctx, orm); err != nil {
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	resp := &SaveRuleOutput{}
+	resp.Body.ID = orm.ID
+	return resp, nil
+}
+
+type ListRuleInput struct {
+	// TODO: Add filters
+}
+
+type ListRuleOutput struct {
+	Body struct {
+		Rules []*rules.Rule `json:"rules"`
+	}
+}
+
+func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRuleOutput, error) {
+	results, err := gorm.G[db.Rule](r.db).Find(ctx)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	resp := &ListRuleOutput{}
+	resp.Body.Rules = make([]*rules.Rule, len(results))
+	for i, ruleORM := range results {
+		ruleDTO := &rules.Rule{}
+		_, err := ruleDTO.FromORM(&ruleORM)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("Internal Server Error")
+		}
+
+		resp.Body.Rules[i] = ruleDTO
+	}
+
 	return resp, nil
 }

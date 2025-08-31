@@ -13,8 +13,8 @@ type Route interface {
 }
 
 var routes []Route = []Route{
-	NewHealthRoute(db.Client),
-	NewRulesRoute(),
+	NewHealthRoute(db.Client()),
+	NewRulesRoute(db.Client()),
 }
 
 func Register(api huma.API) {
