@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/donovandicks/rgo/internal/env"
 	otelpyroscope "github.com/grafana/otel-profiling-go"
 	"github.com/grafana/pyroscope-go"
 	"go.opentelemetry.io/contrib/bridges/otelslog"
@@ -95,8 +96,26 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 		Logger.ErrorContext(ctx, "otel runtime instrumentation failed:", slog.Any("error", err))
 	}
 	slog.SetDefault(Logger)
-
+	slog.SetLogLoggerLevel(getLogLevel())
 	return
+}
+
+func getLogLevel() slog.Level {
+	envLevel := env.GetEnvOr("LOG_LEVEL", "DEBUG")
+	switch envLevel {
+	case "ERROR":
+		return slog.LevelError
+	case "WARN":
+		fallthrough
+	case "WARNING":
+		return slog.LevelWarn
+	case "DEBUG":
+		return slog.LevelDebug
+	case "INFO":
+		fallthrough
+	default:
+		return slog.LevelInfo
+	}
 }
 
 func newPropagator() propagation.TextMapPropagator {
