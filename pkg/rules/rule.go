@@ -58,11 +58,19 @@ import (
 type Rule struct {
 	Name  string `json:"name" yaml:"name"`
 	Graph *Node  `json:"graph" yaml:"graph"`
+	Hash  string `json:"hash" yaml:"hash" required:"false"`
 }
 
 // Eval executes the rule graph against the given data.
 func (r *Rule) Eval(data map[string]any) bool {
 	return r.Graph.Eval(data)
+}
+
+// GenerateHash generates a hash of the rule graph that can be used to compare
+// two rules for equivalence. If two Rules have equal hashes, their
+// conditions are equivalent.
+func (r *Rule) GenerateHash() string {
+	return r.Graph.hash(make(map[*Node]string))
 }
 
 // ToORM converts the current Rule object into the Gorm model for a Rule.
@@ -75,12 +83,14 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 	return &db.Rule{
 		Name: r.Name,
 		Rule: datatypes.JSON(graphJSON),
+		Hash: r.GenerateHash(),
 	}, nil
 }
 
 // FromORM converst a given Gorm Rule into the API model for a Rule.
 func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 	r.Name = rule.Name
+	r.Hash = rule.Hash
 	if err := json.Unmarshal(rule.Rule, &r.Graph); err != nil {
 		return nil, err
 	}

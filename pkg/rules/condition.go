@@ -1,5 +1,11 @@
 package rules
 
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+)
+
 // Condition defines an individual condition in a rule.
 type Condition struct {
 	// Attribute is the name of a specific field to search for the test value
@@ -8,6 +14,8 @@ type Condition struct {
 	Operation OpName `json:"operation" yaml:"operation" enum:"equals,notEquals,oneOf,anyOf"`
 	// TestValue is the desired value to compare against the actual value
 	TestValue any `json:"testValue" yaml:"testValue"`
+
+	hash string
 }
 
 // NewCondition creates a new Condition from the given parameters.
@@ -27,4 +35,13 @@ func (c *Condition) Eval(data map[string]any) bool {
 	fn := Ops[c.Operation]
 	actual := data[c.Attribute]
 	return fn(actual, c.TestValue)
+}
+
+func (c *Condition) Hash() string {
+	if c.hash == "" {
+		hasher := sha256.New()
+		fmt.Fprintf(hasher, "%s_%s_%v", c.Attribute, string(c.Operation), c.TestValue)
+		c.hash = hex.EncodeToString(hasher.Sum(nil))
+	}
+	return c.hash
 }
