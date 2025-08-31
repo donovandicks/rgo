@@ -13,7 +13,6 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/yaml.v3"
 )
@@ -146,7 +145,7 @@ func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (
 	reason, err := r.explainer.Run(ctx, prompt)
 	if err != nil {
 		slog.ErrorContext(ctx, "explaining the meaning of the rule", "error", err)
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 
 	resp.Body.Explanation = reason
@@ -166,8 +165,6 @@ type GenerateRuleOutput struct {
 }
 
 func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput) (*GenerateRuleOutput, error) {
-	span := trace.SpanFromContext(ctx)
-
 	if r.generator == nil {
 		return nil, huma.Error403Forbidden("AI features not enabled")
 	}
@@ -179,16 +176,12 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 
 	ruleJSON, err := r.generator.Run(ctx, prompt)
 	if err != nil {
-		span.SetStatus(codes.Error, err.Error())
-		span.RecordError(err)
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 
 	var rule rules.Rule
 	if err := json.Unmarshal([]byte(ruleJSON), &rule); err != nil {
-		span.SetStatus(codes.Error, err.Error())
-		span.RecordError(err)
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 
 	resp := &GenerateRuleOutput{}
@@ -215,7 +208,7 @@ func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveR
 	}
 
 	if err = gorm.G[db.Rule](r.db).Create(ctx, orm); err != nil {
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 
 	resp := &SaveRuleOutput{}
@@ -236,7 +229,7 @@ type ListRuleOutput struct {
 func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRuleOutput, error) {
 	results, err := gorm.G[db.Rule](r.db).Find(ctx)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 
 	resp := &ListRuleOutput{}
@@ -244,7 +237,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	for i, ruleORM := range results {
 		ruleDTO, err := rules.FromORM(&ruleORM)
 		if err != nil {
-			return nil, huma.Error500InternalServerError("Internal Server Error")
+			return nil, NewInternalServerError(ctx, err)
 		}
 
 		resp.Body.Rules[i] = ruleDTO
@@ -269,13 +262,13 @@ func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRule
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, huma.Error404NotFound("Rule not found")
 		}
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 
 	resp := &GetRuleOutput{}
 	ruleDTO, err := rules.FromORM(&ruleORM)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("Internal Server Error")
+		return nil, NewInternalServerError(ctx, err)
 	}
 	resp.Body.Rule = ruleDTO
 	return resp, nil
