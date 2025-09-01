@@ -9,12 +9,12 @@ import (
 
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/pkg/rules"
-	"gorm.io/gorm"
 
 	"github.com/danielgtaylor/huma/v2"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/yaml.v3"
+	"gorm.io/gorm"
 )
 
 type FormatRuleInput struct {
@@ -227,7 +227,8 @@ type ListRuleOutput struct {
 }
 
 func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRuleOutput, error) {
-	results, err := gorm.G[db.Rule](r.db).Find(ctx)
+	var results []db.Rule
+	err := r.db.Unscoped().WithContext(ctx).Model(&results).Find(&results).Error
 	if err != nil {
 		return nil, NewInternalServerError(ctx, err)
 	}
@@ -257,7 +258,8 @@ type GetRuleOutput struct {
 }
 
 func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRuleOutput, error) {
-	ruleORM, err := gorm.G[db.Rule](r.db).Where(&db.Rule{ID: input.ID}).First(ctx)
+	var ruleORM db.Rule
+	err := r.db.Unscoped().WithContext(ctx).Where(&db.Rule{ID: input.ID}).First(&ruleORM).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, huma.Error404NotFound("Rule not found")
@@ -271,5 +273,38 @@ func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRule
 		return nil, NewInternalServerError(ctx, err)
 	}
 	resp.Body.Rule = ruleDTO
+	return resp, nil
+}
+
+type DisableRuleInput struct {
+	ID        string `path:"id" minLength:"12" maxLength:"12"`
+	Permanent bool   `query:"permanent" doc:"Permanently disabling a rule is a hard deletion from the database" required:"false"`
+}
+
+type DisableRuleOutput struct {
+	Body struct {
+		Disabled bool `json:"disabled"`
+	}
+}
+
+func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (*DisableRuleOutput, error) {
+	filter := db.Rule{ID: input.ID}
+
+	var err error
+	if input.Permanent {
+		err = r.db.Unscoped().WithContext(ctx).Where(&filter).Delete(&filter).Error
+	} else {
+		_, err = gorm.G[db.Rule](r.db).Where(&filter).Delete(ctx)
+	}
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, huma.Error404NotFound("Rule not found")
+		}
+		return nil, NewInternalServerError(ctx, err)
+	}
+
+	resp := &DisableRuleOutput{}
+	resp.Body.Disabled = true
 	return resp, nil
 }

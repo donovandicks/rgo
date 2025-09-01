@@ -56,9 +56,11 @@ import (
 )
 
 type Rule struct {
-	Name  string `json:"name" yaml:"name"`
-	Graph *Node  `json:"graph" yaml:"graph"`
-	Hash  string `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"`
+	ID     string `json:"id,omitempty" yaml:"id,omitempty"`
+	Active *bool  `json:"active,omitempty" yaml:"active,omitempty"`
+	Name   string `json:"name" yaml:"name"`
+	Graph  *Node  `json:"graph" yaml:"graph"`
+	Hash   string `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"`
 }
 
 // Eval executes the rule graph against the given data.
@@ -93,6 +95,9 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 
 // FromORM converst a given Gorm Rule into the API model for a Rule.
 func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
+	r.ID = rule.ID
+	isActive := !rule.DeletedAt.Valid
+	r.Active = &isActive
 	r.Name = rule.Name
 	r.Hash = rule.Hash
 	if err := json.Unmarshal(rule.Rule, &r.Graph); err != nil {
