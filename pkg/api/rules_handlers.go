@@ -112,6 +112,8 @@ func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (
 	return resp, nil
 }
 
+// GenerateRule accepts a prompt from the user and forwards it to the LLM
+// to generate a rule satisfying the described requirements.
 func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput) (*GenerateRuleOutput, error) {
 	if r.generator == nil {
 		return nil, huma.Error403Forbidden("AI features not enabled")
@@ -137,6 +139,7 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 	return resp, nil
 }
 
+// SaveRule stores the given rule in the database.
 func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveRuleOutput, error) {
 	orm, err := input.Body.Rule.ToORM()
 	if err != nil {
@@ -152,6 +155,7 @@ func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveR
 	return resp, nil
 }
 
+// ListRules returns rules currently stored in the database.
 func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRuleOutput, error) {
 	var results []db.Rule
 	err := r.db.Unscoped().WithContext(ctx).Model(&results).Find(&results).Error
@@ -173,6 +177,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	return resp, nil
 }
 
+// GetRule retrieves a rule from the database by the given ID.
 func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRuleOutput, error) {
 	var ruleORM db.Rule
 	err := r.db.Unscoped().WithContext(ctx).Where(&db.Rule{ID: input.ID}).First(&ruleORM).Error
@@ -192,6 +197,8 @@ func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRule
 	return resp, nil
 }
 
+// DisableRule soft-deletes a rule from the database, or removes it entirely if
+// the permanent flag is set.
 func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (*DisableRuleOutput, error) {
 	filter := db.Rule{ID: input.ID}
 
