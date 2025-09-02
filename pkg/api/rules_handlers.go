@@ -17,19 +17,6 @@ import (
 	"gorm.io/gorm"
 )
 
-type FormatRuleInput struct {
-	Format string `query:"format" enum:"json,yaml"`
-	Body   struct {
-		Rule rules.Rule `json:"rule"`
-	}
-}
-
-type FormatRuleOutput struct {
-	Body struct {
-		Rule string `json:"rule"`
-	}
-}
-
 var formatters = map[string]func(v any) ([]byte, error){
 	"json": json.Marshal,
 	"yaml": yaml.Marshal,
@@ -52,21 +39,6 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 	}
 	resp.Body.Rule = string(data)
 	return resp, nil
-}
-
-type EvaluateRuleInput struct {
-	Explain bool `query:"explain"`
-	Body    struct {
-		Rule rules.Rule     `json:"rule"`
-		Data map[string]any `json:"data"`
-	}
-}
-
-type EvaluateRuleOutput struct {
-	Body struct {
-		Result      bool   `json:"result"`
-		Explanation string `json:"explanation,omitempty"`
-	}
 }
 
 // EvaluateRule evaluates a single rule against a single input object.
@@ -102,18 +74,6 @@ func (r *RulesRoute) ExplainRuleResult(ctx context.Context, rule *rules.Node, da
 	)
 
 	return r.explainer.Run(ctx, prompt)
-}
-
-type ExplainRuleInput struct {
-	Body struct {
-		Rule rules.Node `json:"rule"`
-	}
-}
-
-type ExplainRuleOutput struct {
-	Body struct {
-		Explanation string `json:"explanation"`
-	}
 }
 
 /// TODO: Including context when explaining the rule will help the resulting
@@ -152,18 +112,6 @@ func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (
 	return resp, nil
 }
 
-type GenerateRuleInput struct {
-	Body struct {
-		Prompt string `json:"prompt"`
-	}
-}
-
-type GenerateRuleOutput struct {
-	Body struct {
-		Rule rules.Rule `json:"rule"`
-	}
-}
-
 func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput) (*GenerateRuleOutput, error) {
 	if r.generator == nil {
 		return nil, huma.Error403Forbidden("AI features not enabled")
@@ -189,18 +137,6 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 	return resp, nil
 }
 
-type SaveRuleInput struct {
-	Body struct {
-		Rule rules.Rule `json:"rule"`
-	}
-}
-
-type SaveRuleOutput struct {
-	Body struct {
-		ID string `json:"id"`
-	}
-}
-
 func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveRuleOutput, error) {
 	orm, err := input.Body.Rule.ToORM()
 	if err != nil {
@@ -214,16 +150,6 @@ func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveR
 	resp := &SaveRuleOutput{}
 	resp.Body.ID = orm.ID
 	return resp, nil
-}
-
-type ListRuleInput struct {
-	// TODO: Add filters
-}
-
-type ListRuleOutput struct {
-	Body struct {
-		Rules []*rules.Rule `json:"rules"`
-	}
 }
 
 func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRuleOutput, error) {
@@ -247,16 +173,6 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	return resp, nil
 }
 
-type GetRuleInput struct {
-	ID string `path:"id" minLength:"12" maxLength:"12"`
-}
-
-type GetRuleOutput struct {
-	Body struct {
-		Rule *rules.Rule `json:"rule"`
-	}
-}
-
 func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRuleOutput, error) {
 	var ruleORM db.Rule
 	err := r.db.Unscoped().WithContext(ctx).Where(&db.Rule{ID: input.ID}).First(&ruleORM).Error
@@ -274,17 +190,6 @@ func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRule
 	}
 	resp.Body.Rule = ruleDTO
 	return resp, nil
-}
-
-type DisableRuleInput struct {
-	ID        string `path:"id" minLength:"12" maxLength:"12"`
-	Permanent bool   `query:"permanent" doc:"Permanently disabling a rule is a hard deletion from the database" required:"false"`
-}
-
-type DisableRuleOutput struct {
-	Body struct {
-		Disabled bool `json:"disabled"`
-	}
 }
 
 func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (*DisableRuleOutput, error) {

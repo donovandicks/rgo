@@ -1,0 +1,98 @@
+package api
+
+import "github.com/donovandicks/rgo/pkg/rules"
+
+type FormatRuleInput struct {
+	Format string `query:"format" enum:"json,yaml"`
+	Body   struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+type FormatRuleOutput struct {
+	Body struct {
+		Rule string `json:"rule"`
+	}
+}
+
+type EvaluateRuleInput struct {
+	Explain bool `query:"explain"`
+	Body    struct {
+		Rule rules.Rule     `json:"rule"`
+		Data map[string]any `json:"data"`
+	}
+}
+
+type EvaluateRuleOutput struct {
+	Body struct {
+		Result      bool   `json:"result"`
+		Explanation string `json:"explanation,omitempty"`
+	}
+}
+
+type ExplainRuleInput struct {
+	Body struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+type ExplainRuleOutput struct {
+	Body struct {
+		Explanation string `json:"explanation"`
+	}
+}
+
+type GenerateRuleInput struct {
+	Body struct {
+		Prompt string `json:"prompt"`
+	}
+}
+
+type GenerateRuleOutput struct {
+	Body struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+type SaveRuleInput struct {
+	Body struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+type SaveRuleOutput struct {
+	Body struct {
+		ID string `json:"id" minLength:"12" maxLength:"12"`
+	}
+}
+
+type ListRuleInput struct {
+	// TODO: Add filters
+}
+
+type ListRuleOutput struct {
+	Body struct {
+		Rules []*rules.Rule `json:"rules"`
+	}
+}
+
+type GetRuleInput struct {
+	ID string `path:"id" minLength:"12" maxLength:"12"`
+}
+
+type GetRuleOutput struct {
+	Body struct {
+		Rule *rules.Rule `json:"rule"`
+	}
+}
+
+type DisableRuleInput struct {
+	ID        string `path:"id" minLength:"12" maxLength:"12"`
+	Permanent bool   `query:"permanent" doc:"Permanently disabling a rule is a hard deletion from the database" required:"false"`
+}
+
+type DisableRuleOutput struct {
+	Body struct {
+		Disabled bool `json:"disabled"`
+	}
+}
