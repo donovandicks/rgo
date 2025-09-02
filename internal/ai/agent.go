@@ -38,14 +38,10 @@ const (
 )
 
 type Agent interface {
-	// Model returns the name of the underlying model used by the agent.
-	Model() string
-	// Name returns the given name of the agent.
-	Name() string
-	// Provider returns the current provider of the AI model.
-	Provider() Provider
-	// Run executes the agent using the given prompt.
-	Run(context.Context, string) (string, error)
+	Model() string                               // Model returns the name of the underlying model used by the agent.
+	Name() string                                // Name returns the given name of the agent.
+	Provider() Provider                          // Provider returns the current provider of the AI model.
+	Run(context.Context, string) (string, error) // Run executes the agent using the given prompt.
 }
 
 type ResponseSchema struct {
@@ -55,13 +51,13 @@ type ResponseSchema struct {
 }
 
 type AgentOptions struct {
-	Model          string
-	Name           string
-	Provider       Provider
-	ReasoningLevel ReasoningLevel
-	ResponseSchema *ResponseSchema
-	SystemPrompt   string
-	TracingEnabled bool
+	Model          string          // The LLM model for the agent.
+	Name           string          // The name of the agent.
+	Provider       Provider        // The upstream provider of the model.
+	ReasoningLevel ReasoningLevel  // Level of reasoning effort for the model. May not be applicable for all models and providers.
+	ResponseSchema *ResponseSchema // The JSON Schema for structured responses, if desired.
+	SystemPrompt   string          // The original system prompt for the agent.
+	TracingEnabled bool            // Enable tracing of agent interactions by capturing chat messages.
 }
 
 type AgentBuilder struct {
@@ -114,6 +110,7 @@ func (b *AgentBuilder) WithTracing(enabled bool) *AgentBuilder {
 	return b
 }
 
+// Validate verifies that all required options have been configured with valid options.
 func (b *AgentBuilder) Validate() error {
 	if b.Options.Name == "" {
 		return NewInvalidAgentOptionError("Name", "agent name cannot be empty")
@@ -130,6 +127,9 @@ func (b *AgentBuilder) Validate() error {
 	return nil
 }
 
+// Build constructs an Agent with the configured options on the builder instance.
+//
+// Calls Validate as part of the build process.
 func (b *AgentBuilder) Build() (Agent, error) {
 	slog.Debug("validating AI agent options", "options", b.Options)
 	if err := b.Validate(); err != nil {
