@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/donovandicks/rgo/internal/env"
+
 	otelpyroscope "github.com/grafana/otel-profiling-go"
 	"github.com/grafana/pyroscope-go"
 	"go.opentelemetry.io/contrib/bridges/otelslog"
@@ -26,8 +27,10 @@ import (
 )
 
 var (
-	Tracer = otel.Tracer("rgo")
-	Logger = otelslog.NewLogger("rgo")
+	serviceName = env.GetEnvOr("OTEL_SERVICE_NAME", "rgo")
+
+	Tracer = otel.Tracer(serviceName)
+	logger = otelslog.NewLogger(serviceName)
 )
 
 // SetupOTelSDK bootstraps the OpenTelemetry pipeline.
@@ -93,9 +96,9 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 
 	err = runtime.Start(runtime.WithMinimumReadMemStatsInterval(time.Second))
 	if err != nil {
-		Logger.ErrorContext(ctx, "otel runtime instrumentation failed:", slog.Any("error", err))
+		logger.ErrorContext(ctx, "otel runtime instrumentation failed", "error", err)
 	}
-	slog.SetDefault(Logger)
+	slog.SetDefault(logger)
 	slog.SetLogLoggerLevel(getLogLevel())
 	return
 }
@@ -174,14 +177,9 @@ func startProfiler() (*pyroscope.Profiler, error) {
 		return nil, errors.New("profiler missing server address")
 	}
 
-	appName := os.Getenv("OTEL_SERVICE_NAME")
-	if appName == "" {
-		return nil, errors.New("profiler missing service name")
-	}
-
-	slog.Debug("starting profiler", "appName", appName)
+	slog.Debug("starting profiler", "serviceName", serviceName)
 	return pyroscope.Start(pyroscope.Config{
-		ApplicationName: appName,
+		ApplicationName: serviceName,
 		ServerAddress:   addr,
 		Logger:          pyroscope.StandardLogger,
 	})
