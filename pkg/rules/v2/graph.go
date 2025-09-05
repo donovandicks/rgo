@@ -6,68 +6,6 @@ import (
 	"slices"
 )
 
-type EdgeKind int
-
-const (
-	EdgeKindUnset EdgeKind = iota
-	EdgeKindAnd
-	EdgeKindOr
-)
-
-var edgeKindNames = map[EdgeKind]string{
-	EdgeKindUnset: "",
-	EdgeKindAnd:   "and",
-	EdgeKindOr:    "or",
-}
-
-func (ek EdgeKind) String() string { return edgeKindNames[ek] }
-
-func (ek EdgeKind) MarshalJSON() ([]byte, error) { return json.Marshal(ek.String()) }
-
-type OpCode int
-
-const (
-	OpCodeEquals OpCode = iota
-	OpCodeNotEquals
-)
-
-var opCodeNames = map[OpCode]string{
-	OpCodeEquals:    "equals",
-	OpCodeNotEquals: "notEquals",
-}
-
-var opCodeFuncs = map[OpCode]func(a, b any) bool{
-	OpCodeEquals:    func(a, b any) bool { return a == b },
-	OpCodeNotEquals: func(a, b any) bool { return a != b },
-}
-
-func (oc OpCode) String() string { return opCodeNames[oc] }
-
-func (oc OpCode) MarshalJSON() ([]byte, error) { return json.Marshal(oc.String()) }
-
-func (oc OpCode) Apply(a, b any) bool { return opCodeFuncs[oc](a, b) }
-
-type Condition struct {
-	Attribute string `json:"attribute"`
-	Operation OpCode `json:"operation"`
-	TestValue any    `json:"testValue"`
-}
-
-func (c Condition) Apply(data map[string]any) bool {
-	targetValue := data[c.Attribute]
-	return c.Operation.Apply(c.TestValue, targetValue)
-}
-
-type Node struct {
-	Condition Condition
-	EdgeKind  EdgeKind
-	Edges     map[int]struct{}
-}
-
-func (n Node) Evaluate(data map[string]any) bool {
-	return n.Condition.Apply(data)
-}
-
 type Graph struct {
 	Nodes []Node
 }
@@ -133,6 +71,25 @@ func (g *Graph) serialize(nodes []Node) *nodeJSON {
 	return rootJSON
 }
 
+func (g *Graph) deserialize(node *nodeJSON) int {
+	parent := g.AddNode(node.Condition)
+	for _, edge := range node.Edges {
+		child := g.deserialize(edge)
+		g.AddEdge(parent, child, node.EdgeKind)
+	}
+	return parent
+}
+
 func (g *Graph) MarshalJSON() ([]byte, error) {
 	return json.Marshal(graphJSON{Graph: g.serialize(g.Nodes)})
+}
+
+func (g *Graph) UnmarshalJSON(data []byte) error {
+	var graphJSON graphJSON
+	if err := json.Unmarshal(data, &graphJSON); err != nil {
+		return err
+	}
+
+	g.deserialize(graphJSON.Graph)
+	return nil
 }
