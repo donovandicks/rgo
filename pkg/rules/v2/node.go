@@ -49,8 +49,3 @@ func (n Node) Hash(nodes []Node) string {
 	slices.Sort(hashes)
 	return strings.Join(hashes, "_")
 }
-
-func (g *Graph) Hash() string {
-	root := g.Nodes[0]
-	return root.Hash(g.Nodes)
-}

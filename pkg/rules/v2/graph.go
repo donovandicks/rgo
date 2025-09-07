@@ -93,3 +93,8 @@ func (g *Graph) UnmarshalJSON(data []byte) error {
 	g.deserialize(graphJSON.Graph)
 	return nil
 }
+
+func (g *Graph) Hash() string {
+	root := g.Nodes[0]
+	return root.Hash(g.Nodes)
+}

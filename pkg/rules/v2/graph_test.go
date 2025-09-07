@@ -109,23 +109,104 @@ func TestGraphUnmarshal(t *testing.T) {
 }
 
 func TestGraphHash(t *testing.T) {
-	graph1 := v2.Graph{}
-	{
-		parent := graph1.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
-		child := graph1.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
-		subChild := graph1.AddNode(v2.Condition{Attribute: "department", Operation: v2.OpCodeEquals, TestValue: "Engineering"})
-		graph1.AddEdge(parent, child, v2.EdgeKindAnd)
-		graph1.AddEdge(child, subChild, v2.EdgeKindAnd)
+	cases := map[string]struct {
+		makeGraphs  func() (v2.Graph, v2.Graph)
+		shouldEqual bool
+	}{
+		"idential graphs": {
+			shouldEqual: true,
+			makeGraphs: func() (v2.Graph, v2.Graph) {
+				graph1 := v2.Graph{}
+				{
+					parent := graph1.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					child := graph1.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					graph1.AddEdge(parent, child, v2.EdgeKindAnd)
+				}
+
+				graph2 := v2.Graph{}
+				{
+					parent := graph2.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					child := graph2.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					graph2.AddEdge(parent, child, v2.EdgeKindAnd)
+				}
+
+				return graph1, graph2
+			},
+		},
+		"swapped levels": {
+			shouldEqual: true,
+			makeGraphs: func() (v2.Graph, v2.Graph) {
+				graph1 := v2.Graph{}
+				{
+					parent := graph1.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					child := graph1.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					graph1.AddEdge(parent, child, v2.EdgeKindAnd)
+				}
+
+				graph2 := v2.Graph{}
+				{
+					parent := graph2.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					child := graph2.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					graph2.AddEdge(parent, child, v2.EdgeKindAnd)
+				}
+
+				return graph1, graph2
+			},
+		},
+		"unordered edges": {
+			shouldEqual: true,
+			makeGraphs: func() (v2.Graph, v2.Graph) {
+				graph1 := v2.Graph{}
+				{
+					parent := graph1.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					child := graph1.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					child2 := graph1.AddNode(v2.Condition{Attribute: "department", Operation: v2.OpCodeNotEquals, TestValue: "Engineering"})
+					graph1.AddEdge(parent, child, v2.EdgeKindAnd)
+					graph1.AddEdge(parent, child2, v2.EdgeKindAnd)
+				}
+
+				graph2 := v2.Graph{}
+				{
+					parent := graph2.AddNode(v2.Condition{Attribute: "department", Operation: v2.OpCodeNotEquals, TestValue: "Engineering"})
+					child := graph2.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					child2 := graph2.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					graph2.AddEdge(parent, child, v2.EdgeKindAnd)
+					graph2.AddEdge(parent, child2, v2.EdgeKindAnd)
+				}
+
+				return graph1, graph2
+			},
+		},
+		"unordered levels": {
+			shouldEqual: false,
+			makeGraphs: func() (v2.Graph, v2.Graph) {
+				graph1 := v2.Graph{}
+				{
+					parent := graph1.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					child := graph1.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					child2 := graph1.AddNode(v2.Condition{Attribute: "department", Operation: v2.OpCodeNotEquals, TestValue: "Engineering"})
+					graph1.AddEdge(parent, child, v2.EdgeKindAnd)
+					graph1.AddEdge(child, child2, v2.EdgeKindAnd)
+				}
+
+				graph2 := v2.Graph{}
+				{
+					parent := graph2.AddNode(v2.Condition{Attribute: "department", Operation: v2.OpCodeNotEquals, TestValue: "Engineering"})
+					child := graph2.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
+					child2 := graph2.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
+					graph2.AddEdge(parent, child, v2.EdgeKindAnd)
+					graph2.AddEdge(child, child2, v2.EdgeKindAnd)
+				}
+
+				return graph1, graph2
+			},
+		},
 	}
 
-	graph2 := v2.Graph{}
-	{
-		parent := graph2.AddNode(v2.Condition{Attribute: "title", Operation: v2.OpCodeNotEquals, TestValue: "Manager"})
-		child := graph2.AddNode(v2.Condition{Attribute: "department", Operation: v2.OpCodeEquals, TestValue: "Engineering"})
-		subChild := graph2.AddNode(v2.Condition{Attribute: "team", Operation: v2.OpCodeEquals, TestValue: "Gold Team"})
-		graph2.AddEdge(parent, child, v2.EdgeKindAnd)
-		graph2.AddEdge(child, subChild, v2.EdgeKindAnd)
+	for tName, tc := range cases {
+		t.Run(tName, func(t *testing.T) {
+			graph1, graph2 := tc.makeGraphs()
+			assert.Equal(t, tc.shouldEqual, graph1.Hash() == graph2.Hash())
+		})
 	}
-
-	assert.Equal(t, graph1.Hash(), graph2.Hash())
 }
