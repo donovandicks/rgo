@@ -1,6 +1,8 @@
 package api
 
-import "github.com/donovandicks/rgo/pkg/rules"
+import (
+	"github.com/donovandicks/rgo/pkg/rules"
+)
 
 type FormatRuleInput struct {
 	Format string `query:"format" enum:"json,yaml"`

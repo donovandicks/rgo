@@ -44,10 +44,10 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 // EvaluateRule evaluates a single rule against a single input object.
 func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
 	resp := &EvaluateRuleOutput{}
-	resp.Body.Result = input.Body.Rule.Graph.Eval(input.Body.Data)
+	resp.Body.Result = input.Body.Rule.Eval(input.Body.Data)
 
 	if r.explainer != nil && input.Explain {
-		explanation, err := r.ExplainRuleResult(ctx, input.Body.Rule.Graph, input.Body.Data, resp.Body.Result)
+		explanation, err := r.ExplainRuleResult(ctx, &input.Body.Rule, input.Body.Data, resp.Body.Result)
 		if err != nil {
 			slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
 			explanation = "Could not explain conclusion"
@@ -60,7 +60,7 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 
 // ExplainRuleResult asks an LLM to explain why a given result was reached from
 // applying the rule to the data.
-func (r *RulesRoute) ExplainRuleResult(ctx context.Context, rule *rules.Node, data map[string]any, conclusion bool) (string, error) {
+func (r *RulesRoute) ExplainRuleResult(ctx context.Context, rule *rules.Rule, data map[string]any, conclusion bool) (string, error) {
 	ruleJSON, _ := json.Marshal(rule)
 	dataJSON, _ := json.Marshal(data)
 	prompt := fmt.Sprintf(`
