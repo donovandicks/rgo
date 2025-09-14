@@ -20,15 +20,19 @@ type FormatRuleOutput struct {
 type EvaluateRuleInput struct {
 	Explain bool `query:"explain"`
 	Body    struct {
-		Rule rules.Rule     `json:"rule"`
-		Data map[string]any `json:"data"`
+		Rules []rules.Rule   `json:"rules"`
+		Data  map[string]any `json:"data"`
 	}
+}
+
+type EvaluateResult struct {
+	Passed      bool   `json:"passed"`
+	Explanation string `json:"explanation,omitempy"`
 }
 
 type EvaluateRuleOutput struct {
 	Body struct {
-		Result      bool   `json:"result"`
-		Explanation string `json:"explanation,omitempty"`
+		Results []*EvaluateResult `json:"results"`
 	}
 }
 

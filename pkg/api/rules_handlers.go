@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sync"
 
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/pkg/rules"
@@ -41,18 +42,37 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 	return resp, nil
 }
 
-// EvaluateRule evaluates a single rule against a single input object.
+// EvaluateRule evaluates one or more rules against a single input object.
 func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
 	resp := &EvaluateRuleOutput{}
-	resp.Body.Result = input.Body.Rule.Eval(input.Body.Data)
 
-	if r.explainer != nil && input.Explain {
-		explanation, err := r.ExplainRuleResult(ctx, &input.Body.Rule, input.Body.Data, resp.Body.Result)
-		if err != nil {
-			slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
-			explanation = "Could not explain conclusion"
-		}
-		resp.Body.Explanation = explanation
+	var wg sync.WaitGroup
+	results := make(chan *EvaluateResult)
+	for _, rule := range input.Body.Rules {
+		wg.Go(func() {
+			result := &EvaluateResult{}
+			result.Passed = rule.Eval(input.Body.Data)
+
+			if r.explainer != nil && input.Explain {
+				explanation, err := r.ExplainRuleResult(ctx, &rule, input.Body.Data, result.Passed)
+				if err != nil {
+					slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
+					explanation = "Could not explain conclusion"
+				}
+				result.Explanation = explanation
+			}
+
+			results <- result
+		})
+	}
+
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	for result := range results {
+		resp.Body.Results = append(resp.Body.Results, result)
 	}
 
 	return resp, nil
