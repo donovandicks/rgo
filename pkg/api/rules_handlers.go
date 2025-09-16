@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"runtime"
 
+	"github.com/donovandicks/rgo/internal/ai"
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/pkg/rules"
 
@@ -88,15 +89,15 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 func (r *RulesRoute) ExplainRuleResult(ctx context.Context, rule *rules.Rule, data map[string]any, conclusion bool) (string, error) {
 	ruleJSON, _ := json.Marshal(rule)
 	dataJSON, _ := json.Marshal(data)
-	prompt := fmt.Sprintf(`
-<system-msg>Explain how the result is dervied from the given rule and input data.</system-msg>
-<rule>%s</rule>
-<input-data>%s</input-data>
-<result>%t</result>`,
-		ruleJSON,
-		dataJSON,
-		conclusion,
-	)
+
+	prompt := new(ai.PromptBuilder).
+		WithSystemMessage("Explain how the result is dervied from the given rule and input data.").
+		WithIntroducer("This is the rule").
+		WithCode(string(ruleJSON), "json").
+		WithIntroducer("This is the input data").
+		WithCode(string(dataJSON), "json").
+		WithParagraph(fmt.Sprintf("The result was `%t`", conclusion)).
+		Build()
 
 	return r.explainer.Run(ctx, prompt)
 }
@@ -123,10 +124,12 @@ func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (
 	}
 
 	ruleJSON, _ := json.Marshal(input.Body.Rule)
-	prompt := fmt.Sprintf(`
-<system-msg>Explain what logic the given rule represents.</system-msg>
-<rule>%s<rule>
-`, ruleJSON)
+	prompt := new(ai.PromptBuilder).
+		WithSystemMessage("Explain what logic the given rule represents.").
+		WithIntroducer("This is the rule").
+		WithCode(string(ruleJSON), "json").
+		Build()
+
 	reason, err := r.explainer.Run(ctx, prompt)
 	if err != nil {
 		slog.ErrorContext(ctx, "explaining the meaning of the rule", "error", err)
@@ -144,10 +147,10 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 		return nil, huma.Error403Forbidden("AI features not enabled")
 	}
 
-	prompt := fmt.Sprintf(`
-<system-msg>The user has provided the following request to generate a rule.</system-msg>
-<user-msg>%s</user-msg>
-		`, input.Body.Prompt)
+	prompt := new(ai.PromptBuilder).
+		WithSystemMessage("The user has provided the following request to generate a rule.").
+		WithUserMessage(input.Body.Prompt).
+		Build()
 
 	ruleJSON, err := r.generator.Run(ctx, prompt)
 	if err != nil {
