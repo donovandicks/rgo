@@ -10,14 +10,18 @@ import (
 
 	"github.com/donovandicks/rgo/internal/ai"
 	"github.com/donovandicks/rgo/internal/db"
+	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/yaml.v3"
 	"gorm.io/gorm"
 )
+
+var EvalResultCounter, _ = o11y.Meter.Int64Counter("rule_evaluation_results_total")
 
 var formatters = map[string]func(v any) ([]byte, error){
 	"json": json.Marshal,
@@ -47,6 +51,8 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 	for rule := range rules {
 		result := &EvaluateResult{}
 		result.Passed = rule.Eval(data)
+
+		EvalResultCounter.Add(ctx, 1, metric.WithAttributes(attribute.String("rule", rule.Name)))
 
 		if r.explainer != nil && explain {
 			explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)

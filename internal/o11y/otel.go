@@ -28,9 +28,10 @@ import (
 
 var (
 	serviceName = env.GetEnvOr("OTEL_SERVICE_NAME", "rgo")
+	logger      = otelslog.NewLogger(serviceName)
 
+	Meter  = otel.Meter("github.com/donovandicks/rgo")
 	Tracer = otel.Tracer(serviceName)
-	logger = otelslog.NewLogger(serviceName)
 )
 
 // SetupOTelSDK bootstraps the OpenTelemetry pipeline.
@@ -63,7 +64,7 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 	profiler, err := startProfiler()
 	if err != nil {
 		handleErr(err)
-		return
+		return shutdown, err
 	}
 	shutdownFuncs = append(shutdownFuncs, func(c context.Context) error { return profiler.Stop() })
 
@@ -71,7 +72,7 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 	tracerProvider, err := newTracerProvider(ctx)
 	if err != nil {
 		handleErr(err)
-		return
+		return shutdown, err
 	}
 	shutdownFuncs = append(shutdownFuncs, tracerProvider.Shutdown)
 	otel.SetTracerProvider(otelpyroscope.NewTracerProvider(tracerProvider))
@@ -80,7 +81,7 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 	meterProvider, err := newMeterProvider(ctx)
 	if err != nil {
 		handleErr(err)
-		return
+		return shutdown, err
 	}
 	shutdownFuncs = append(shutdownFuncs, meterProvider.Shutdown)
 	otel.SetMeterProvider(meterProvider)
@@ -89,7 +90,7 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 	loggerProvider, err := newLoggerProvider(ctx)
 	if err != nil {
 		handleErr(err)
-		return
+		return shutdown, err
 	}
 	shutdownFuncs = append(shutdownFuncs, loggerProvider.Shutdown)
 	global.SetLoggerProvider(loggerProvider)
@@ -100,7 +101,7 @@ func SetupOTelSDK(ctx context.Context) (shutdown func(context.Context) error, er
 	}
 	slog.SetDefault(logger)
 	slog.SetLogLoggerLevel(getLogLevel())
-	return
+	return shutdown, err
 }
 
 func getLogLevel() slog.Level {
