@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"sync"
+	"runtime"
 
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/pkg/rules"
@@ -42,37 +42,42 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 	return resp, nil
 }
 
+func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
+	for rule := range rules {
+		result := &EvaluateResult{}
+		result.Passed = rule.Eval(data)
+
+		if r.explainer != nil && explain {
+			explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)
+			if err != nil {
+				slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
+				explanation = "Could not explain conclusion"
+			}
+			result.Explanation = explanation
+		}
+
+		results <- result
+	}
+}
+
 // EvaluateRule evaluates one or more rules against a single input object.
 func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
 	resp := &EvaluateRuleOutput{}
 
-	var wg sync.WaitGroup
-	results := make(chan *EvaluateResult)
-	for _, rule := range input.Body.Rules {
-		wg.Go(func() {
-			result := &EvaluateResult{}
-			result.Passed = rule.Eval(input.Body.Data)
+	rules := make(chan *rules.Rule, len(input.Body.Rules))
+	results := make(chan *EvaluateResult, len(input.Body.Rules))
 
-			if r.explainer != nil && input.Explain {
-				explanation, err := r.ExplainRuleResult(ctx, &rule, input.Body.Data, result.Passed)
-				if err != nil {
-					slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
-					explanation = "Could not explain conclusion"
-				}
-				result.Explanation = explanation
-			}
-
-			results <- result
-		})
+	for w := 1; w <= runtime.GOMAXPROCS(-1); w++ {
+		go r.evaluate(ctx, input.Body.Data, input.Explain, rules, results)
 	}
 
-	go func() {
-		wg.Wait()
-		close(results)
-	}()
+	for _, rule := range input.Body.Rules {
+		rules <- &rule
+	}
+	close(rules)
 
-	for result := range results {
-		resp.Body.Results = append(resp.Body.Results, result)
+	for i := 1; i <= len(input.Body.Rules); i++ {
+		resp.Body.Results = append(resp.Body.Results, <-results)
 	}
 
 	return resp, nil

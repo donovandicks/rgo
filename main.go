@@ -31,8 +31,10 @@ func makeServer(opts *Options) *http.Server {
 	api.Register(hapi)
 
 	return &http.Server{
-		Addr:    fmt.Sprintf(":%d", opts.Port),
-		Handler: mux,
+		Addr:         fmt.Sprintf(":%d", opts.Port),
+		Handler:      mux,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
 	}
 }
 
