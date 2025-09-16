@@ -1,80 +1,65 @@
 package agents
 
 import (
+	"encoding/json"
 	"os"
 
 	"github.com/donovandicks/rgo/internal/ai"
 	"github.com/donovandicks/rgo/pkg/rules"
 )
 
-const (
-	generatorPrompt string = `
-<role>You are a perceptive assistant.</role>
-<task>
-	Generate rules for a rule engine that satisfy a user's request.
-	<output-format>Respond with the generated rule JSON without additional characters or punctuation.</output-format>
-</task>
-<examples>
-	<example>
-		<input>Create a rule to match any size smalls</input>
-		<output>
-		{
-			"name": "Things of size small",
-			"graph": {
-				"condition": {
-					"attribute": "size",
-					"operation": "equals",
-					"testValue": "small"
-				}
-			}
-		}
-		</output>
-	</example>
-	<example>
-		<input>Create a rule to group all members of team Gold Team and Silver Team</input>
-		<output>
-		{
-			"name": "Gold and Silver team members",
-			"graph": {
-				"condition": {
-					"attribute": "team",
-					"operation": "oneOf",
-					"testValue": ["Gold Team", "Silver Team"]
-				}
-			}
-	  }
-		</output>
-	</example>
-	<example>
-		<input>Create a rule to group all members of team Gold Team and Silver Team who wear size small</input>
-		<output>
-		{
-			"name": "Gold and Silver Team members who wear size Small",
-			"graph": {
-				"condition": {
-					"attribute": "team",
-					"operation": "oneOf",
-					"testValue": ["Gold Team", "Silver Team"]
+var (
+	SizeSmallExampleRule, _ = json.Marshal(rules.Rule{
+		Name: "Things that have size 'small'",
+		Graph: &rules.Node{
+			Condition: rules.NewCondition("size", "equals", "small"),
+		},
+	})
+
+	GoldAndSilverTeamExampleRule, _ = json.Marshal(rules.Rule{
+		Name: "Gold and Silver team",
+		Graph: &rules.Node{
+			Condition: rules.NewCondition("team", "oneOf", []string{"Gold Team", "Silver Teeam"}),
+		},
+	})
+
+	GoldAndSilverTeamWithSizeSmallExampleRule, _ = json.Marshal(rules.Rule{
+		Name: "Gold and Silver Team members wearing size small",
+		Graph: &rules.Node{
+			Condition: rules.NewCondition("team", "oneOf", []string{"Gold Team", "Silver Teeam"}),
+			Edges: &rules.Edges{
+				Kind: rules.EdgeAnd,
+				Nodes: []*rules.Node{
+					{
+						Condition: rules.NewCondition("size", "equals", "small"),
+					},
 				},
-				"edges": {
-					"kind": "and",
-					"nodes": [
-						{
-							"condition": {
-								"attribute": "team",
-								"operation": "oneOf",
-								"testValue": ["Gold Team", "Silver Team"]
-							}
-						}
-					]
-				}
-			}
-		}
-		</output>
-	</example>
-</examples>
-`
+			},
+		},
+	})
 )
+
+var generatorPrompt string = new(ai.PromptBuilder).
+	WithRole("You are a perceptive assistant.").
+	WithTask(
+		"Generate rules for a rule engine that satisfy the user's request.",
+		ai.WithOutputFormat("Respond with the generated rule JSON without additional characters or punctuation."),
+	).
+	WithExamples([]ai.Example{
+		{
+			Input:  "Create a rule to match any size smalls",
+			Output: string(SizeSmallExampleRule),
+		},
+		{
+			Input:  "Create a rule to group all members of team Gold Team and Silver Team",
+			Output: string(GoldAndSilverTeamExampleRule),
+		},
+		{
+			Input:  "Create a rule to group all members of team Gold Team and Silver Team who wear size small",
+			Output: string(GoldAndSilverTeamWithSizeSmallExampleRule),
+		},
+	}).
+	Build()
 
 func NewGeneratorAgent() (ai.Agent, error) {
 	return ai.NewAgentBuilder().
