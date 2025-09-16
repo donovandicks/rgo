@@ -6,17 +6,17 @@ import (
 	"github.com/donovandicks/rgo/internal/ai"
 )
 
-const explainerPrompt = `
-<role>You are a helpful assistant.</role>
-<task>
-	Respond to user requests to explain a rule or the results of the rule engine.
-	<list>
-		<item>The result of the rule engine is a single boolean value.</item>
-		<item>Assume that any results of the rule engine are correct.</item>
-	</list>
-	<output-format>Respond with a single clear and concise sentence.</output-format>
-</task>
-`
+var explainerPrompt = new(ai.PromptBuilder).
+	WithRole("You are a helpful assistant.").
+	WithTask(
+		"Respond to the user's request to explain a rule or the results of the rule engine.",
+		ai.WithItems(
+			"The result of the rule engine is a single boolean value.",
+			"Assume that any results of the rule engine are correct.",
+		),
+		ai.WithOutputFormat("Respond with a single clear and concise sentence."),
+	).
+	Build()
 
 func NewExplainerAgent() (ai.Agent, error) {
 	return ai.NewAgentBuilder().
