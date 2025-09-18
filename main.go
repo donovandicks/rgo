@@ -13,8 +13,11 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/danielgtaylor/huma/v2/humacli"
+	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/internal/o11y"
+	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/api"
+	"gorm.io/gorm"
 )
 
 // Options defines the available configuration options for the server.
@@ -24,11 +27,11 @@ type Options struct {
 	Port    int    `help:"Port to listen on" short:"p" default:"9000"`
 }
 
-func makeServer(opts *Options) *http.Server {
+func makeServer(dbClient *gorm.DB, events chan<- workers.EvalEvent, opts *Options) *http.Server {
 	mux := http.NewServeMux()
 	hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
 	hapi.UseMiddleware(api.LoggingMiddleware)
-	api.Register(hapi)
+	api.Register(hapi, dbClient, events)
 
 	return &http.Server{
 		Addr:         fmt.Sprintf(":%d", opts.Port),
@@ -49,11 +52,19 @@ func main() {
 			os.Exit(1)
 		}
 
-		srv := makeServer(opts)
+		dbClient := db.Client()
+
+		events := make(chan workers.EvalEvent)
+		eventWorker := workers.NewEventWorker(dbClient, events)
+		purgeWorker := workers.NewPurgeWorker(dbClient)
+
+		srv := makeServer(dbClient, events, opts)
 
 		hooks.OnStart(func() {
-			slog.Info("starting server", "port", opts.Port)
+			go eventWorker.Start()
+			go purgeWorker.Start()
 
+			slog.Info("starting server", "port", opts.Port)
 			if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 				slog.Error("could not start server", "error", err)
 				os.Exit(1)
