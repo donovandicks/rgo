@@ -4,9 +4,11 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/danielgtaylor/huma/v2"
 	"github.com/donovandicks/rgo/internal/ai"
+	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/agents"
+
+	"github.com/danielgtaylor/huma/v2"
 	"gorm.io/gorm"
 )
 
@@ -14,10 +16,11 @@ type RulesRoute struct {
 	explainer ai.Agent
 	generator ai.Agent
 	db        *gorm.DB
+	events    chan<- workers.EvalEvent
 }
 
-func NewRulesRoute(db *gorm.DB) *RulesRoute {
-	route := &RulesRoute{db: db}
+func NewRulesRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
+	route := &RulesRoute{db: db, events: events}
 
 	explainerAgent, err := agents.NewExplainerAgent()
 	if err != nil {

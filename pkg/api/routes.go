@@ -2,8 +2,10 @@
 package api
 
 import (
+	"github.com/donovandicks/rgo/internal/workers"
+
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/donovandicks/rgo/internal/db"
+	"gorm.io/gorm"
 )
 
 // Route defines a logical grouping of HTTP endpoints.
@@ -12,12 +14,12 @@ type Route interface {
 	Register(api huma.API)
 }
 
-var routes []Route = []Route{
-	NewHealthRoute(db.Client()),
-	NewRulesRoute(db.Client()),
-}
+func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) {
+	var routes []Route = []Route{
+		NewHealthRoute(db),
+		NewRulesRoute(db, events),
+	}
 
-func Register(api huma.API) {
 	for _, r := range routes {
 		r.Register(api)
 	}

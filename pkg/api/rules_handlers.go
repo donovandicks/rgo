@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime"
+	"time"
 
 	"github.com/donovandicks/rgo/internal/ai"
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/internal/o11y"
+	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -49,6 +51,7 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 
 func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
 	for rule := range rules {
+		start := time.Now()
 		result := &EvaluateResult{}
 		result.Passed = rule.Eval(data)
 
@@ -63,6 +66,12 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			result.Explanation = explanation
 		}
 
+		r.events <- workers.EvalEvent{
+			Rule:         rule,
+			Result:       result.Passed,
+			Explanation:  result.Explanation,
+			LatencyMicro: time.Since(start).Microseconds(),
+		}
 		results <- result
 	}
 }

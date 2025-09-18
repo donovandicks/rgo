@@ -51,5 +51,5 @@ var Client = sync.OnceValue(func() *gorm.DB {
 })
 
 func migrate(db *gorm.DB) error {
-	return db.AutoMigrate(&Rule{})
+	return db.AutoMigrate(&Rule{}, &EvaluationEvent{})
 }
