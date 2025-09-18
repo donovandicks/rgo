@@ -56,7 +56,7 @@ func main() {
 
 		events := make(chan workers.EvalEvent)
 		eventWorker := workers.NewEventWorker(dbClient, events)
-		purgeWorker := workers.NewPurgeWorker(dbClient)
+		purgeWorker := workers.NewAggregateWorker(dbClient)
 
 		srv := makeServer(dbClient, events, opts)
 

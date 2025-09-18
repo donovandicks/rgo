@@ -27,9 +27,24 @@ type EvaluationEvent struct {
 	RuleID       string         `gorm:"type:text;not null"`
 	Result       bool           `gorm:"type:bool;not null"`
 	Explanation  sql.NullString `gorm:"type:text"`
-	LatencyMicro int64          `gorm:"type:integer;not null"`
+	LatencyMicro int64          `gorm:"type:bigint;not null"`
 }
 
 func (EvaluationEvent) TableName() string {
 	return "tbl_eval_events"
+}
+
+type Aggregate struct {
+	gorm.Model
+	RuleID         string    `gorm:"type:text;not null"`
+	WindowStart    time.Time `gorm:"not null"`
+	WindowEnd      time.Time `gorm:"not null"`
+	ExecCount      int       `gorm:"type:integer;not null"`
+	PassCount      int       `gorm:"type:integer;not null"`
+	FailCount      int       `gorm:"type:integer;not null"`
+	AverageLatency float64   `gorm:"type:float(3);not null"`
+}
+
+func (Aggregate) TableName() string {
+	return "tbl_aggregates"
 }
