@@ -46,7 +46,7 @@ type AggregateBuckets map[AggregateKey]*AggregateValue
 func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 	span := trace.SpanFromContext(ctx)
 	var lastRollup time.Time
-	p.db.Table(db.Aggregate{}.TableName()).Select("MAX(window_end)").Take(&lastRollup)
+	p.db.WithContext(ctx).Table(db.Aggregate{}.TableName()).Select("MAX(window_end)").Take(&lastRollup)
 
 	events, err := gorm.G[db.EvaluationEvent](p.db).
 		Where("created_at > ?", lastRollup).
@@ -102,6 +102,7 @@ func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 
 func (p *AggregateWorker) purgeEvents(ctx context.Context) error {
 	result := p.db.
+		WithContext(ctx).
 		Where("created_at < ?", time.Now().Add(-p.windowSize)).
 		Delete(&db.EvaluationEvent{})
 
