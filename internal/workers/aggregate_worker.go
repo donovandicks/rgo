@@ -6,6 +6,10 @@ import (
 	"time"
 
 	"github.com/donovandicks/rgo/internal/db"
+	"github.com/donovandicks/rgo/internal/o11y"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 
 	"gorm.io/gorm"
 )
@@ -40,6 +44,7 @@ type AggregateValue struct {
 type AggregateBuckets map[AggregateKey]*AggregateValue
 
 func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
+	span := trace.SpanFromContext(ctx)
 	var lastRollup time.Time
 	p.db.Table(db.Aggregate{}.TableName()).Select("MAX(window_end)").Take(&lastRollup)
 
@@ -47,7 +52,6 @@ func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 		Where("created_at > ?", lastRollup).
 		Find(ctx)
 	if err != nil {
-		slog.Error("failed to get events for rollup period", "lastRollup", lastRollup)
 		return err
 	}
 
@@ -89,24 +93,45 @@ func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 			AverageLatency: avgLatency,
 		}); err != nil {
 			slog.Error("failed to write rollup for rule", "rule", key.RuleID)
+			span.RecordError(err)
 		}
 	}
 
 	return nil
 }
 
-func (p *AggregateWorker) purgeEvents() {
+func (p *AggregateWorker) purgeEvents(ctx context.Context) error {
 	result := p.db.
 		Where("created_at < ?", time.Now().Add(-p.windowSize)).
 		Delete(&db.EvaluationEvent{})
 
 	if result.Error != nil {
-		slog.Error("failed to purge eval records", "error", result.Error)
-		return
+		return result.Error
 	}
 
 	if result.RowsAffected > 0 {
-		slog.Info("purged eval records", "records", result.RowsAffected)
+		span := trace.SpanFromContext(ctx)
+		span.AddEvent("purged_records")
+		span.SetAttributes(attribute.Float64("records_purged", float64(result.RowsAffected)))
+		return nil
+	}
+
+	return nil
+}
+
+func (p *AggregateWorker) execute(ctx context.Context) {
+	ctx, span := o11y.Tracer.Start(ctx, "run aggregate-worker")
+	defer span.End()
+
+	if err := p.aggregateEvents(ctx); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return
+	}
+
+	if err := p.purgeEvents(ctx); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return
 	}
 }
@@ -116,11 +141,7 @@ func (p *AggregateWorker) Start() {
 	slog.Info("starting aggregate worker")
 
 	for {
-		err := p.aggregateEvents(ctx)
-		if err == nil {
-			p.purgeEvents()
-		}
-
+		p.execute(ctx)
 		time.Sleep(p.windowSize)
 	}
 }
