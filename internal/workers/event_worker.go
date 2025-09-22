@@ -6,7 +6,9 @@ import (
 	"log/slog"
 
 	"github.com/donovandicks/rgo/internal/db"
+	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/pkg/rules"
+	"go.opentelemetry.io/otel/codes"
 	"gorm.io/gorm"
 )
 
@@ -47,18 +49,24 @@ func eventToORM(e EvalEvent) *db.EvaluationEvent {
 	return dbEvent
 }
 
+func (e *EventWorker) execute(ctx context.Context, event EvalEvent) {
+	ctx, span := o11y.Tracer.Start(ctx, "run event-worker")
+	defer span.End()
+
+	dbEvent := eventToORM(event)
+
+	if err := gorm.G[db.EvaluationEvent](e.db).Create(ctx, dbEvent); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
+		return
+	}
+}
+
 func (e *EventWorker) Start() {
 	slog.Info("starting events worker")
 	ctx := context.Background()
 
 	for event := range e.events {
-		dbEvent := eventToORM(event)
-
-		if err := gorm.G[db.EvaluationEvent](e.db).Create(ctx, dbEvent); err != nil {
-			slog.Error("recording eval event", "error", err)
-			continue
-		}
-
-		slog.Debug("inserted eval event")
+		e.execute(ctx, event)
 	}
 }
