@@ -26,6 +26,8 @@ func main() {
 
 	migrationContents := `package db
 
+import "gorm.io/gorm"
+
 func migrate(db *gorm.DB) error {
 	return db.AutoMigrate(`
 
@@ -34,7 +36,7 @@ func migrate(db *gorm.DB) error {
 			for _, spec := range genDecl.Specs {
 				if typeSpec, ok := spec.(*ast.TypeSpec); ok {
 					if _, ok := typeSpec.Type.(*ast.StructType); ok {
-						migrationContents += fmt.Sprintf("\n\t\t%s,", typeSpec.Name.Name)
+						migrationContents += fmt.Sprintf("\n\t\t&%s{},", typeSpec.Name.Name)
 					}
 				}
 			}
