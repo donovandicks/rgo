@@ -71,11 +71,14 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			result.Explanation = &explanation
 		}
 
+		duration := time.Since(start).Microseconds()
+		result.Latency = float64(duration) / float64(1000) // Convert to milliseconds
+
 		r.events <- workers.EvalEvent{
 			Rule:         rule,
 			Result:       result.Passed,
 			Explanation:  result.Explanation,
-			LatencyMicro: time.Since(start).Microseconds(),
+			LatencyMicro: duration,
 		}
 		results <- result
 	}

@@ -26,8 +26,9 @@ type EvaluateRuleInput struct {
 }
 
 type EvaluateResult struct {
-	Passed      bool           `json:"passed"`
-	Explanation *string        `json:"explanation,omitempty"`
+	Passed      bool           `json:"passed"`                // Whether the rule matched on the input data.
+	Latency     float64        `json:"latency"`               // Operation latency in milliseconds.
+	Explanation *string        `json:"explanation,omitempty"` // The generated result explanation, if present.
 	Outcome     *rules.Outcome `json:"outcome,omitempty"`
 	Errors      *[]string      `json:"errors,omitempty"`
 }
