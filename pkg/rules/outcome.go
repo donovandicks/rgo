@@ -12,6 +12,8 @@ type Outcome struct {
 	Dynamic map[string][]string `json:"dynamic,omitempty" yaml:"dynamic,omitempty"` // Defines variable properties that do require evaluation.
 }
 
+// Templatize executes the given template strings from the dynamic section of
+// the outcomes, using the input data as the source for the template data.
 func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 	results := make(map[string][]string, len(o.Dynamic))
 

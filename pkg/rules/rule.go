@@ -102,7 +102,7 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 	}, nil
 }
 
-// FromORM converst a given Gorm Rule into the API model for a Rule.
+// FromORM converts a given Gorm Rule into the API model for a Rule.
 func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 	r.ID = rule.ID
 	isActive := !rule.DeletedAt.Valid
@@ -116,6 +116,7 @@ func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 	return r, nil
 }
 
+// FromORM converts an ORM Rule into an API Rule.
 func FromORM(rule *db.Rule) (*Rule, error) {
 	r := &Rule{}
 	return r.FromORM(rule)
