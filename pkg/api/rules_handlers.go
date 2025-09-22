@@ -53,7 +53,12 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 	for rule := range rules {
 		start := time.Now()
 		result := &EvaluateResult{}
-		result.Passed = rule.Eval(data)
+
+		passed, outcome := rule.Eval(data)
+		result.Passed = passed
+		if outcome != nil {
+			result.Outcome = outcome
+		}
 
 		EvalResultCounter.Add(ctx, 1, metric.WithAttributes(attribute.String("rule", rule.Name)))
 
@@ -63,7 +68,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 				slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
 				explanation = "Could not explain conclusion"
 			}
-			result.Explanation = explanation
+			result.Explanation = &explanation
 		}
 
 		r.events <- workers.EvalEvent{

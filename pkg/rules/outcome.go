@@ -1,0 +1,32 @@
+package rules
+
+import (
+	"fmt"
+	"strings"
+	"text/template"
+)
+
+// TODO: Revisit the typing here
+type Outcome struct {
+	Static  map[string][]string `json:"static,omitempty" yaml:"static,omitempty"`   // Defines constant properties that require no evaluation.
+	Dynamic map[string][]string `json:"dynamic,omitempty" yaml:"dynamic,omitempty"` // Defines variable properties that may require evaluation.
+}
+
+func (o *Outcome) Templatize(data map[string]any) map[string][]string {
+	results := make(map[string][]string, len(o.Dynamic))
+
+	for key, values := range o.Dynamic {
+		results[key] = make([]string, 0, len(values))
+		for idx, value := range values {
+			t, _ := template.New(fmt.Sprintf("%s-%d", key, idx)).Parse(value)
+			// TODO: Error handling
+
+			var str strings.Builder
+			t.Execute(&str, data)
+
+			results[key] = append(results[key], str.String())
+		}
+	}
+
+	return results
+}

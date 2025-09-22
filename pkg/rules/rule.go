@@ -56,16 +56,25 @@ import (
 )
 
 type Rule struct {
-	ID     string `json:"id,omitempty" yaml:"id,omitempty"`
-	Active *bool  `json:"active,omitempty" yaml:"active,omitempty"`
-	Name   string `json:"name" yaml:"name"`
-	Graph  *Node  `json:"graph" yaml:"graph"`
-	Hash   string `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"`
+	ID      string   `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
+	Hash    string   `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.
+	Name    string   `json:"name" yaml:"name"`                                      // Human readable name describing the rule's intended target(s).
+	Graph   *Node    `json:"graph" yaml:"graph" required:"true"`                    // The node condition graph that encodes the rule's logic.
+	Active  *bool    `json:"active,omitempty" yaml:"active,omitempty"`              // Whether the rule is available for evaluation.
+	Outcome *Outcome `json:"outcome,omitempty" yaml:"outcome,omitempty"`            // Business outcomes for targets that match the rule.
 }
 
 // Eval executes the rule graph against the given data.
-func (r *Rule) Eval(data map[string]any) bool {
-	return r.Graph.Eval(data)
+func (r *Rule) Eval(data map[string]any) (bool, *Outcome) {
+	result := r.Graph.Eval(data)
+	if r.Outcome == nil {
+		return result, nil
+	}
+
+	return result, &Outcome{
+		Static:  r.Outcome.Static,
+		Dynamic: r.Outcome.Templatize(data),
+	}
 }
 
 // GenerateHash generates a hash of the rule graph that can be used to compare

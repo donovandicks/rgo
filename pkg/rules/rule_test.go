@@ -18,7 +18,7 @@ func BenchmarkRuleEval(b *testing.B) {
 
 	var result bool
 	for b.Loop() {
-		result = rule.Eval(data)
+		result, _ = rule.Eval(data)
 	}
 
 	assert.True(b, result)

@@ -26,8 +26,10 @@ type EvaluateRuleInput struct {
 }
 
 type EvaluateResult struct {
-	Passed      bool   `json:"passed"`
-	Explanation string `json:"explanation,omitempty"`
+	Passed      bool           `json:"passed"`
+	Explanation *string        `json:"explanation,omitempty"`
+	Outcome     *rules.Outcome `json:"outcome,omitempty"`
+	Errors      *[]string      `json:"errors,omitempty"`
 }
 
 type EvaluateRuleOutput struct {

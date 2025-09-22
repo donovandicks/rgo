@@ -13,7 +13,7 @@ import (
 type EvalEvent struct {
 	Rule         *rules.Rule
 	Result       bool
-	Explanation  string
+	Explanation  *string
 	LatencyMicro int64
 }
 
@@ -40,8 +40,8 @@ func eventToORM(e EvalEvent) *db.EvaluationEvent {
 		LatencyMicro: e.LatencyMicro,
 	}
 
-	if e.Explanation != "" {
-		dbEvent.Explanation = sql.NullString{String: e.Explanation, Valid: true}
+	if e.Explanation != nil && *e.Explanation != "" {
+		dbEvent.Explanation = sql.NullString{String: *e.Explanation, Valid: true}
 	}
 
 	return dbEvent
