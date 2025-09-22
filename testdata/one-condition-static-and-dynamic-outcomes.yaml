@@ -1,0 +1,13 @@
+name: Gold Team
+graph:
+  condition:
+    attribute: team
+    operation: equals
+    testValue: Gold Team
+outcome:
+  static:
+    groups: 
+      - 'Gold Team'
+  dynamic:
+    groups:
+      - '{{.team}}'
