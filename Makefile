@@ -10,6 +10,9 @@ GOEXPERIMENT = jsonv2,greenteagc
 test:
 	go test -v ./...
 
+bench:
+	go test -bench=. ./...
+
 build_hc:
 	go build -ldflags="-s -w" -o ./dist/healthcheck ./cmd/healthcheck/
 
