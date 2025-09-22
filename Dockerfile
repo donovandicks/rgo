@@ -12,6 +12,7 @@ RUN make build_hc
 FROM setup AS build-app
 COPY Makefile .
 COPY main.go .
+COPY cmd/migrations/ ./cmd/migrations/
 COPY pkg/ ./pkg/
 COPY internal/ ./internal/
 ENV GOOS=linux

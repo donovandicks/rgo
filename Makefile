@@ -17,6 +17,7 @@ build_hc:
 	go build -ldflags="-s -w" -o ./dist/healthcheck ./cmd/healthcheck/
 
 build_main:
+	go generate ./...
 	go build -ldflags="-s -w" -o ./dist/main ./main.go
 
 build: build_hc build_main
