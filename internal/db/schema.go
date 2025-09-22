@@ -13,7 +13,7 @@ import (
 type Rule struct {
 	gorm.Model
 	ID   string         `gorm:"primaryKey;type:text"` // 12 character prefix from the hash
-	Name string         `gorm:"not null"`             // User given name of the rule
+	Name string         `gorm:"not null;index"`       // User given name of the rule
 	Rule datatypes.JSON `gorm:"not null"`             // Condition graph
 	Hash string         `gorm:"unique;not null"`      // Full 256-bit hash of the condition graph
 }
@@ -37,8 +37,8 @@ func (EvaluationEvent) TableName() string {
 
 type Aggregate struct {
 	gorm.Model
-	RuleID         string    `gorm:"type:text;not null"`
-	WindowStart    time.Time `gorm:"not null"`
+	RuleID         string    `gorm:"type:text;not null;index:idx_rule_id_window_start"`
+	WindowStart    time.Time `gorm:"not null;index:idx_rule_id_window_start"`
 	WindowEnd      time.Time `gorm:"not null"`
 	ExecCount      int       `gorm:"type:integer;not null"`
 	PassCount      int       `gorm:"type:integer;not null"`
