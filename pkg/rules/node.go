@@ -16,11 +16,8 @@ const (
 
 // Edges represents the connections that one Node has with others.
 type Edges struct {
-	// Kind (and|or) determines the predicate quanitifer used to
-	// evaluate the results of current node with its edges.
-	Kind EdgeKind `json:"kind" yaml:"kind" enum:"and,or" dependentRequired:"nodes"`
-	// Nodes is the list of nodes that the current node has an edge with.
-	Nodes []*Node `json:"nodes" yaml:"nodes"`
+	Kind  EdgeKind `json:"kind" yaml:"kind" enum:"and,or" dependentRequired:"nodes"` // The predicate quanitifer (and|or) used to combine the results of current node with its edges.
+	Nodes []*Node  `json:"nodes" yaml:"nodes"`                                       // The list of nodes that the current node has an edge with.
 }
 
 // Count returns the number of nodes mapped by the current `Edges` object
@@ -69,7 +66,7 @@ func (n *Node) hash(memo map[*Node]string) string {
 	if !n.HasEdges() {
 		hasher.Write([]byte(n.Condition.Hash()))
 	} else {
-		// Write the kind first to preserve commutativity in the hashed value
+		// Write the kind first to make it easier to preserve commutativity in the hashed value
 		// e.g. (AND COND1 COND2) vs. (COND1 AND COND2)
 		hasher.Write([]byte(n.Edges.Kind))
 
@@ -84,7 +81,7 @@ func (n *Node) hash(memo map[*Node]string) string {
 		// Write the current hash
 		hashes[len(hashes)-1] = n.Condition.Hash()
 
-		// Sort the hashes to ignore the order of conditions
+		// Sort the hashes to ignore the order of the current edge conditions
 		slices.Sort(hashes)
 
 		for _, hash := range hashes {

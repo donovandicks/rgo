@@ -9,7 +9,7 @@ import (
 // TODO: Revisit the typing here
 type Outcome struct {
 	Static  map[string][]string `json:"static,omitempty" yaml:"static,omitempty"`   // Defines constant properties that require no evaluation.
-	Dynamic map[string][]string `json:"dynamic,omitempty" yaml:"dynamic,omitempty"` // Defines variable properties that may require evaluation.
+	Dynamic map[string][]string `json:"dynamic,omitempty" yaml:"dynamic,omitempty"` // Defines variable properties that do require evaluation.
 }
 
 func (o *Outcome) Templatize(data map[string]any) map[string][]string {
