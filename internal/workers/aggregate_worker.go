@@ -2,6 +2,7 @@ package workers
 
 import (
 	"context"
+	"database/sql"
 	"log/slog"
 	"time"
 
@@ -45,7 +46,7 @@ type AggregateBuckets map[AggregateKey]*AggregateValue
 
 func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 	span := trace.SpanFromContext(ctx)
-	var lastRollup time.Time
+	var lastRollup sql.NullTime
 	p.db.WithContext(ctx).Table(db.Aggregate{}.TableName()).Select("MAX(window_end)").Take(&lastRollup)
 
 	events, err := gorm.G[db.EvaluationEvent](p.db).
