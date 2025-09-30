@@ -1,4 +1,4 @@
-package api
+package apirules
 
 import (
 	"github.com/donovandicks/rgo/pkg/rules"

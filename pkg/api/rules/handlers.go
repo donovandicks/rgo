@@ -1,4 +1,4 @@
-package api
+package apirules
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/internal/workers"
+	apierr "github.com/donovandicks/rgo/pkg/api/errors"
 	"github.com/donovandicks/rgo/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -156,7 +157,7 @@ func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (
 	reason, err := r.explainer.Run(ctx, prompt)
 	if err != nil {
 		slog.ErrorContext(ctx, "explaining the meaning of the rule", "error", err)
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	resp.Body.Explanation = reason
@@ -177,12 +178,12 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 
 	ruleJSON, err := r.generator.Run(ctx, prompt)
 	if err != nil {
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	var rule rules.Rule
 	if err := json.Unmarshal([]byte(ruleJSON), &rule); err != nil {
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	resp := &GenerateRuleOutput{}
@@ -198,7 +199,7 @@ func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveR
 	}
 
 	if err = gorm.G[db.Rule](r.db).Create(ctx, orm); err != nil {
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	resp := &SaveRuleOutput{}
@@ -211,7 +212,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	var results []db.Rule
 	err := r.db.Unscoped().WithContext(ctx).Model(&results).Find(&results).Error
 	if err != nil {
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	resp := &ListRuleOutput{}
@@ -219,7 +220,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	for i, ruleORM := range results {
 		ruleDTO, err := rules.FromORM(&ruleORM)
 		if err != nil {
-			return nil, NewInternalServerError(ctx, err)
+			return nil, apierr.NewInternalServerError(ctx, err)
 		}
 
 		resp.Body.Rules[i] = ruleDTO
@@ -236,13 +237,13 @@ func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRule
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, huma.Error404NotFound("Rule not found")
 		}
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	resp := &GetRuleOutput{}
 	ruleDTO, err := rules.FromORM(&ruleORM)
 	if err != nil {
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 	resp.Body.Rule = ruleDTO
 	return resp, nil
@@ -264,7 +265,7 @@ func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, huma.Error404NotFound("Rule not found")
 		}
-		return nil, NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	resp := &DisableRuleOutput{}

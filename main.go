@@ -10,13 +10,15 @@ import (
 	"os/signal"
 	"time"
 
-	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humago"
-	"github.com/danielgtaylor/huma/v2/humacli"
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/api"
+	"github.com/donovandicks/rgo/pkg/api/middleware"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humago"
+	"github.com/danielgtaylor/huma/v2/humacli"
 	"gorm.io/gorm"
 )
 
@@ -30,7 +32,7 @@ type Options struct {
 func makeServer(dbClient *gorm.DB, events chan<- workers.EvalEvent, opts *Options) *http.Server {
 	mux := http.NewServeMux()
 	hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
-	hapi.UseMiddleware(api.LoggingMiddleware)
+	hapi.UseMiddleware(middleware.LoggingMiddleware)
 	api.Register(hapi, dbClient, events)
 
 	return &http.Server{

@@ -1,10 +1,9 @@
-package api
+package o11y
 
 import (
 	"context"
 	"encoding/json"
 
-	"github.com/donovandicks/rgo/internal/o11y"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -30,7 +29,7 @@ func WithOutput[I, O any]() func(trace.Span, *I, *O) {
 // TraceRoute wraps the given API handler function in a span for tracing.
 func TraceRoute[I, O any](spanName string, handler handler[I, O], opts ...func(trace.Span, *I, *O)) handler[I, O] {
 	return func(ctx context.Context, input *I) (*O, error) {
-		ctx, span := o11y.Tracer.Start(ctx, spanName)
+		ctx, span := Tracer.Start(ctx, spanName)
 		defer span.End()
 
 		output, err := handler(ctx, input)

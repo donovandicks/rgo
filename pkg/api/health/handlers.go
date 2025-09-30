@@ -1,4 +1,4 @@
-package api
+package health
 
 import (
 	"context"
@@ -13,7 +13,7 @@ type HealthRoute struct {
 	db *gorm.DB
 }
 
-func NewHealthRoute(db *gorm.DB) *HealthRoute {
+func NewRoute(db *gorm.DB) *HealthRoute {
 	return &HealthRoute{db}
 }
 

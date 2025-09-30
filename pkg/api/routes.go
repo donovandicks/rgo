@@ -3,6 +3,8 @@ package api
 
 import (
 	"github.com/donovandicks/rgo/internal/workers"
+	"github.com/donovandicks/rgo/pkg/api/health"
+	rules "github.com/donovandicks/rgo/pkg/api/rules"
 
 	"github.com/danielgtaylor/huma/v2"
 	"gorm.io/gorm"
@@ -16,8 +18,8 @@ type Route interface {
 
 func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) {
 	var routes []Route = []Route{
-		NewHealthRoute(db),
-		NewRulesRoute(db, events),
+		health.NewRoute(db),
+		rules.NewRoute(db, events),
 	}
 
 	for _, r := range routes {

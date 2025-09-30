@@ -1,10 +1,11 @@
-package api
+package apirules
 
 import (
 	"log/slog"
 	"net/http"
 
 	"github.com/donovandicks/rgo/internal/ai"
+	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/agents"
 
@@ -19,7 +20,7 @@ type RulesRoute struct {
 	events    chan<- workers.EvalEvent
 }
 
-func NewRulesRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
+func NewRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
 	route := &RulesRoute{db: db, events: events}
 
 	explainerAgent, err := agents.NewExplainerAgent()
@@ -51,7 +52,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Format a rule",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("format rule", FormatRule),
+		o11y.TraceRoute("format rule", FormatRule),
 	)
 
 	huma.Register(
@@ -63,7 +64,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Evaluate a rule",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("evaluate rule", r.EvaluateRule),
+		o11y.TraceRoute("evaluate rule", r.EvaluateRule),
 	)
 
 	huma.Register(
@@ -75,7 +76,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Explain a rule",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("explain rule", r.ExplainRule),
+		o11y.TraceRoute("explain rule", r.ExplainRule),
 	)
 
 	huma.Register(
@@ -87,7 +88,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Generate a rule",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("generate rule", r.GenerateRule, WithInput[GenerateRuleInput, GenerateRuleOutput]()),
+		o11y.TraceRoute("generate rule", r.GenerateRule, o11y.WithInput[GenerateRuleInput, GenerateRuleOutput]()),
 	)
 
 	huma.Register(
@@ -99,7 +100,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "List rules",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("list rules", r.ListRules),
+		o11y.TraceRoute("list rules", r.ListRules),
 	)
 
 	huma.Register(
@@ -111,7 +112,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Save a rule to the database",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("save rule", r.SaveRule),
+		o11y.TraceRoute("save rule", r.SaveRule),
 	)
 
 	huma.Register(
@@ -123,7 +124,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Get a rule from the database",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("get rule", r.GetRule, WithInput[GetRuleInput, GetRuleOutput]()),
+		o11y.TraceRoute("get rule", r.GetRule, o11y.WithInput[GetRuleInput, GetRuleOutput]()),
 	)
 
 	huma.Register(
@@ -135,6 +136,6 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Disable a rule",
 			Tags:        []string{"rules"},
 		},
-		TraceRoute("disable rule", r.DisableRule, WithInput[DisableRuleInput, DisableRuleOutput]()),
+		o11y.TraceRoute("disable rule", r.DisableRule, o11y.WithInput[DisableRuleInput, DisableRuleOutput]()),
 	)
 }
