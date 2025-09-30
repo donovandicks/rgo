@@ -118,6 +118,5 @@ func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 
 // FromORM converts an ORM Rule into an API Rule.
 func FromORM(rule *db.Rule) (*Rule, error) {
-	r := &Rule{}
-	return r.FromORM(rule)
+	return new(Rule).FromORM(rule)
 }
