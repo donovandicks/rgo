@@ -1,0 +1,49 @@
+package insights
+
+import (
+	"net/http"
+
+	"github.com/donovandicks/rgo/internal/ai"
+	"github.com/donovandicks/rgo/internal/o11y"
+
+	"github.com/danielgtaylor/huma/v2"
+	"gorm.io/gorm"
+)
+
+type InsightsRoute struct {
+	embedder *ai.Embedder
+}
+
+func NewRoute(db *gorm.DB) *InsightsRoute {
+	return &InsightsRoute{
+		embedder: ai.NewEmbedder(nil, db),
+	}
+}
+
+func (r *InsightsRoute) Register(api huma.API) {
+	group := huma.NewGroup(api, "/insights")
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "insights-add",
+			Method:      http.MethodPost,
+			Path:        "/",
+			Summary:     "Add a new insight",
+			Tags:        []string{"insights"},
+		},
+		o11y.TraceRoute("add insight", func() {}),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "insights-list",
+			Method:      http.MethodGet,
+			Path:        "/",
+			Summary:     "List insights",
+			Tags:        []string{"insights"},
+		},
+		o11y.TraceRoute("list insights", func() {}),
+	)
+}

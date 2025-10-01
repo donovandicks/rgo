@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"time"
 
+	"github.com/pgvector/pgvector-go"
 	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
@@ -48,4 +49,14 @@ type Aggregate struct {
 
 func (Aggregate) TableName() string {
 	return "tbl_aggregates"
+}
+
+type Insight struct {
+	gorm.Model
+	Content   string          `gorm:"type:text;not null"`
+	Embedding pgvector.Vector `gorm:"type:vector(1536)"`
+}
+
+func (Insight) TableName() string {
+	return "tbl_insights"
 }
