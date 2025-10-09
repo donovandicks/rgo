@@ -1,0 +1,39 @@
+[env]
+_.file = ".env"
+CGO_ENABLED = "0"
+GOEXPERIMENT = "jsonv2,greenteagc"
+
+[tasks.test]
+description = "Run all tests"
+run = "go test -v ./..."
+
+[tasks.bench]
+description = "Run all benchmarks"
+run = "go test -bench=. ./..."
+
+[tasks.build_healthcheck]
+hide = true
+run = 'go build -ldflags="-s -w" -o ./dist/healthcheck ./cmd/healthcheck/'
+
+[tasks.build_main]
+hide = true
+run = [
+  "go generate ./...",
+  'go build -ldflags="-s -w" -o ./dist/main ./main.go'
+]
+
+[tasks.build]
+description = "Build the app"
+depends = ["build_healthcheck", "build_main"]
+
+[tasks.dbuild]
+description = "Build the docker container"
+run = "docker buildx bake"
+
+[tasks.up]
+description = "Start the docker compose environment"
+run = "COMPOSE_BAKE=true docker compose up --build -d --wait"
+
+[tasks.down]
+description = "Spin down the docker compose environment"
+run = "docker compose down --remove-orphans"
