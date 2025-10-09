@@ -16,12 +16,17 @@ import (
 type RulesRoute struct {
 	explainer ai.Agent
 	generator ai.Agent
+	embedder  *ai.Embedder
 	db        *gorm.DB
 	events    chan<- workers.EvalEvent
 }
 
 func NewRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
-	route := &RulesRoute{db: db, events: events}
+	route := &RulesRoute{
+		embedder: ai.NewEmbedder(nil, db),
+		db:       db,
+		events:   events,
+	}
 
 	explainerAgent, err := agents.NewExplainerAgent()
 	if err != nil {

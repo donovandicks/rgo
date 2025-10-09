@@ -8,5 +8,6 @@ func migrate(db *gorm.DB) error {
 		&Rule{},
 		&EvaluationEvent{},
 		&Aggregate{},
+		&Insight{},
 	)
 }

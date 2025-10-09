@@ -1,9 +1,8 @@
 CREATE ROLE rgo WITH LOGIN PASSWORD 'password';
 GRANT ALL PRIVILEGES ON DATABASE rgo TO rgo;
-
-\connect rgo
 CREATE EXTENSION IF NOT EXISTS vector;
 
+\connect rgo
 GRANT USAGE ON SCHEMA public TO rgo;
 GRANT CREATE ON SCHEMA public TO rgo;
 

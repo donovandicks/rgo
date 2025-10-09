@@ -26,13 +26,14 @@ func (r *InsightsRoute) Register(api huma.API) {
 	huma.Register(
 		group,
 		huma.Operation{
-			OperationID: "insights-add",
-			Method:      http.MethodPost,
-			Path:        "/",
-			Summary:     "Add a new insight",
-			Tags:        []string{"insights"},
+			OperationID:   "insights-add",
+			Method:        http.MethodPost,
+			Path:          "/",
+			Summary:       "Add a new insight",
+			Tags:          []string{"insights"},
+			DefaultStatus: 201,
 		},
-		o11y.TraceRoute("add insight", func() {}),
+		o11y.TraceRoute("add insight", r.AddInsight),
 	)
 
 	huma.Register(
@@ -44,6 +45,6 @@ func (r *InsightsRoute) Register(api huma.API) {
 			Summary:     "List insights",
 			Tags:        []string{"insights"},
 		},
-		o11y.TraceRoute("list insights", func() {}),
+		o11y.TraceRoute("list insights", r.ListInsights),
 	)
 }

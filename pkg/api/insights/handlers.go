@@ -3,6 +3,7 @@ package insights
 import (
 	"context"
 
+	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/pkg/api/errors"
 )
 
@@ -21,4 +22,24 @@ func (r *InsightsRoute) AddInsight(ctx context.Context, input *AddInsightInput) 
 	}
 
 	return &AddInsightOutput{}, nil
+}
+
+type ListInsightsInput struct{}
+
+type ListInsightsOutput struct {
+	Body struct {
+		Insights []db.Insight
+	}
+}
+
+func (r *InsightsRoute) ListInsights(ctx context.Context, input *ListInsightsInput) (*ListInsightsOutput, error) {
+	insights, err := r.embedder.ListInsights(ctx)
+	if err != nil {
+		return nil, errors.NewInternalServerError(ctx, err)
+	}
+
+	response := &ListInsightsOutput{}
+	response.Body.Insights = insights
+
+	return response, nil
 }

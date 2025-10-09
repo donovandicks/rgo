@@ -36,7 +36,7 @@ func (e *Embedder) NewEmbedding(ctx context.Context, text string) ([]float64, er
 	response, err := e.client.Embeddings.New(
 		ctx,
 		openai.EmbeddingNewParams{
-			Model: "gpt-5",
+			Model: "text-embedding-3-small",
 			Input: openai.EmbeddingNewParamsInputUnion{
 				OfString: openai.String(text),
 			},
@@ -79,4 +79,8 @@ func (e *Embedder) StoreInsight(ctx context.Context, statement string) error {
 		Content:   statement,
 		Embedding: pgvector.NewVector(e.castToFloat32(stmtEmbedding)),
 	})
+}
+
+func (e *Embedder) ListInsights(ctx context.Context) ([]db.Insight, error) {
+	return gorm.G[db.Insight](e.db).Find(ctx)
 }

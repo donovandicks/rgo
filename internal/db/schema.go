@@ -53,8 +53,8 @@ func (Aggregate) TableName() string {
 
 type Insight struct {
 	gorm.Model
-	Content   string          `gorm:"type:text;not null"`
-	Embedding pgvector.Vector `gorm:"type:vector(1536)"`
+	Content   string          `gorm:"type:text;not null" json:"content"`
+	Embedding pgvector.Vector `gorm:"type:vector(1536)" json:"-"`
 }
 
 func (Insight) TableName() string {

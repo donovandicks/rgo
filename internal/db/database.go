@@ -30,7 +30,7 @@ var Client = sync.OnceValue(func() *gorm.DB {
 		dbname,
 	)
 
-	slog.Debug("connecting to database")
+	fmt.Printf("connecting to database dsn=%s\n", dsn)
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		slog.Error("failed to open database connection", "error", err)

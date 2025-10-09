@@ -171,12 +171,27 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 		return nil, huma.Error403Forbidden("AI features not enabled")
 	}
 
-	prompt := new(ai.PromptBuilder).
+	pb := new(ai.PromptBuilder).
 		WithSystemMessage("The user has provided the following request to generate a rule.").
-		WithUserMessage(input.Body.Prompt).
-		Build()
+		WithUserMessage(input.Body.Prompt)
 
-	ruleJSON, err := r.generator.Run(ctx, prompt)
+	insights, err := r.embedder.FindInsights(ctx, input.Body.Prompt)
+	if err != nil {
+		slog.Debug("failed to query for insights", "error", err)
+	}
+
+	if len(insights) > 0 {
+		trace.SpanFromContext(ctx).SetAttributes(attribute.Bool("found_insights", true))
+
+		insightContents := []string{}
+		for _, insight := range insights {
+			insightContents = append(insightContents, insight.Content)
+		}
+		pb.WithIntroducer("We found the following insights related to this query:")
+		pb.WithItems(insightContents...)
+	}
+
+	ruleJSON, err := r.generator.Run(ctx, pb.Build())
 	if err != nil {
 		return nil, apierr.NewInternalServerError(ctx, err)
 	}

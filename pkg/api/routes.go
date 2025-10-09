@@ -4,6 +4,7 @@ package api
 import (
 	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/api/health"
+	"github.com/donovandicks/rgo/pkg/api/insights"
 	rules "github.com/donovandicks/rgo/pkg/api/rules"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -20,6 +21,7 @@ func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) {
 	var routes []Route = []Route{
 		health.NewRoute(db),
 		rules.NewRoute(db, events),
+		insights.NewRoute(db),
 	}
 
 	for _, r := range routes {
