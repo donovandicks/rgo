@@ -45,9 +45,9 @@ type Agent interface {
 }
 
 type ResponseSchema struct {
-	Name        string
-	Description string
-	Schema      map[string]any
+	Name        string         // A name to identify the response schema.
+	Description string         // Plain language description of the response schema.
+	Schema      map[string]any // A JSON-Schema document for the data model. Must be compatible with your desired model and provider.
 }
 
 type AgentOptions struct {
@@ -60,6 +60,7 @@ type AgentOptions struct {
 	TracingEnabled bool            // Enable tracing of agent interactions by capturing chat messages.
 }
 
+// AgentBuilder is a helper object to construct a new agent with various options.
 type AgentBuilder struct {
 	Options *AgentOptions
 }
@@ -70,26 +71,31 @@ func NewAgentBuilder() *AgentBuilder {
 	}
 }
 
+// WithName gives a readable name for the agent.
 func (b *AgentBuilder) WithName(name string) *AgentBuilder {
 	b.Options.Name = name
 	return b
 }
 
+// WithModel sets the desired model for the agent.
 func (b *AgentBuilder) WithModel(model string) *AgentBuilder {
 	b.Options.Model = model
 	return b
 }
 
+// WithProvider sets the LLM provider to use for the agent.
 func (b *AgentBuilder) WithProvider(provider Provider) *AgentBuilder {
 	b.Options.Provider = provider
 	return b
 }
 
+// WithReasoningLevel sets the reasoning level for the agent.
 func (b *AgentBuilder) WithReasoningLevel(level ReasoningLevel) *AgentBuilder {
 	b.Options.ReasoningLevel = level
 	return b
 }
 
+// WithResponseSchema sets the expected response schema for the agent.
 func (b *AgentBuilder) WithResponseSchema(name, description string, schema map[string]any) *AgentBuilder {
 	b.Options.ResponseSchema = &ResponseSchema{
 		Name:        name,
@@ -100,11 +106,13 @@ func (b *AgentBuilder) WithResponseSchema(name, description string, schema map[s
 	return b
 }
 
+// WithSystemPrompt adds a system prompt to the agent.
 func (b *AgentBuilder) WithSystemPrompt(prompt string) *AgentBuilder {
 	b.Options.SystemPrompt = prompt
 	return b
 }
 
+// WithTracing enables tracing on all LLM calls the agent makes.
 func (b *AgentBuilder) WithTracing(enabled bool) *AgentBuilder {
 	b.Options.TracingEnabled = enabled
 	return b

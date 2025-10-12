@@ -6,6 +6,10 @@ import (
 	"text/template"
 )
 
+// Outcome defines business outcomes for a set of data that passes a
+// given rule. Static outcomes are static values for all data, and
+// dynamic outcomes are templated dynamically per set of data.
+//
 // TODO: Revisit the typing here
 type Outcome struct {
 	Static  map[string][]string `json:"static,omitempty" yaml:"static,omitempty"`   // Defines constant properties that require no evaluation.

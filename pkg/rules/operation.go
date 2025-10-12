@@ -15,7 +15,7 @@ const (
 
 type OpRegistry map[OpName]func(a, b any) bool
 
-// Ops defines the implementations for a given Operation
+// Ops defines the implementations for a given Operation.
 var Ops OpRegistry = OpRegistry{
 	OpEquals:    func(a, b any) bool { return a == b },
 	OpNotEquals: func(a, b any) bool { return a != b },

@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+// Embedder handles vector embeddings for RAG.
 type Embedder struct {
 	client openai.Client
 	db     *gorm.DB
@@ -23,6 +24,7 @@ func NewEmbedder(client *openai.Client, db *gorm.DB) *Embedder {
 	}
 }
 
+// castToFloat32 converts an embedding generated as a []float64 to a []float32.
 func (e *Embedder) castToFloat32(embedding []float64) []float32 {
 	casted := make([]float32, len(embedding))
 	for i, val := range embedding {
@@ -32,6 +34,7 @@ func (e *Embedder) castToFloat32(embedding []float64) []float32 {
 	return casted
 }
 
+// NewEmbedding creates a new embedding for the given text.
 func (e *Embedder) NewEmbedding(ctx context.Context, text string) ([]float64, error) {
 	response, err := e.client.Embeddings.New(
 		ctx,
@@ -49,6 +52,8 @@ func (e *Embedder) NewEmbedding(ctx context.Context, text string) ([]float64, er
 	return response.Data[0].Embedding, nil
 }
 
+// FindInsights retrieves items from the vector database based on vector comparison
+// with an embedding of the given query.
 func (e *Embedder) FindInsights(ctx context.Context, query string) ([]db.Insight, error) {
 	queryEmbedding, err := e.NewEmbedding(ctx, query)
 	if err != nil {
@@ -69,6 +74,8 @@ func (e *Embedder) FindInsights(ctx context.Context, query string) ([]db.Insight
 	return insights, nil
 }
 
+// StoreInsight creates an embedding for the given statement and stores it in the
+// vector database.
 func (e *Embedder) StoreInsight(ctx context.Context, statement string) error {
 	stmtEmbedding, err := e.NewEmbedding(ctx, statement)
 	if err != nil {
@@ -81,6 +88,7 @@ func (e *Embedder) StoreInsight(ctx context.Context, statement string) error {
 	})
 }
 
+// ListInsights retrieves all insights from the database.
 func (e *Embedder) ListInsights(ctx context.Context) ([]db.Insight, error) {
 	return gorm.G[db.Insight](e.db).Find(ctx)
 }

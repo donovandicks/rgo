@@ -126,20 +126,21 @@ func (r *RulesRoute) ExplainRuleResult(ctx context.Context, rule *rules.Rule, da
 	return r.explainer.Run(ctx, prompt)
 }
 
-/// TODO: Including context when explaining the rule will help the resulting
-/// explanation be more approachable to users.
-///
-/// Contrived Example:
-/// <rule>
-/// { "attribute": "team", "operation": "equals", "testValue": "Gold Team" }
-/// </rule>
-///
-/// Current explanations read like "this rule returns true if team is exactly equal to 'Gold Team'",
-/// which is naturally obvious. Context around what the 'Gold Team' is in an organization, what it
-/// does, or who is in it may lead to a more useful explanation.
-
 // ExplainRule asks an LLM to explain in plain language what the given rule is
 // intended to capture.
+//
+// TODO: Including context when explaining the rule will help the resulting
+// explanation be more approachable to users.
+//
+// Contrived Example:
+// <rule>
+// { "attribute": "team", "operation": "equals", "testValue": "Gold Team" }
+// </rule>
+//
+// Current explanations read like "this rule returns true if team is exactly equal to 'Gold Team'",
+// which is naturally obvious. Context around what the 'Gold Team' is in an organization, what it
+// does, or who is in it may lead to a more useful explanation. With embeddings now implemented, this
+// should be possible with r.embedder.FindInsights.
 func (r *RulesRoute) ExplainRule(ctx context.Context, input *ExplainRuleInput) (*ExplainRuleOutput, error) {
 	resp := &ExplainRuleOutput{}
 

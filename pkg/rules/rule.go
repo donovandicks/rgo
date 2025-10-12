@@ -55,6 +55,8 @@ import (
 	"gorm.io/datatypes"
 )
 
+// Rule is a graph of condition nodes linked together to form a logical
+// check that can be applied to arbitrary data.
 type Rule struct {
 	ID      string   `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
 	Hash    string   `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.

@@ -9,6 +9,8 @@ import (
 	"os"
 )
 
+// Generates the file ../../internal/db/migrations.go with Gorm automigration
+// code for the current database models found in ../../internal/db/schema.go.
 func main() {
 	f, err := os.Open("../../internal/db/schema.go")
 	if err != nil {

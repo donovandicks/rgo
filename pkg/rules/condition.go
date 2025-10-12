@@ -37,6 +37,7 @@ func (c *Condition) Eval(data map[string]any) bool {
 	return fn(actual, c.TestValue)
 }
 
+// Hash generates a hex-encoded hash of the condition.
 func (c *Condition) Hash() string {
 	if c.hash == "" {
 		hasher := sha256.New()
