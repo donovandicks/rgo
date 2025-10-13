@@ -20,6 +20,7 @@ depends = ["check", "_lint"]
 
 [tasks.test]
 description = "Run all tests"
+depends = ["lint"]
 run = "go test -v ./..."
 
 [tasks.bench]
