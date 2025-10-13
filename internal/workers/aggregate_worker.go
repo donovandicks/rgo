@@ -19,6 +19,8 @@ const (
 	DefaultWindowSize time.Duration = 1 * time.Minute
 )
 
+// AggregateWorker scans events over the last window and creates higher
+// level statistical aggregates in the database.
 type AggregateWorker struct {
 	db         *gorm.DB
 	windowSize time.Duration
@@ -101,6 +103,9 @@ func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 	return nil
 }
 
+// purgeEvents cleans up events from the database older than the
+// start of the last window so records are removed after being
+// aggregated.
 func (p *AggregateWorker) purgeEvents(ctx context.Context) error {
 	result := p.db.
 		WithContext(ctx).
@@ -138,6 +143,9 @@ func (p *AggregateWorker) execute(ctx context.Context) {
 	}
 }
 
+// Start tells the AggregateWorker to begin listening for events.
+//
+// NOTE: Blocking. Should be run in a goroutine.
 func (p *AggregateWorker) Start() {
 	ctx := context.Background()
 	slog.Info("starting aggregate worker")

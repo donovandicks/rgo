@@ -1,3 +1,4 @@
+// Package workers
 package workers
 
 import (
@@ -19,6 +20,7 @@ type EvalEvent struct {
 	LatencyMicro int64
 }
 
+// EventWorker receives `EvalEvent`s and stores them in the database.
 type EventWorker struct {
 	db     *gorm.DB
 	events <-chan EvalEvent
@@ -49,6 +51,7 @@ func eventToORM(e EvalEvent) *db.EvaluationEvent {
 	return dbEvent
 }
 
+// execute converts an event to the ORM model and stores it in the database.
 func (e *EventWorker) execute(ctx context.Context, event EvalEvent) {
 	ctx, span := o11y.Tracer.Start(ctx, "run event-worker")
 	defer span.End()
@@ -62,6 +65,9 @@ func (e *EventWorker) execute(ctx context.Context, event EvalEvent) {
 	}
 }
 
+// Start tells the EventWorker to begin listening for events.
+//
+// NOTE: Blocking. Should be run in a goroutine.
 func (e *EventWorker) Start() {
 	slog.Info("starting events worker")
 	ctx := context.Background()
