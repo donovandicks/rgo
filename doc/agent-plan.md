@@ -131,57 +131,6 @@ The analysis identified 9 concrete improvements across correctness, safety, oper
 
 ---
 
-### 4. Enhanced Metrics with Latency Histograms
-
-**Complexity:** Small (< 1 hour)
-
-**Problem:**  
-
-- Only counter metrics exist (no latency distribution)
-- Potential high cardinality using rule names as labels
-- Missing error tracking
-
-**Value:**  
-
-- Better performance observability
-- SLO monitoring capability
-- Reduced cardinality explosion
-
-**Implementation:**
-
-1. Add histogram metric:
-
-   ```go
-   var EvalLatencyHist, _ = o11y.Meter.Float64Histogram(
-       "rule_eval_latency_ms",
-       metric.WithDescription("Rule evaluation latency in milliseconds"),
-   )
-   ```
-
-2. Record with low-cardinality attributes:
-
-   ```go
-   EvalLatencyHist.Record(ctx, result.Latency, 
-       metric.WithAttributes(
-           attribute.String("rule_id", rule.ID),  // Use ID/hash, not name
-           attribute.Bool("explain_enabled", explain),
-       ))
-   ```
-
-3. Add error counter:
-
-   ```go
-   var EvalErrorCounter, _ = o11y.Meter.Int64Counter("rule_evaluation_errors_total")
-   ```
-
-4. Add trace spans per evaluation with attributes
-
-**Files to modify:**
-
-- [pkg/api/rules/handlers.go](file:///Users/donovandicks/Projects/rules/rgo/pkg/api/rules/handlers.go#L27)
-
----
-
 ## Priority 3: Feature Enrichment
 
 ### 5. Nested Attribute Path Resolution
