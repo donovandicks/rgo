@@ -56,6 +56,16 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 }
 
 func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
+	span := trace.SpanFromContext(ctx)
+	span.SetAttributes(attribute.Bool("explain.enabled", explain))
+
+	ruleIds := []string{}
+	ruleNames := []string{}
+	evalsPassed := []bool{}
+	outcomesPresent := []bool{}
+	evalsLatency := []float64{}
+	explainsLatency := []float64{}
+
 	for rule := range rules {
 		select {
 		case <-ctx.Done():
@@ -71,12 +81,8 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			ruleID = rule.GenerateHash()[:12]
 		}
 
-		span := trace.SpanFromContext(ctx)
-		span.SetAttributes(
-			attribute.String("rule.id", ruleID),
-			attribute.String("rule.name", rule.Name),
-			attribute.Bool("explain.enabled", explain),
-		)
+		ruleIds = append(ruleIds, ruleID)
+		ruleNames = append(ruleNames, rule.Name)
 
 		passed, outcome := rule.Eval(data)
 		result.Passed = passed
@@ -84,10 +90,8 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			result.Outcome = outcome
 		}
 
-		span.SetAttributes(
-			attribute.Bool("evaluation.passed", passed),
-			attribute.Bool("outcome.present", outcome != nil),
-		)
+		evalsPassed = append(evalsPassed, passed)
+		outcomesPresent = append(outcomesPresent, outcome != nil)
 
 		metricAttrs := metric.WithAttributes(
 			attribute.String("rule_id", ruleID),
@@ -111,7 +115,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 				span.RecordError(err)
 			} else {
 				ExplanationLatencyHist.Record(ctx, float64(explainDuration))
-				span.SetAttributes(attribute.Float64("explain.latency_ms", float64(explainDuration)))
+				explainsLatency = append(explainsLatency, float64(explainDuration))
 			}
 			result.Explanation = &explanation
 		}
@@ -121,7 +125,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		result.Latency = latencyMs
 
 		EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
-		span.SetAttributes(attribute.Float64("evaluation.latency_ms", latencyMs))
+		evalsLatency = append(evalsLatency, latencyMs)
 
 		r.events <- workers.EvalEvent{
 			Rule:         rule,
@@ -132,6 +136,15 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 
 		results <- result
 	}
+
+	span.SetAttributes(
+		attribute.StringSlice("rule.ids", ruleIds),
+		attribute.StringSlice("rule.names", ruleNames),
+		attribute.BoolSlice("evaluations.passed", evalsPassed),
+		attribute.BoolSlice("outcomes.present", outcomesPresent),
+		attribute.Float64Slice("explanations.latency_ms", explainsLatency),
+		attribute.Float64Slice("evluations.latency_ms", evalsLatency),
+	)
 }
 
 // EvaluateRule evaluates one or more rules against a single input object.
