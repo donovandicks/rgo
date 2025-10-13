@@ -303,8 +303,7 @@ func TestEvaluate_ContextCancellation(t *testing.T) {
 	rulesChan := make(chan *rules.Rule, 10)
 	resultsChan := make(chan *apirules.EvaluateResult, 10)
 
-	// Add multiple rules to the channel
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		rulesChan <- &rules.Rule{
 			ID:   "test-rule",
 			Name: "Test Rule",
