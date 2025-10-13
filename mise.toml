@@ -7,6 +7,10 @@ GOEXPERIMENT = "jsonv2,greenteagc"
 description = "Check formatting"
 run = "gofumpt -l ."
 
+[tasks.format]
+description = "Write formatting"
+run = "gofumpt -w ."
+
 [tasks._lint]
 run = "golangci-lint run"
 
