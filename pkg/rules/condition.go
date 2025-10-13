@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 )
 
 // Condition defines an individual condition in a rule.
@@ -41,7 +42,11 @@ func (c *Condition) Eval(data map[string]any) bool {
 func (c *Condition) Hash() string {
 	if c.hash == "" {
 		hasher := sha256.New()
-		fmt.Fprintf(hasher, "%s_%s_%v", c.Attribute, string(c.Operation), c.TestValue)
+		_, err := fmt.Fprintf(hasher, "%s_%s_%v", c.Attribute, string(c.Operation), c.TestValue)
+		if err != nil {
+			slog.Error("failed to write the condition hash", "error", err)
+			// TODO: This should be pretty unlikely but we might want to handle this better
+		}
 		c.hash = hex.EncodeToString(hasher.Sum(nil))
 	}
 	return c.hash
