@@ -1,4 +1,4 @@
-// Package workers
+// Package workers defines various background workers.
 package workers
 
 import (
