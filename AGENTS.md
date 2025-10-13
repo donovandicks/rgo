@@ -49,19 +49,32 @@ words "Manager" or "Helper" when naming something.
 
 ## Contributing
 
-If you are on the main branch, you MUST create a new branch for your work.
+If you are on the main branch, you MUST create a new branch for your work
+using the following command:
 
-You MUST add a signature at the end of every commit message with the
-following text:
+```shell
+git switch -c <branch name>
+```
 
-`Commit produced by Amp Code`
+The branch name should start with an identifier indicating the purpose of
+the branch, like `feat/` for feature, `bugfix/` for bug fixes, etc.
+
+Groups of logical, related changes should be saved with a commit to track
+progress. Keep your commits reasonably sized so they can be easily
+reviewed and rolled back if necessary.
+
+```shell
+git commit -m "<message>"
+```
 
 Every commit message should include a short summary line with a more detailed
 paragraph explaining **why** the commit was necessary. Keep it between 3-5
 sentences.
 
-Group your commits by logical, related changes. Keep your commits reasonably
-sized so they can be easily reviewed and rolled back if necessary.
+You MUST add a signature at the end of every commit message with the
+following text:
+
+`Commit produced by Amp Code`
 
 All changes should be accompanied by new or updated tests. All tests should
 pass for each commit.
