@@ -87,7 +87,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 					}
 				}
 				assert.NotNil(t, counter, "counter metric should exist")
-				
+
 				sum := counter.Data.(metricdata.Sum[int64])
 				assert.Len(t, sum.DataPoints, 1)
 				assert.Equal(t, int64(1), sum.DataPoints[0].Value)
@@ -133,7 +133,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 					}
 				}
 				assert.NotNil(t, explainHist, "explanation histogram should exist")
-				
+
 				hist := explainHist.Data.(metricdata.Histogram[float64])
 				assert.Len(t, hist.DataPoints, 1)
 				assert.Greater(t, hist.DataPoints[0].Count, uint64(0))
@@ -170,7 +170,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 					}
 				}
 				assert.NotNil(t, errorCounter, "error counter should exist")
-				
+
 				sum := errorCounter.Data.(metricdata.Sum[int64])
 				assert.Len(t, sum.DataPoints, 1)
 				assert.Equal(t, int64(1), sum.DataPoints[0].Value)
@@ -210,7 +210,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 					}
 				}
 				assert.NotNil(t, counter, "counter metric should exist")
-				
+
 				sum := counter.Data.(metricdata.Sum[int64])
 				assert.Len(t, sum.DataPoints, 1)
 
@@ -299,7 +299,7 @@ func TestEvaluate_ContextCancellation(t *testing.T) {
 	route := &apirules.RulesRoute{}
 
 	ctx, cancel := context.WithCancel(context.Background())
-	
+
 	rulesChan := make(chan *rules.Rule, 10)
 	resultsChan := make(chan *apirules.EvaluateResult, 10)
 
@@ -376,7 +376,7 @@ func TestEvaluate_LatencyRecording(t *testing.T) {
 	close(rulesChan)
 
 	result := <-resultsChan
-	
+
 	// Verify latency was recorded in result
 	assert.Greater(t, result.Latency, float64(0))
 
@@ -395,7 +395,7 @@ func TestEvaluate_LatencyRecording(t *testing.T) {
 			}
 		}
 	}
-	
+
 	assert.NotNil(t, latencyHist, "latency histogram should exist")
 	hist := latencyHist.Data.(metricdata.Histogram[float64])
 	assert.Len(t, hist.DataPoints, 1)
