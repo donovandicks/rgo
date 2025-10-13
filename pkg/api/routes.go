@@ -19,7 +19,7 @@ type Route interface {
 
 // Register creates the API routes and registers them on the given huma.API object.
 func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) {
-	var routes []Route = []Route{
+	routes := []Route{
 		health.NewRoute(db),
 		rules.NewRoute(db, events),
 		insights.NewRoute(db),
