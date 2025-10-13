@@ -57,47 +57,40 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 
 func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
 	for rule := range rules {
-		// Check for context cancellation
 		select {
 		case <-ctx.Done():
 			return
 		default:
 		}
 
-		// Create span for this evaluation
 		ctx, span := o11y.Tracer.Start(ctx, "evaluate_rule")
 		defer span.End()
 
 		start := time.Now()
 		result := &EvaluateResult{}
 
-		// Get rule ID for low-cardinality metrics
 		ruleID := rule.ID
 		if ruleID == "" {
 			ruleID = rule.GenerateHash()[:12]
 		}
 
-		// Add span attributes
 		span.SetAttributes(
 			attribute.String("rule.id", ruleID),
 			attribute.String("rule.name", rule.Name),
 			attribute.Bool("explain.enabled", explain),
 		)
 
-		// Evaluate the rule
 		passed, outcome := rule.Eval(data)
 		result.Passed = passed
 		if outcome != nil {
 			result.Outcome = outcome
 		}
 
-		// Record span attributes for result
 		span.SetAttributes(
 			attribute.Bool("evaluation.passed", passed),
 			attribute.Bool("outcome.present", outcome != nil),
 		)
 
-		// Record metrics with low-cardinality labels
 		metricAttrs := metric.WithAttributes(
 			attribute.String("rule_id", ruleID),
 			attribute.Bool("explain_enabled", explain),
@@ -105,7 +98,6 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		)
 		EvalResultCounter.Add(ctx, 1, metricAttrs)
 
-		// Handle AI explanation if requested
 		if r.explainer != nil && explain {
 			explainStart := time.Now()
 			explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)
@@ -115,13 +107,11 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 				slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
 				explanation = "Could not explain conclusion"
 
-				// Record explanation error
 				EvalErrorCounter.Add(ctx, 1, metric.WithAttributes(
 					attribute.String("error_type", "ai_explanation_failed"),
 				))
 				span.RecordError(err)
 			} else {
-				// Record explanation latency
 				ExplanationLatencyHist.Record(ctx, float64(explainDuration))
 				span.SetAttributes(attribute.Float64("explain.latency_ms", float64(explainDuration)))
 			}
@@ -132,10 +122,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		latencyMs := float64(duration) / float64(1000) // Convert to milliseconds
 		result.Latency = latencyMs
 
-		// Record evaluation latency histogram
 		EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
-
-		// Add latency to span
 		span.SetAttributes(attribute.Float64("evaluation.latency_ms", latencyMs))
 
 		r.events <- workers.EvalEvent{
