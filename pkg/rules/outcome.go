@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"log/slog"
 	"strings"
 	"text/template"
 )
@@ -28,7 +29,10 @@ func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 			// TODO: Error handling
 
 			var str strings.Builder
-			t.Execute(&str, data)
+			if err := t.Execute(&str, data); err != nil {
+				slog.Error("failed to execute outcome template", "error", err)
+				// TODO: Better error handling
+			}
 
 			results[key] = append(results[key], str.String())
 		}
