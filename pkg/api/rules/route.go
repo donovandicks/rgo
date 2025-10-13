@@ -1,6 +1,7 @@
 package apirules
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/donovandicks/rgo/internal/o11y"
 	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/agents"
+	"github.com/donovandicks/rgo/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
 	"gorm.io/gorm"
@@ -19,6 +21,17 @@ type RulesRoute struct {
 	embedder  *ai.Embedder
 	db        *gorm.DB
 	events    chan<- workers.EvalEvent
+}
+
+// SetExplainer sets the explainer agent for testing purposes.
+func (r *RulesRoute) SetExplainer(explainer ai.Agent) {
+	r.explainer = explainer
+}
+
+// Evaluate exposes the evaluate method for testing purposes.
+func (r *RulesRoute) Evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult, events chan<- workers.EvalEvent) {
+	r.events = events
+	r.evaluate(ctx, data, explain, rules, results)
 }
 
 func NewRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {

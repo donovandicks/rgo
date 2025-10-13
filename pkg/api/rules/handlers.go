@@ -24,7 +24,12 @@ import (
 	"gorm.io/gorm"
 )
 
-var EvalResultCounter, _ = o11y.Meter.Int64Counter("rule_evaluation_results_total")
+var (
+	EvalResultCounter, _      = o11y.Meter.Int64Counter("rule_evaluation_results_total")
+	EvalLatencyHist, _        = o11y.Meter.Float64Histogram("rule_eval_latency_ms", metric.WithDescription("Rule evaluation latency in milliseconds"))
+	EvalErrorCounter, _       = o11y.Meter.Int64Counter("rule_evaluation_errors_total", metric.WithDescription("Total rule evaluation errors"))
+	ExplanationLatencyHist, _ = o11y.Meter.Float64Histogram("rule_explanation_latency_ms", metric.WithDescription("AI explanation latency in milliseconds"))
+)
 
 var formatters = map[string]func(v any) ([]byte, error){
 	"json": json.Marshal,
@@ -51,9 +56,33 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 }
 
 func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
+	span := trace.SpanFromContext(ctx)
+	span.SetAttributes(attribute.Bool("explain.enabled", explain))
+
+	ruleIds := []string{}
+	ruleNames := []string{}
+	evalsPassed := []bool{}
+	outcomesPresent := []bool{}
+	evalsLatency := []float64{}
+	explainsLatency := []float64{}
+
 	for rule := range rules {
+		select {
+		case <-ctx.Done():
+			return
+		default:
+		}
+
 		start := time.Now()
 		result := &EvaluateResult{}
+
+		ruleID := rule.ID
+		if ruleID == "" {
+			ruleID = rule.GenerateHash()[:12]
+		}
+
+		ruleIds = append(ruleIds, ruleID)
+		ruleNames = append(ruleNames, rule.Name)
 
 		passed, outcome := rule.Eval(data)
 		result.Passed = passed
@@ -61,19 +90,42 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			result.Outcome = outcome
 		}
 
-		EvalResultCounter.Add(ctx, 1, metric.WithAttributes(attribute.String("rule", rule.Name)))
+		evalsPassed = append(evalsPassed, passed)
+		outcomesPresent = append(outcomesPresent, outcome != nil)
+
+		metricAttrs := metric.WithAttributes(
+			attribute.String("rule_id", ruleID),
+			attribute.Bool("explain_enabled", explain),
+			attribute.Bool("passed", passed),
+		)
+		EvalResultCounter.Add(ctx, 1, metricAttrs)
 
 		if r.explainer != nil && explain {
+			explainStart := time.Now()
 			explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)
+			explainDuration := time.Since(explainStart).Milliseconds()
+
 			if err != nil {
 				slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
 				explanation = "Could not explain conclusion"
+
+				EvalErrorCounter.Add(ctx, 1, metric.WithAttributes(
+					attribute.String("error_type", "ai_explanation_failed"),
+				))
+				span.RecordError(err)
+			} else {
+				ExplanationLatencyHist.Record(ctx, float64(explainDuration))
+				explainsLatency = append(explainsLatency, float64(explainDuration))
 			}
 			result.Explanation = &explanation
 		}
 
 		duration := time.Since(start).Microseconds()
-		result.Latency = float64(duration) / float64(1000) // Convert to milliseconds for API response
+		latencyMs := float64(duration) / float64(1000) // Convert to milliseconds
+		result.Latency = latencyMs
+
+		EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
+		evalsLatency = append(evalsLatency, latencyMs)
 
 		r.events <- workers.EvalEvent{
 			Rule:         rule,
@@ -81,8 +133,18 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			Explanation:  result.Explanation,
 			LatencyMicro: duration,
 		}
+
 		results <- result
 	}
+
+	span.SetAttributes(
+		attribute.StringSlice("rule.ids", ruleIds),
+		attribute.StringSlice("rule.names", ruleNames),
+		attribute.BoolSlice("evaluations.passed", evalsPassed),
+		attribute.BoolSlice("outcomes.present", outcomesPresent),
+		attribute.Float64Slice("explanations.latency_ms", explainsLatency),
+		attribute.Float64Slice("evluations.latency_ms", evalsLatency),
+	)
 }
 
 // EvaluateRule evaluates one or more rules against a single input object.
