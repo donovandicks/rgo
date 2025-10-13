@@ -3,6 +3,17 @@ _.file = ".env"
 CGO_ENABLED = "0"
 GOEXPERIMENT = "jsonv2,greenteagc"
 
+[tasks.check]
+description = "Check formatting"
+run = "gofumpt -l ."
+
+[tasks._lint]
+run = "golangci-lint run"
+
+[tasks.lint]
+description = "Lint the codebase"
+depends = ["check", "_lint"]
+
 [tasks.test]
 description = "Run all tests"
 run = "go test -v ./..."
