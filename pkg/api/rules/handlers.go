@@ -25,9 +25,9 @@ import (
 )
 
 var (
-	EvalResultCounter, _     = o11y.Meter.Int64Counter("rule_evaluation_results_total")
-	EvalLatencyHist, _       = o11y.Meter.Float64Histogram("rule_eval_latency_ms", metric.WithDescription("Rule evaluation latency in milliseconds"))
-	EvalErrorCounter, _      = o11y.Meter.Int64Counter("rule_evaluation_errors_total", metric.WithDescription("Total rule evaluation errors"))
+	EvalResultCounter, _      = o11y.Meter.Int64Counter("rule_evaluation_results_total")
+	EvalLatencyHist, _        = o11y.Meter.Float64Histogram("rule_eval_latency_ms", metric.WithDescription("Rule evaluation latency in milliseconds"))
+	EvalErrorCounter, _       = o11y.Meter.Int64Counter("rule_evaluation_errors_total", metric.WithDescription("Total rule evaluation errors"))
 	ExplanationLatencyHist, _ = o11y.Meter.Float64Histogram("rule_explanation_latency_ms", metric.WithDescription("AI explanation latency in milliseconds"))
 )
 
@@ -66,7 +66,8 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 
 		// Create span for this evaluation
 		ctx, span := o11y.Tracer.Start(ctx, "evaluate_rule")
-		
+		defer span.End()
+
 		start := time.Now()
 		result := &EvaluateResult{}
 
@@ -109,11 +110,11 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			explainStart := time.Now()
 			explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)
 			explainDuration := time.Since(explainStart).Milliseconds()
-			
+
 			if err != nil {
 				slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
 				explanation = "Could not explain conclusion"
-				
+
 				// Record explanation error
 				EvalErrorCounter.Add(ctx, 1, metric.WithAttributes(
 					attribute.String("error_type", "ai_explanation_failed"),
@@ -133,7 +134,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 
 		// Record evaluation latency histogram
 		EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
-		
+
 		// Add latency to span
 		span.SetAttributes(attribute.Float64("evaluation.latency_ms", latencyMs))
 
@@ -143,8 +144,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			Explanation:  result.Explanation,
 			LatencyMicro: duration,
 		}
-		
-		span.End()
+
 		results <- result
 	}
 }
