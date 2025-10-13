@@ -47,6 +47,12 @@ View the existing code for the appropriate style and structure.
 Names in code should be meaningful and descriptive. Never use the
 words "Manager" or "Helper" when naming something.
 
+All public types, methods, functions, and fields should have documentation
+that describes *what* something does and *why*, but should not reveal
+implementation details. Inline comments should add context that is not
+obvious from the code itself. Never write inline comments that only
+say exactly what the line of code is doing.
+
 ## Contributing
 
 If you are on the main branch, you MUST create a new branch for your work
@@ -78,7 +84,3 @@ following text:
 
 All changes should be accompanied by new or updated tests. All tests should
 pass for each commit.
-
-All public types, methods, functions, and fields should have documentation
-that describes *what* something does and *why*, but should not reveal
-implementation details.
