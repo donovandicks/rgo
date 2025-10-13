@@ -63,9 +63,6 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		default:
 		}
 
-		ctx, span := o11y.Tracer.Start(ctx, "evaluate_rule")
-		defer span.End()
-
 		start := time.Now()
 		result := &EvaluateResult{}
 
@@ -74,6 +71,7 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 			ruleID = rule.GenerateHash()[:12]
 		}
 
+		span := trace.SpanFromContext(ctx)
 		span.SetAttributes(
 			attribute.String("rule.id", ruleID),
 			attribute.String("rule.name", rule.Name),
