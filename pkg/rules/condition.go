@@ -5,6 +5,8 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+
+	"github.com/donovandicks/rgo/internal/jsonpath"
 )
 
 // Condition defines an individual condition in a rule.
@@ -34,7 +36,10 @@ func NewCondition(attr string, op OpName, val any) Condition {
 // function retrieved from the operation registry.
 func (c *Condition) Eval(data map[string]any) bool {
 	fn := Ops[c.Operation]
-	actual := data[c.Attribute]
+	actual, found := jsonpath.Resolve(c.Attribute, data)
+	if !found {
+		return false
+	}
 	return fn(actual, c.TestValue)
 }
 
