@@ -15,8 +15,8 @@ func extractArrayIndex(accessor string) int {
 	return int(idx)
 }
 
-func isSlice(value reflect.Value) bool {
-	return value.Kind() == reflect.Slice
+func isSlice(value any) bool {
+	return reflect.ValueOf(value).Kind() == reflect.Slice
 }
 
 // Resolve parses a given JSONPath expression and attempts to follow
@@ -29,8 +29,11 @@ func Resolve(path string, data map[string]any) (any, bool) {
 		piece := parsedPath[i]
 		if strings.HasPrefix(piece, "[") {
 			index := extractArrayIndex(piece)
+			if !isSlice(output) {
+				return nil, false
+			}
 			slice := reflect.ValueOf(output)
-			if !isSlice(slice) {
+			if index < 0 || index >= slice.Len() {
 				return nil, false
 			}
 			output = slice.Index(index).Interface()
@@ -52,17 +55,31 @@ func Resolve(path string, data map[string]any) (any, bool) {
 
 // Parse parses a given JSONPath expression.
 func Parse(path string) []string {
-	out := []string{}
+	var result []string
 
-	for piece := range strings.SplitSeq(path, ".") {
-		arrayAccessIndex := ArrayAccessPattern.FindStringIndex(piece)
-		if arrayAccessIndex != nil {
-			out = append(out, piece[0:arrayAccessIndex[0]])
-			out = append(out, piece[arrayAccessIndex[0]:arrayAccessIndex[1]])
-		} else {
-			out = append(out, piece)
-		}
+	for segment := range strings.SplitSeq(path, ".") {
+		result = append(result, parseSegment(segment)...)
 	}
 
-	return out
+	return result
+}
+
+func parseSegment(segment string) []string {
+	var parts []string
+
+	for segment != "" {
+		indices := ArrayAccessPattern.FindStringIndex(segment)
+		if indices == nil {
+			parts = append(parts, segment)
+			break
+		}
+
+		if indices[0] > 0 {
+			parts = append(parts, segment[:indices[0]])
+		}
+		parts = append(parts, segment[indices[0]:indices[1]])
+		segment = segment[indices[1]:]
+	}
+
+	return parts
 }
