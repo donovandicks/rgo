@@ -12,15 +12,19 @@ description = "Write formatting"
 run = "gofumpt -w ."
 
 [tasks.lint]
+description = "Lint the codebase"
 run = "golangci-lint run"
 
 [tasks.test]
+usage = '''
+arg "<target>" default="./..."
+'''
 description = "Run all tests"
-depends = ["format-check", "lint"]
-run = "go test -v ./..."
+depends = ["check", "lint"]
+run = 'go test -v {{arg(name="target", default="./...")}}'
 
 [tasks.test-ci]
-description = "Run all tests"
+description = "Run all tests in a CI environment"
 run = "go test -v ./..."
 
 [tasks.bench]
