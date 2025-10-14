@@ -133,57 +133,6 @@ The analysis identified 9 concrete improvements across correctness, safety, oper
 
 ## Priority 3: Feature Enrichment
 
-### 5. Nested Attribute Path Resolution
-
-**Complexity:** Medium (3-5 hours)
-
-**Problem:**  
-
-- Rules can only access top-level attributes
-- Cannot evaluate nested JSON structures like `user.team.name` or `items[0].status`
-
-**Value:**  
-
-- Enables rules over realistic, nested data structures
-- Common requirement for production rule engines
-- Improves expressiveness without changing core architecture
-
-**Implementation:**
-
-1. Add path resolver function:
-
-   ```go
-   // Resolve retrieves a value from nested data using dot/bracket notation
-   // Examples: "user.name", "user.teams[0]", "config.settings.enabled"
-   func Resolve(data any, path string) (any, bool) {
-       // Parse path (split on . and [])
-       // Walk data structure
-       // Return (value, true) or (nil, false) if missing
-   }
-   ```
-
-2. Modify `Condition.Eval()`:
-
-   ```go
-   func (c *Condition) Eval(data map[string]any) bool {
-       actual, found := Resolve(data, c.Attribute)
-       if !found {
-           return false  // Or use OpExists to check presence
-       }
-       fn := Ops[c.Operation]
-       return fn(actual, c.TestValue)
-   }
-   ```
-
-3. Add `OpExists` operation to check field presence
-
-**Files to modify:**
-
-- [pkg/rules/condition.go](file:///Users/donovandicks/Projects/rules/rgo/pkg/rules/condition.go)
-- [pkg/rules/operation.go](file:///Users/donovandicks/Projects/rules/rgo/pkg/rules/operation.go)
-
----
-
 ### 6. Richer, Type-Safe Operations
 
 **Complexity:** Large (1-2 days)
