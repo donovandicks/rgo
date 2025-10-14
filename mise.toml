@@ -11,16 +11,16 @@ run = "gofumpt -l ."
 description = "Write formatting"
 run = "gofumpt -w ."
 
-[tasks._lint]
-run = "golangci-lint run"
-
 [tasks.lint]
-description = "Lint the codebase"
-depends = ["check", "_lint"]
+run = "golangci-lint run"
 
 [tasks.test]
 description = "Run all tests"
-depends = ["lint"]
+depends = ["format-check", "lint"]
+run = "go test -v ./..."
+
+[tasks.test-ci]
+description = "Run all tests"
 run = "go test -v ./..."
 
 [tasks.bench]
