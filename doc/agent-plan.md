@@ -100,22 +100,7 @@ The analysis identified 9 concrete improvements across correctness, safety, oper
    }
    ```
 
-2. Modify worker pool to check `ctx.Done()`:
-
-   ```go
-   func (r *RulesRoute) evaluate(ctx context.Context, ...) {
-       for work := range rules {
-           select {
-           case <-ctx.Done():
-               return
-           default:
-               // evaluate and send result with index
-           }
-       }
-   }
-   ```
-
-3. Collect results in order:
+2. Collect results in order:
 
    ```go
    out := make([]*EvaluateResult, len(input.Body.Rules))
