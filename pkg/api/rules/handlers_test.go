@@ -1,8 +1,13 @@
 package apirules_test
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"net/http"
+	"os"
 	"testing"
 	"time"
 
@@ -286,4 +291,44 @@ func TestEvaluate_ContextCancellation(t *testing.T) {
 			return
 		}
 	}
+}
+
+func TestEvaluate_Integration(t *testing.T) {
+	if os.Getenv("TEST_INTEGRATION") != "true" {
+		t.Skip("skipping integration test")
+	}
+
+	active := true
+	payload, _ := json.Marshal(struct {
+		Rules []rules.Rule   `json:"rules"`
+		Data  map[string]any `json:"data"`
+	}{
+		Rules: []rules.Rule{
+			{
+				Name:   "Gold Team Rule",
+				Active: &active,
+				Graph: &rules.Node{
+					Condition: rules.Condition{
+						Attribute: "team",
+						Operation: rules.OpEquals,
+						TestValue: "Gold Team",
+					},
+				},
+			},
+		},
+		Data: map[string]any{"team": "Gold Team"},
+	})
+
+	res, err := http.Post("http://localhost:9000/rules/evaluate", "application/json", bytes.NewReader(payload))
+	assert.NoError(t, err)
+	assert.Equal(t, 200, res.StatusCode)
+
+	defer res.Body.Close()
+	var out apirules.EvaluateRuleOutput
+	err = json.NewDecoder(res.Body).Decode(&out)
+	assert.NoError(t, err)
+
+	fmt.Printf("%+v", out)
+	assert.Equal(t, 1, len(out.Body.Results))
+	assert.True(t, out.Body.Results[0].Passed)
 }

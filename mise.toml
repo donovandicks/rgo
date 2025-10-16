@@ -19,13 +19,20 @@ run = "golangci-lint run"
 usage = '''
 arg "<target>" default="./..."
 '''
-description = "Run all tests"
+description = "Run all unit tests"
 depends = ["check", "lint"]
 run = 'go test -v {{arg(name="target", default="./...")}}'
 
 [tasks.test-ci]
-description = "Run all tests in a CI environment"
+description = "Run all unit tests in a CI environment"
 run = "go test -v ./..."
+
+[tasks.test-integration]
+description = "Run all integration tests"
+env = { "TEST_INTEGRATION" = true }
+depends = ["up"]
+depends_post = ["down"]
+run = 'go test -v {{arg(name="target", default="./...")}}'
 
 [tasks.bench]
 description = "Run all benchmarks"
