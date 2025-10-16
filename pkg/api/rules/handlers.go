@@ -154,6 +154,8 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 	rules := make(chan *rules.Rule, len(input.Body.Rules))
 	results := make(chan *EvaluateResult, len(input.Body.Rules))
 
+	// FIXME: There's a bug here that causes a race condition where the request can
+	// finish before all the goroutines have completed.
 	for w := 1; w <= runtime.GOMAXPROCS(-1); w++ {
 		go r.evaluate(ctx, input.Body.Data, input.Explain, rules, results)
 	}
