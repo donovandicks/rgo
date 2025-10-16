@@ -17,6 +17,11 @@ const (
 
 type OpRegistry map[OpName]func(a, b any) bool
 
+func (o OpRegistry) Exists(op OpName) bool {
+	_, ok := o[op]
+	return ok
+}
+
 // Ops defines the implementations for a given Operation.
 var Ops OpRegistry = OpRegistry{
 	OpExists:    func(a, b any) bool { return a != nil },
