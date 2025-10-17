@@ -16,10 +16,8 @@ description = "Lint the codebase"
 run = "golangci-lint run"
 
 [tasks.test]
-usage = '''
-arg "<target>" default="./..."
-'''
 description = "Run all unit tests"
+env = { "LOG_LEVEL" = "DEBUG" }
 depends = ["check", "lint"]
 run = 'go test -v {{arg(name="target", default="./...")}}'
 
@@ -29,10 +27,10 @@ run = "go test -v ./..."
 
 [tasks.test-integration]
 description = "Run all integration tests"
-env = { "TEST_INTEGRATION" = true }
+env = { "TEST_INTEGRATION" = true, "LOG_LEVEL" = "DEBUG" }
 depends = ["up"]
 depends_post = ["down"]
-run = 'go test -v {{arg(name="target", default="./...")}}'
+run = 'mise run test {{arg(name="target", default="./...")}}'
 
 [tasks.bench]
 description = "Run all benchmarks"
