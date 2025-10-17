@@ -15,22 +15,29 @@ run = "gofumpt -w ."
 description = "Lint the codebase"
 run = "golangci-lint run"
 
+[tasks.test-unit]
+hide = true
+run = 'go test -v -tags=unit {{arg(name="target", default="./...")}}'
+
+[tasks.test-integration]
+hide = true
+depends = ["up"]
+run = 'go test -v -tags=integration {{arg(name="target", default="./...")}}'
+depends_post = ["down"]
+
 [tasks.test]
-description = "Run all unit tests"
+description = "Run tests"
+usage = '''
+arg "target" "the target test file or directory to run" default="./..."
+flag "-t --type <type>" default="unit"
+'''
 env = { "LOG_LEVEL" = "DEBUG" }
 depends = ["check", "lint"]
-run = 'go test -v {{arg(name="target", default="./...")}}'
+run = 'mise run test-$usage_type $usage_target'
 
 [tasks.test-ci]
 description = "Run all unit tests in a CI environment"
-run = "go test -v ./..."
-
-[tasks.test-integration]
-description = "Run all integration tests"
-env = { "TEST_INTEGRATION" = true, "LOG_LEVEL" = "DEBUG" }
-depends = ["up"]
-depends_post = ["down"]
-run = 'mise run test {{arg(name="target", default="./...")}}'
+run = "go test -v -tags=unit ./..."
 
 [tasks.bench]
 description = "Run all benchmarks"
