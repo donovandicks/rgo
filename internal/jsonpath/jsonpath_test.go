@@ -1,3 +1,5 @@
+//go:build unit
+
 package jsonpath_test
 
 import (

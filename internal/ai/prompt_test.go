@@ -1,3 +1,5 @@
+//go:build unit
+
 package ai_test
 
 import (
