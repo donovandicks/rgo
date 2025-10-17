@@ -36,7 +36,39 @@ jobs:
           go-version-file: go.mod
 
       - name: Test
-        run: mise run test-ci
+        run: mise run test-ci --type unit
+
+  test-integration:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: pgvector/pgvector:pg18-trixie
+        ports:
+          - "5432:5432"
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: rgo
+        volumes:
+          - ${PWD}/postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-interval 5s
+          --health-retires 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: mise run test-ci --type integration
 
   lint:
     runs-on: ubuntu-latest

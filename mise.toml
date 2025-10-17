@@ -45,8 +45,11 @@ depends = ["check", "lint"]
 run = 'mise run test-$usage_type $usage_target'
 
 [tasks.test-ci]
-description = "Run all unit tests in a CI environment"
-run = "go test -v -tags=unit ./..."
+description = "Run all tests in a CI environment"
+usage = '''
+flag "-t --type <type>" default="unit"
+'''
+run = "go test -v -tags=$usage_type ./..."
 
 [tasks.bench]
 description = "Run all benchmarks"
