@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"os"
 	"testing"
@@ -319,16 +318,27 @@ func TestEvaluate_Integration(t *testing.T) {
 		Data: map[string]any{"team": "Gold Team"},
 	})
 
-	res, err := http.Post("http://localhost:9000/rules/evaluate", "application/json", bytes.NewReader(payload))
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(
+		ctx,
+		"POST",
+		"http://localhost:9000/rules/evaluate",
+		bytes.NewReader(payload),
+	)
+	req.Header.Add("Content-Type", "application/json")
+	assert.NoError(t, err, "error building request")
+
+	res, err := http.DefaultClient.Do(req)
 	assert.NoError(t, err)
 	assert.Equal(t, 200, res.StatusCode)
+	defer res.Body.Close() //nolint:errcheck
 
-	defer res.Body.Close()
 	var out apirules.EvaluateRuleOutput
-	err = json.NewDecoder(res.Body).Decode(&out)
+	err = json.NewDecoder(res.Body).Decode(&out.Body)
 	assert.NoError(t, err)
 
-	fmt.Printf("%+v", out)
 	assert.Equal(t, 1, len(out.Body.Results))
 	assert.True(t, out.Body.Results[0].Passed)
 }

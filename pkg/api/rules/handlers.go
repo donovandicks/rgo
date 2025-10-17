@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime"
+	"sync"
 	"time"
 
 	"github.com/donovandicks/rgo/internal/ai"
@@ -74,12 +75,13 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		}
 
 		start := time.Now()
-		result := &EvaluateResult{}
+		result := &EvaluateResult{RuleName: rule.Name}
 
 		ruleID := rule.ID
 		if ruleID == "" {
 			ruleID = rule.GenerateHash()[:12]
 		}
+		result.RuleID = ruleID
 
 		ruleIds = append(ruleIds, ruleID)
 		ruleNames = append(ruleNames, rule.Name)
@@ -127,13 +129,13 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
 		evalsLatency = append(evalsLatency, latencyMs)
 
+		slog.DebugContext(ctx, "evaluated rule", "ruleId", ruleID, "ruleName", rule.Name, "result", result.Passed, "latency", latencyMs)
 		r.events <- workers.EvalEvent{
 			Rule:         rule,
 			Result:       result.Passed,
 			Explanation:  result.Explanation,
 			LatencyMicro: duration,
 		}
-
 		results <- result
 	}
 
@@ -154,19 +156,27 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 	rules := make(chan *rules.Rule, len(input.Body.Rules))
 	results := make(chan *EvaluateResult, len(input.Body.Rules))
 
-	// FIXME: There's a bug here that causes a race condition where the request can
-	// finish before all the goroutines have completed.
+	go func() {
+		for _, rule := range input.Body.Rules {
+			rules <- &rule
+		}
+		close(rules)
+	}()
+
+	var wg sync.WaitGroup
 	for w := 1; w <= runtime.GOMAXPROCS(-1); w++ {
-		go r.evaluate(ctx, input.Body.Data, input.Explain, rules, results)
+		wg.Go(func() {
+			r.evaluate(ctx, input.Body.Data, input.Explain, rules, results)
+		})
 	}
 
-	for _, rule := range input.Body.Rules {
-		rules <- &rule
-	}
-	close(rules)
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
 
-	for i := 1; i <= len(input.Body.Rules); i++ {
-		resp.Body.Results = append(resp.Body.Results, <-results)
+	for result := range results {
+		resp.Body.Results = append(resp.Body.Results, *result)
 	}
 
 	return resp, nil
