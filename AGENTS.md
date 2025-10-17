@@ -15,8 +15,10 @@
 * Execute *all* tests: `mise run test`
   * This automatically runs `mise run check` and `mise run lint`
 * Execute *specific* tests: `mise run test <directory|file>`
+* Execute integration tests: `mise run test-integration`
 
-A feature is not complete until all tests and builds are successful.
+> [!IMPORTANT]
+> A feature is not complete until all tests and builds are successful.
 
 ## Code Conventions
 
