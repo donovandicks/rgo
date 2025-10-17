@@ -1,3 +1,4 @@
+// Package apirules defines all rule endpoints and handler functions.
 package apirules
 
 import (
