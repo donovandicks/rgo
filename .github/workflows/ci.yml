@@ -51,7 +51,7 @@ jobs:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: rgo
         volumes:
-          - ${PWD}/postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+          - ./postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
