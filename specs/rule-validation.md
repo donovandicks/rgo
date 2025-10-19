@@ -241,49 +241,6 @@ func (o *Outcome) validateMap(path string, m map[string][]string, checkTemplates
 }
 ```
 
-#### 1.6 Defensive Runtime Guards
-
-Update `pkg/rules/operation.go` to prevent panics:
-
-```go
-var Ops OpRegistry = OpRegistry{
-    OpExists:    func(a, b any) bool { return a != nil },
-    OpNotExists: func(a, b any) bool { return a == nil },
-    
-    OpEquals: func(a, b any) bool {
-        // Defensive check for non-comparable types
-        if !isComparableRuntime(a) || !isComparableRuntime(b) {
-            return false
-        }
-        return a == b
-    },
-    
-    OpNotEquals: func(a, b any) bool {
-        if !isComparableRuntime(a) || !isComparableRuntime(b) {
-            return false
-        }
-        return a != b
-    },
-    
-    // ... rest unchanged
-}
-
-// isComparableRuntime performs runtime type checking
-func isComparableRuntime(v any) bool {
-    if v == nil {
-        return true
-    }
-    
-    rv := reflect.ValueOf(v)
-    switch rv.Kind() {
-    case reflect.Slice, reflect.Map, reflect.Func:
-        return false
-    default:
-        return true
-    }
-}
-```
-
 ---
 
 ### 2. Canonical Hashing
