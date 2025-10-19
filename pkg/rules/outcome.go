@@ -40,3 +40,40 @@ func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 
 	return results
 }
+
+func (o *Outcome) Validate(path string, errors *ValidationErrors) {
+	o.validate(path+".static", o.Static, errors, false)
+	o.validate(path+".dynamic", o.Dynamic, errors, true)
+}
+
+func (o *Outcome) validate(path string, mapping map[string][]string, errors *ValidationErrors, checkTmpl bool) {
+	for k, vs := range mapping {
+		kPath := fmt.Sprintf("%s.%s", path, k)
+
+		if strings.TrimSpace(k) == "" {
+			*errors = append(*errors, ValidationError{path + ".<empty>", CodeEmptyKey, "outcome map keys cannot be empty"})
+			continue
+		}
+
+		if (len(vs)) == 0 {
+			*errors = append(*errors, ValidationError{kPath, CodeEmptyValues, "outcome values array cannot be empty"})
+			continue
+		}
+
+		for idx, v := range vs {
+			vPath := fmt.Sprintf("%s[%d]", kPath, idx)
+
+			if strings.TrimSpace(v) == "" {
+				*errors = append(*errors, ValidationError{vPath, CodeEmptyValue, "outcome values cannot be empty"})
+				continue
+			}
+
+			if checkTmpl {
+				tmpl := template.New(fmt.Sprintf("%s-%d", k, idx))
+				if _, err := tmpl.Parse(v); err != nil {
+					*errors = append(*errors, ValidationError{vPath, CodeInvalidTemplate, fmt.Sprintf("invalid template: %v", err)})
+				}
+			}
+		}
+	}
+}

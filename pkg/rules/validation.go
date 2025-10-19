@@ -13,6 +13,10 @@ const (
 	CodeInvalidOperation ValidationCode = iota
 	CodeRequiredField
 	CodeInvalidTestValue
+	CodeEmptyKey
+	CodeEmptyValues
+	CodeEmptyValue
+	CodeInvalidTemplate
 )
 
 var (
@@ -20,12 +24,20 @@ var (
 		0: "INVALID_OPERATION",
 		1: "REQUIRED_FIELD",
 		2: "INVALID_TEST_VALUE",
+		3: "EMPTY_KEY",
+		4: "EMPTY_VALUES",
+		5: "EMPTY_VALUE",
+		6: "INVALID_TEMPLATE",
 	}
 
 	validationCodeValue = map[string]ValidationCode{
 		"INVALID_OPERATION":  0,
 		"REQUIRED_FIELD":     1,
 		"INVALID_TEST_VALUE": 2,
+		"EMPTY_KEY":          3,
+		"EMPTY_VALUES":       4,
+		"EMPTY_VALUE":        5,
+		"INVALID_TEMPLATE":   6,
 	}
 )
 

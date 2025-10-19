@@ -1,0 +1,72 @@
+//go:build unit
+
+package rules_test
+
+import (
+	"testing"
+
+	"github.com/donovandicks/rgo/pkg/rules"
+	"github.com/stretchr/testify/assert"
+)
+
+func TestOutcome_validate(t *testing.T) {
+	cases := map[string]struct {
+		outcome  rules.Outcome
+		expected rules.ValidationErrors
+	}{
+		"valid outcome": {
+			rules.Outcome{
+				Static: map[string][]string{
+					"groups": {"Engineering"},
+				},
+				Dynamic: map[string][]string{
+					"groups": {"team-{{.team}}"},
+				},
+			},
+			nil,
+		},
+		"invalid - empty key": {
+			rules.Outcome{
+				Static: map[string][]string{
+					"": {"Engineering"},
+				},
+			},
+			rules.ValidationErrors{{
+				"$.outcome.static.<empty>",
+				rules.CodeEmptyKey,
+				"outcome map keys cannot be empty",
+			}},
+		},
+		"invalid - empty values": {
+			rules.Outcome{
+				Static: map[string][]string{"groups": {}},
+			},
+			rules.ValidationErrors{{"$.outcome.static.groups", rules.CodeEmptyValues, "outcome values array cannot be empty"}},
+		},
+		"invalid - empty value": {
+			rules.Outcome{
+				Static: map[string][]string{"groups": {"group-A", ""}},
+			},
+			rules.ValidationErrors{{"$.outcome.static.groups[1]", rules.CodeEmptyValue, "outcome values cannot be empty"}},
+		},
+		"invalid - bad template": {
+			rules.Outcome{
+				Dynamic: map[string][]string{"groups": {"team-{{.team}"}},
+			},
+			rules.ValidationErrors{{"$.outcome.dynamic.groups[0]", rules.CodeInvalidTemplate, "invalid template: template: groups-0:1: bad character U+007D '}'"}},
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			var errors rules.ValidationErrors
+			tc.outcome.Validate("$.outcome", &errors)
+
+			if tc.expected == nil {
+				assert.Nil(t, errors)
+			} else {
+				compareErrors(t, errors, tc.expected)
+			}
+		})
+	}
+}
