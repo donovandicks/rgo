@@ -100,9 +100,7 @@ func (r *Rule) Validate() error {
 	stack := make(map[*Node]bool)
 	nodeCount := 0
 
-	if err := r.validateNode(r.Graph, "$.graph.root", visited, stack, &nodeCount, &errs); err != nil {
-		return err
-	}
+	r.validateNode(r.Graph, "$.graph.root", visited, stack, &nodeCount, &errs)
 
 	if nodeCount > MaxGraphSize {
 		errs = append(errs, ValidationError{"$.graph", CodeGraphSizeExceeded, fmt.Sprintf("graph exceeds maximum node count (%d > %d", nodeCount, MaxGraphSize)})
@@ -119,20 +117,20 @@ func (r *Rule) Validate() error {
 	return nil
 }
 
-func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool, count *int, errs *ValidationErrors) error {
+func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool, count *int, errs *ValidationErrors) {
 	if n == nil {
-		return nil
+		return
 	}
 
 	*count++
 
 	if stack[n] {
 		*errs = append(*errs, ValidationError{path, CodeCycleDetected, "rule graph cannot contain a cycle"})
-		return nil
+		return
 	}
 
 	if visited[n] {
-		return nil
+		return
 	}
 
 	visited[n] = true
@@ -161,8 +159,6 @@ func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool,
 			r.validateNode(child, cPath, visited, stack, count, errs)
 		}
 	}
-
-	return nil
 }
 
 // GenerateHash generates a hash of the rule graph that can be used to compare
