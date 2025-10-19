@@ -1,3 +1,4 @@
+// Package env defines utilities for working with the environment.
 package env
 
 import "os"
