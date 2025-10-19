@@ -32,26 +32,6 @@ These gaps can lead to runtime panics, data corruption, and unpredictable behavi
 
 ### 1. Validation Framework
 
-#### 1.1 Error Types
-
-Create path-aware validation errors in `pkg/rules/validation.go`:
-
-```go
-// ValidationError represents a single validation failure with path context
-type ValidationError struct {
-    Path    string // JSONPath-like location (e.g., "$.graph.edges.nodes[2].condition.testValue")
-    Code    string // Machine-readable error code (e.g., "INVALID_OPERATION", "CYCLE_DETECTED")
-    Message string // Human-readable error message
-}
-
-// ValidationErrors is a collection of validation errors
-type ValidationErrors []ValidationError
-
-func (ve ValidationErrors) Error() string {
-    // Format all errors as a multi-line string
-}
-```
-
 #### 1.2 Rule.Validate() Method
 
 Add to `pkg/rules/rule.go`:
@@ -540,21 +520,21 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 
 ### Phase 1: Validation (2-3 hours)
 
-- [ ] Create `pkg/rules/validation.go` with error types
+- [X] Create `pkg/rules/validation.go` with error types
 - [ ] Implement `Rule.Validate()` in `rule.go`
 - [ ] Implement `validateNode()` recursive validation
-- [ ] Add `Condition.validate()` in `condition.go`
+- [X] Add `Condition.validate()` in `condition.go`
 - [ ] Add `Outcome.validate()` in `outcome.go`
-- [ ] Add defensive runtime guards in `operation.go`
+- [X] Add defensive runtime guards in `operation.go`
 - [ ] Write unit tests for validation:
   - [ ] Valid rules pass validation
-  - [ ] Missing required fields detected
+  - [X] Missing required fields detected
   - [ ] Cycle detection works
   - [ ] Invalid operations rejected
-  - [ ] Type mismatches caught
-  - [ ] Empty arrays/maps rejected
+  - [X] Type mismatches caught
+  - [X] Empty arrays/maps rejected
   - [ ] Template parse errors caught
-  - [ ] Path strings are accurate
+  - [X] Path strings are accurate
 
 ### Phase 2: Canonical Hashing (1-2 hours)
 
