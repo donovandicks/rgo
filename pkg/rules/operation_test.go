@@ -74,3 +74,44 @@ func TestOperations_strings(t *testing.T) {
 		})
 	}
 }
+
+func TestOperations_validation(t *testing.T) {
+	cases := map[string]struct {
+		op       rules.OpName
+		a        any
+		b        any
+		expected bool
+	}{
+		"incomparable slice": {
+			rules.OpEquals,
+			[]string{"a", "b"},
+			[]string{"a", "b"},
+			false,
+		},
+		"incomparable map": {
+			rules.OpEquals,
+			map[string]int{"a": 1},
+			map[string]int{"a": 1},
+			false,
+		},
+		"incomparable func": {
+			rules.OpEquals,
+			func() bool { return true },
+			func() bool { return true },
+			false,
+		},
+		"comparable string": {
+			rules.OpNotEquals,
+			"a",
+			"b",
+			true,
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			actual := rules.Ops[tc.op](tc.a, tc.b)
+			assert.Equal(t, tc.expected, actual)
+		})
+	}
+}

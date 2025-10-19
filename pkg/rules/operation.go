@@ -26,8 +26,8 @@ func (o OpRegistry) Exists(op OpName) bool {
 var Ops OpRegistry = OpRegistry{
 	OpExists:    func(a, b any) bool { return a != nil },
 	OpNotExists: func(a, b any) bool { return a == nil },
-	OpEquals:    func(a, b any) bool { return a == b },
-	OpNotEquals: func(a, b any) bool { return a != b },
+	OpEquals:    func(a, b any) bool { return validateOperands(a, b) && a == b },
+	OpNotEquals: func(a, b any) bool { return validateOperands(a, b) && a != b },
 	OpOneOf: func(a, b any) bool {
 		haystack, ok := b.([]any)
 		if !ok {
@@ -49,4 +49,8 @@ var Ops OpRegistry = OpRegistry{
 		}
 		return true
 	},
+}
+
+func validateOperands(a, b any) bool {
+	return isComparableRuntime(a) && isComparableRuntime(b)
 }
