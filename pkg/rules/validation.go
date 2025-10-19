@@ -17,27 +17,42 @@ const (
 	CodeEmptyValues
 	CodeEmptyValue
 	CodeInvalidTemplate
+	CodeCycleDetected
+	CodeEmptyEdges
+	CodeInvalidEdgeKind
+	CodeEmptyNode
+	CodeGraphSizeExceeded
 )
 
 var (
 	validationCodeName = map[ValidationCode]string{
-		0: "INVALID_OPERATION",
-		1: "REQUIRED_FIELD",
-		2: "INVALID_TEST_VALUE",
-		3: "EMPTY_KEY",
-		4: "EMPTY_VALUES",
-		5: "EMPTY_VALUE",
-		6: "INVALID_TEMPLATE",
+		0:  "INVALID_OPERATION",
+		1:  "REQUIRED_FIELD",
+		2:  "INVALID_TEST_VALUE",
+		3:  "EMPTY_KEY",
+		4:  "EMPTY_VALUES",
+		5:  "EMPTY_VALUE",
+		6:  "INVALID_TEMPLATE",
+		7:  "CYCLE_DETECTED",
+		8:  "EMPTY_EDGES",
+		9:  "INVALID_EDGE_KIND",
+		10: "EMPTY_NODE",
+		11: "GRAPH_SIZE_EXCEEDED",
 	}
 
 	validationCodeValue = map[string]ValidationCode{
-		"INVALID_OPERATION":  0,
-		"REQUIRED_FIELD":     1,
-		"INVALID_TEST_VALUE": 2,
-		"EMPTY_KEY":          3,
-		"EMPTY_VALUES":       4,
-		"EMPTY_VALUE":        5,
-		"INVALID_TEMPLATE":   6,
+		"INVALID_OPERATION":   0,
+		"REQUIRED_FIELD":      1,
+		"INVALID_TEST_VALUE":  2,
+		"EMPTY_KEY":           3,
+		"EMPTY_VALUES":        4,
+		"EMPTY_VALUE":         5,
+		"INVALID_TEMPLATE":    6,
+		"CYCLE_DETECTED":      7,
+		"EMPTY_EDGES":         8,
+		"INVALID_EDGE_KIND":   9,
+		"EMPTY_NODE":          10,
+		"GRAPH_SIZE_EXCEEDED": 11,
 	}
 )
 

@@ -3,6 +3,7 @@
 package rules_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/donovandicks/rgo/pkg/rules"
@@ -24,4 +25,87 @@ func BenchmarkRuleEval(b *testing.B) {
 	}
 
 	assert.True(b, result)
+}
+
+func TestRule_validate(t *testing.T) {
+	cases := map[string]struct {
+		rule     rules.Rule
+		expected rules.ValidationErrors
+	}{
+		"valid rule with all elements": {
+			rules.Rule{
+				Name: "Rule XYZ",
+				Outcome: &rules.Outcome{
+					Static:  map[string][]string{"groups": {"dept-engineering"}},
+					Dynamic: map[string][]string{"groups": {"team-{{.team}}"}},
+				},
+				Graph: &rules.Node{
+					Condition: rules.Condition{Attribute: "team", Operation: rules.OpEquals, TestValue: "Gold Team"},
+					Edges: &rules.Edges{
+						Kind: rules.EdgeAnd,
+						Nodes: []*rules.Node{
+							{
+								Condition: rules.Condition{Attribute: "department", Operation: rules.OpOneOf, TestValue: []string{"Engineering", "Solutions"}},
+							},
+						},
+					},
+				},
+			},
+			nil,
+		},
+		"empty rule": {
+			rules.Rule{},
+			rules.ValidationErrors{
+				{Path: "$.name", Code: 1, Message: "rule name is required and cannot be empty"},
+				{Path: "$.graph", Code: 1, Message: "rule graph is required"},
+			},
+		},
+		"invalid node and edge construction": {
+			rules.Rule{
+				Name: "xyz",
+				Graph: &rules.Node{
+					Edges: &rules.Edges{
+						Kind: "other",
+					},
+				},
+			},
+			rules.ValidationErrors{
+				{
+					Path:    "$.graph.root.condition.attribute",
+					Code:    1,
+					Message: "attribute is required and cannot be empty",
+				},
+				{
+					Path:    "$.graph.root.condition.operation",
+					Code:    1,
+					Message: "operation is required and cannot be empty",
+				},
+				{
+					Path:    "$.graph.root.edges.nodes",
+					Code:    9,
+					Message: "edge kind must be 'and' or 'or', got 'other",
+				},
+				{
+					Path:    "$.graph.root.edges.nodes",
+					Code:    8,
+					Message: "edges must contain at least one node",
+				},
+			},
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			actual := tc.rule.Validate()
+
+			if tc.expected == nil {
+				assert.Nil(t, actual)
+			} else {
+				assert.NotNil(t, actual)
+				var errs rules.ValidationErrors
+				assert.True(t, errors.As(actual, &errs))
+				compareErrors(t, errs, tc.expected)
+			}
+		})
+	}
 }

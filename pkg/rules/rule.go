@@ -50,9 +50,15 @@ package rules
 
 import (
 	"encoding/json"
+	"fmt"
+	"strings"
 
 	"github.com/donovandicks/rgo/internal/db"
 	"gorm.io/datatypes"
+)
+
+const (
+	MaxGraphSize int = 32
 )
 
 // Rule is a graph of condition nodes linked together to form a logical
@@ -77,6 +83,86 @@ func (r *Rule) Eval(data map[string]any) (bool, *Outcome) {
 		Static:  r.Outcome.Static,
 		Dynamic: r.Outcome.Templatize(data),
 	}
+}
+
+func (r *Rule) Validate() error {
+	var errs ValidationErrors
+
+	if strings.TrimSpace(r.Name) == "" {
+		errs = append(errs, ValidationError{"$.name", CodeRequiredField, "rule name is required and cannot be empty"})
+	}
+
+	if r.Graph == nil {
+		errs = append(errs, ValidationError{"$.graph", CodeRequiredField, "rule graph is required"})
+	}
+
+	visited := make(map[*Node]bool)
+	stack := make(map[*Node]bool)
+	nodeCount := 0
+
+	if err := r.validateNode(r.Graph, "$.graph.root", visited, stack, &nodeCount, &errs); err != nil {
+		return err
+	}
+
+	if nodeCount > MaxGraphSize {
+		errs = append(errs, ValidationError{"$.graph", CodeGraphSizeExceeded, fmt.Sprintf("graph exceeds maximum node count (%d > %d", nodeCount, MaxGraphSize)})
+	}
+
+	if r.Outcome != nil {
+		r.Outcome.Validate("$.outcome", &errs)
+	}
+
+	if len(errs) > 0 {
+		return errs
+	}
+
+	return nil
+}
+
+func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool, count *int, errs *ValidationErrors) error {
+	if n == nil {
+		return nil
+	}
+
+	*count++
+
+	if stack[n] {
+		*errs = append(*errs, ValidationError{path, CodeCycleDetected, "rule graph cannot contain a cycle"})
+		return nil
+	}
+
+	if visited[n] {
+		return nil
+	}
+
+	visited[n] = true
+	stack[n] = true
+	defer delete(stack, n)
+
+	n.Condition.Validate(path+".condition", errs)
+
+	if n.Edges != nil {
+		ePath := path + ".edges"
+
+		if n.Edges.Kind != EdgeAnd && n.Edges.Kind != EdgeOr {
+			*errs = append(*errs, ValidationError{ePath + ".nodes", CodeInvalidEdgeKind, fmt.Sprintf("edge kind must be 'and' or 'or', got '%s", n.Edges.Kind)})
+		}
+
+		if len(n.Edges.Nodes) == 0 {
+			*errs = append(*errs, ValidationError{ePath + ".nodes", CodeEmptyEdges, "edges must contain at least one node"})
+		}
+
+		for idx, child := range n.Edges.Nodes {
+			cPath := fmt.Sprintf("%s.nodes[%d]", ePath, idx)
+			if child == nil {
+				*errs = append(*errs, ValidationError{cPath, CodeEmptyNode, "edge node cannot be null"})
+				continue
+			}
+			r.validateNode(child, cPath, visited, stack, count, errs)
+		}
+	}
+
+	return nil
 }
 
 // GenerateHash generates a hash of the rule graph that can be used to compare
