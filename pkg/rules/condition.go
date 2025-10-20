@@ -16,7 +16,7 @@ type Condition struct {
 	// Attribute is the name of a specific field to search for the test value
 	Attribute string `json:"attribute" yaml:"attribute"`
 	// Operation defines how the test value should be compared to the actual value
-	Operation OpName `json:"operation" yaml:"operation" enum:"equals,notEquals,oneOf,anyOf"`
+	Operation OpName `json:"operation" yaml:"operation" enum:"equals,notEquals,oneOf,allOf,exists,notExists"`
 	// TestValue is the desired value to compare against the actual value
 	TestValue any `json:"testValue" yaml:"testValue"`
 
