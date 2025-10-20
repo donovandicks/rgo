@@ -129,3 +129,50 @@ func TestRule_validate(t *testing.T) {
 		})
 	}
 }
+
+func TestRule_hash(t *testing.T) {
+	cases := map[string]struct {
+		a        rules.Rule
+		b        rules.Rule
+		expected bool
+	}{
+		"rules with equal conditions have equal hashes": {
+			a: rules.Rule{
+				Name: "Rule 1",
+				Graph: &rules.Node{
+					Condition: rules.Condition{"Team", rules.OpEquals, "Gold Team"},
+				},
+			},
+			b: rules.Rule{
+				Name: "Rule 2",
+				Graph: &rules.Node{
+					Condition: rules.Condition{"Team", rules.OpEquals, "Gold Team"},
+				},
+			},
+			expected: true,
+		},
+		"rules with different conditions have different hashes": {
+			a: rules.Rule{
+				Name: "Rule 1",
+				Graph: &rules.Node{
+					Condition: rules.Condition{"Team", rules.OpEquals, "Gold Team"},
+				},
+			},
+			b: rules.Rule{
+				Name: "Rule 2",
+				Graph: &rules.Node{
+					Condition: rules.Condition{"Team", rules.OpNotEquals, "Gold Team"},
+				},
+			},
+			expected: false,
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			hashA := tc.a.GenerateHash()
+			hashB := tc.b.GenerateHash()
+			assert.Equal(t, tc.expected, hashA == hashB)
+		})
+	}
+}

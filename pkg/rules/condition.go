@@ -1,10 +1,8 @@
 package rules
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
+	"encoding/json"
 	"fmt"
-	"log/slog"
 	"reflect"
 	"strings"
 
@@ -19,8 +17,6 @@ type Condition struct {
 	Operation OpName `json:"operation" yaml:"operation" enum:"equals,notEquals,oneOf,allOf,exists,notExists"`
 	// TestValue is the desired value to compare against the actual value
 	TestValue any `json:"testValue" yaml:"testValue"`
-
-	hash string
 }
 
 // NewCondition creates a new Condition from the given parameters.
@@ -34,6 +30,27 @@ func NewCondition(attr string, op OpName, val any) Condition {
 	return c
 }
 
+// StableString generates a stable string representation that can be used for hashing.
+func (c *Condition) StableString() string {
+	return fmt.Sprintf(
+		"%s|%s|%s",
+		strings.TrimSpace(c.Attribute),
+		c.Operation,
+		c.normalizeTestValue(),
+	)
+}
+
+func (c *Condition) normalizeTestValue() string {
+	// There's probably a more robust way to approach this but
+	// it's also unlikely that we'll really need that.
+	serialized, err := json.Marshal(c.TestValue)
+	if err != nil {
+		// NOTE: This should never happen
+		return "<INVALID>"
+	}
+	return string(serialized)
+}
+
 // Eval applies the condition to the given set of data using the
 // function retrieved from the operation registry.
 func (c *Condition) Eval(data map[string]any) bool {
@@ -43,20 +60,6 @@ func (c *Condition) Eval(data map[string]any) bool {
 		return false
 	}
 	return fn(actual, c.TestValue)
-}
-
-// Hash generates a hex-encoded hash of the condition.
-func (c *Condition) Hash() string {
-	if c.hash == "" {
-		hasher := sha256.New()
-		_, err := fmt.Fprintf(hasher, "%s_%s_%v", c.Attribute, string(c.Operation), c.TestValue)
-		if err != nil {
-			slog.Error("failed to write the condition hash", "error", err)
-			// TODO: This should be pretty unlikely but we might want to handle this better
-		}
-		c.hash = hex.EncodeToString(hasher.Sum(nil))
-	}
-	return c.hash
 }
 
 func (c *Condition) Validate(path string, errs *ValidationErrors) {

@@ -49,6 +49,7 @@
 package rules
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -165,7 +166,12 @@ func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool,
 // two rules for equivalence. If two Rules have equal hashes, their
 // conditions are equivalent.
 func (r *Rule) GenerateHash() string {
-	return r.Graph.hash(make(map[*Node]string))
+	if r.Graph == nil {
+		return ""
+	}
+
+	digest := r.Graph.Hash()
+	return hex.EncodeToString(digest[:])
 }
 
 // ToORM converts the current Rule object into the Gorm model for a Rule.

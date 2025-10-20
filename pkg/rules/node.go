@@ -57,39 +57,27 @@ func (n *Node) Eval(data map[string]any) bool {
 	}
 }
 
-func (n *Node) hash(memo map[*Node]string) string {
-	if hash, ok := memo[n]; ok {
-		return hash
-	}
-
+func (n *Node) Hash() [32]byte {
 	hasher := sha256.New()
-	if !n.HasEdges() {
-		hasher.Write([]byte(n.Condition.Hash()))
-	} else {
-		// Write the kind first to make it easier to preserve commutativity in the hashed value
-		// e.g. (AND COND1 COND2) vs. (COND1 AND COND2)
-		hasher.Write([]byte(n.Edges.Kind))
 
-		hashes := make([]string, n.Edges.Count()+1)
-		// Write all edge hashes
-		for i, edge := range n.Edges.Nodes {
-			if edge != nil {
-				hashes[i] = edge.Condition.Hash()
+	hasher.Write([]byte(n.Condition.StableString()))
+
+	if n.HasEdges() {
+		_, _ = fmt.Fprintf(hasher, "|%s|", n.Edges.Kind)
+
+		childHashes := make([]string, len(n.Edges.Nodes))
+		for idx, child := range n.Edges.Nodes {
+			if child != nil {
+				childHash := child.Hash()
+				childHashes[idx] = hex.EncodeToString(childHash[:])
 			}
 		}
 
-		// Write the current hash
-		hashes[len(hashes)-1] = n.Condition.Hash()
-
-		// Sort the hashes to ignore the order of the current edge conditions
-		slices.Sort(hashes)
-
-		for _, hash := range hashes {
-			hasher.Write([]byte(hash))
+		slices.Sort(childHashes)
+		for _, hash := range childHashes {
+			_, _ = fmt.Fprintf(hasher, "%s|", hash)
 		}
 	}
 
-	encoded := hex.EncodeToString(hasher.Sum(nil))
-	memo[n] = encoded
-	return encoded
+	return sha256.Sum256(hasher.Sum(nil))
 }
