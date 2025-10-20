@@ -81,9 +81,9 @@ func TestRule_validate(t *testing.T) {
 					Message: "operation is required and cannot be empty",
 				},
 				{
-					Path:    "$.graph.root.edges.nodes",
+					Path:    "$.graph.root.edges.kind",
 					Code:    9,
-					Message: "edge kind must be 'and' or 'or', got 'other",
+					Message: "edge kind must be 'and' or 'or', got 'other'",
 				},
 				{
 					Path:    "$.graph.root.edges.nodes",

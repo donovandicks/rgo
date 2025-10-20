@@ -103,7 +103,7 @@ func (r *Rule) Validate() error {
 	r.validateNode(r.Graph, "$.graph.root", visited, stack, &nodeCount, &errs)
 
 	if nodeCount > MaxGraphSize {
-		errs = append(errs, ValidationError{"$.graph", CodeGraphSizeExceeded, fmt.Sprintf("graph exceeds maximum node count (%d > %d", nodeCount, MaxGraphSize)})
+		errs = append(errs, ValidationError{"$.graph", CodeGraphSizeExceeded, fmt.Sprintf("graph exceeds maximum node count (%d > %d)", nodeCount, MaxGraphSize)})
 	}
 
 	if r.Outcome != nil {
@@ -122,8 +122,6 @@ func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool,
 		return
 	}
 
-	*count++
-
 	if stack[n] {
 		*errs = append(*errs, ValidationError{path, CodeCycleDetected, "rule graph cannot contain a cycle"})
 		return
@@ -137,13 +135,15 @@ func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool,
 	stack[n] = true
 	defer delete(stack, n)
 
+	*count++
+
 	n.Condition.Validate(path+".condition", errs)
 
 	if n.Edges != nil {
 		ePath := path + ".edges"
 
 		if n.Edges.Kind != EdgeAnd && n.Edges.Kind != EdgeOr {
-			*errs = append(*errs, ValidationError{ePath + ".nodes", CodeInvalidEdgeKind, fmt.Sprintf("edge kind must be 'and' or 'or', got '%s", n.Edges.Kind)})
+			*errs = append(*errs, ValidationError{ePath + ".kind", CodeInvalidEdgeKind, fmt.Sprintf("edge kind must be 'and' or 'or', got '%s'", n.Edges.Kind)})
 		}
 
 		if len(n.Edges.Nodes) == 0 {
