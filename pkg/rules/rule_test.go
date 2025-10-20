@@ -130,6 +130,114 @@ func TestRule_validate(t *testing.T) {
 	}
 }
 
+func TestRule_Eval(t *testing.T) {
+	cases := map[string]struct {
+		rule            rules.Rule
+		data            map[string]any
+		expectedResult  bool
+		expectedOutcome *rules.Outcome
+	}{
+		"rule with outcome": {
+			rule: rules.Rule{
+				Graph: &rules.Node{
+					Condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+				},
+				Outcome: &rules.Outcome{
+					Static:  map[string][]string{"groups": {"dept-engineering"}},
+					Dynamic: map[string][]string{"groups": {"team-{{.team}}"}},
+				},
+			},
+			data:           map[string]any{"team": "Gold Team"},
+			expectedResult: true,
+			expectedOutcome: &rules.Outcome{
+				Static:  map[string][]string{"groups": {"dept-engineering"}},
+				Dynamic: map[string][]string{"groups": {"team-Gold Team"}},
+			},
+		},
+		"rule without outcome": {
+			rule: rules.Rule{
+				Graph: &rules.Node{
+					Condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+				},
+			},
+			data:            map[string]any{"team": "Gold Team"},
+			expectedResult:  true,
+			expectedOutcome: nil,
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			result, outcome := tc.rule.Eval(tc.data)
+			assert.Equal(t, tc.expectedResult, result)
+			assert.Equal(t, tc.expectedOutcome, outcome)
+		})
+	}
+}
+
+func TestRule_graphSizeExceeded(t *testing.T) {
+	root := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold")}
+	current := root
+
+	for i := 0; i < 32; i++ {
+		next := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold")}
+		current.Edges = &rules.Edges{Kind: rules.EdgeAnd, Nodes: []*rules.Node{next}}
+		current = next
+	}
+
+	rule := rules.Rule{
+		Name:  "Large Graph",
+		Graph: root,
+	}
+
+	err := rule.Validate()
+	assert.NotNil(t, err)
+
+	var verrs rules.ValidationErrors
+	assert.True(t, errors.As(err, &verrs))
+	found := false
+	for _, e := range verrs {
+		if e.Code == rules.CodeGraphSizeExceeded {
+			found = true
+			break
+		}
+	}
+	assert.True(t, found, "expected CodeGraphSizeExceeded error")
+}
+
+func TestRule_emptyChildNode(t *testing.T) {
+	rule := rules.Rule{
+		Name: "Rule with nil child",
+		Graph: &rules.Node{
+			Condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+			Edges: &rules.Edges{
+				Kind:  rules.EdgeAnd,
+				Nodes: []*rules.Node{nil},
+			},
+		},
+	}
+
+	err := rule.Validate()
+	assert.NotNil(t, err)
+
+	var verrs rules.ValidationErrors
+	assert.True(t, errors.As(err, &verrs))
+	found := false
+	for _, e := range verrs {
+		if e.Code == rules.CodeEmptyNode && e.Path == "$.graph.root.edges.nodes[0]" {
+			found = true
+			break
+		}
+	}
+	assert.True(t, found, "expected CodeEmptyNode error at $.graph.root.edges.nodes[0]")
+}
+
+func TestRule_GenerateHashNilGraph(t *testing.T) {
+	rule := rules.Rule{Name: "Empty Rule"}
+	hash := rule.GenerateHash()
+	assert.Equal(t, "", hash)
+}
+
 func TestRule_hash(t *testing.T) {
 	cases := map[string]struct {
 		a        rules.Rule

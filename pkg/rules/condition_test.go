@@ -16,6 +16,122 @@ func compareErrors(t *testing.T, actual, expected rules.ValidationErrors) {
 
 type TestValue struct{ data string }
 
+func TestCondition_Eval(t *testing.T) {
+	cases := map[string]struct {
+		condition rules.Condition
+		data      map[string]any
+		expected  bool
+	}{
+		"equals true": {
+			condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  true,
+		},
+		"equals false": {
+			condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+			data:      map[string]any{"team": "Silver Team"},
+			expected:  false,
+		},
+		"notEquals true": {
+			condition: rules.NewCondition("team", rules.OpNotEquals, "Gold Team"),
+			data:      map[string]any{"team": "Silver Team"},
+			expected:  true,
+		},
+		"notEquals false": {
+			condition: rules.NewCondition("team", rules.OpNotEquals, "Gold Team"),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  false,
+		},
+		"exists with attribute present and non-nil": {
+			condition: rules.NewCondition("team", rules.OpExists, nil),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  true,
+		},
+		"exists with attribute missing": {
+			condition: rules.NewCondition("team", rules.OpExists, nil),
+			data:      map[string]any{"department": "Engineering"},
+			expected:  false,
+		},
+		"notExists with attribute present": {
+			condition: rules.NewCondition("team", rules.OpNotExists, nil),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  false,
+		},
+		"notExists with attribute missing": {
+			condition: rules.NewCondition("team", rules.OpNotExists, nil),
+			data:      map[string]any{"department": "Engineering"},
+			expected:  false,
+		},
+		"oneOf with match": {
+			condition: rules.NewCondition("team", rules.OpOneOf, []any{"Gold Team", "Silver Team"}),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  true,
+		},
+		"oneOf without match": {
+			condition: rules.NewCondition("team", rules.OpOneOf, []any{"Bronze Team", "Silver Team"}),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  false,
+		},
+		"allOf with all matching": {
+			condition: rules.NewCondition("team", rules.OpAllOf, []any{"Gold Team", "Gold Team"}),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  true,
+		},
+		"allOf with some not matching": {
+			condition: rules.NewCondition("team", rules.OpAllOf, []any{"Gold Team", "Silver Team"}),
+			data:      map[string]any{"team": "Gold Team"},
+			expected:  false,
+		},
+		"attribute not found": {
+			condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+			data:      map[string]any{"department": "Engineering"},
+			expected:  false,
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			actual := tc.condition.Eval(tc.data)
+			assert.Equal(t, tc.expected, actual)
+		})
+	}
+}
+
+func TestCondition_StableString(t *testing.T) {
+	cases := map[string]struct {
+		condition rules.Condition
+		expected  string
+	}{
+		"simple string": {
+			condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+			expected:  "team|equals|\"Gold Team\"",
+		},
+		"trimmed attribute": {
+			condition: rules.Condition{Attribute: "  team  ", Operation: rules.OpEquals, TestValue: "Gold"},
+			expected:  "team|equals|\"Gold\"",
+		},
+		"numeric value": {
+			condition: rules.NewCondition("count", rules.OpEquals, 42),
+			expected:  "count|equals|42",
+		},
+		"boolean value": {
+			condition: rules.NewCondition("active", rules.OpEquals, true),
+			expected:  "active|equals|true",
+		},
+		"array value": {
+			condition: rules.NewCondition("teams", rules.OpOneOf, []string{"a", "b"}),
+			expected:  "teams|oneOf|[\"a\",\"b\"]",
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			actual := tc.condition.StableString()
+			assert.Equal(t, tc.expected, actual)
+		})
+	}
+}
+
 func TestCondition_validation(t *testing.T) {
 	cases := map[string]struct {
 		condition rules.Condition

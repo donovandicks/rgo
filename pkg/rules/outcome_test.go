@@ -9,6 +9,68 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestOutcome_Templatize(t *testing.T) {
+	cases := map[string]struct {
+		outcome  rules.Outcome
+		data     map[string]any
+		expected map[string][]string
+	}{
+		"single template": {
+			outcome: rules.Outcome{
+				Dynamic: map[string][]string{
+					"groups": {"team-{{.team}}"},
+				},
+			},
+			data: map[string]any{"team": "Gold"},
+			expected: map[string][]string{
+				"groups": {"team-Gold"},
+			},
+		},
+		"multiple values": {
+			outcome: rules.Outcome{
+				Dynamic: map[string][]string{
+					"groups": {"team-{{.team}}", "dept-{{.department}}"},
+				},
+			},
+			data: map[string]any{"team": "Gold", "department": "Engineering"},
+			expected: map[string][]string{
+				"groups": {"team-Gold", "dept-Engineering"},
+			},
+		},
+		"multiple keys": {
+			outcome: rules.Outcome{
+				Dynamic: map[string][]string{
+					"groups": {"team-{{.team}}"},
+					"roles":  {"role-{{.role}}"},
+				},
+			},
+			data: map[string]any{"team": "Gold", "role": "Engineer"},
+			expected: map[string][]string{
+				"groups": {"team-Gold"},
+				"roles":  {"role-Engineer"},
+			},
+		},
+		"missing template key": {
+			outcome: rules.Outcome{
+				Dynamic: map[string][]string{
+					"groups": {"team-{{.team}}"},
+				},
+			},
+			data: map[string]any{},
+			expected: map[string][]string{
+				"groups": {"team-<no value>"},
+			},
+		},
+	}
+
+	for tname, tc := range cases {
+		t.Run(tname, func(t *testing.T) {
+			actual := tc.outcome.Templatize(tc.data)
+			assert.Equal(t, tc.expected, actual)
+		})
+	}
+}
+
 func TestOutcome_validate(t *testing.T) {
 	cases := map[string]struct {
 		outcome  rules.Outcome
