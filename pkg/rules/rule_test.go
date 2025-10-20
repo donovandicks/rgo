@@ -92,6 +92,26 @@ func TestRule_validate(t *testing.T) {
 				},
 			},
 		},
+		"node cycle": {
+			(func() rules.Rule {
+				node := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold Team")}
+				node.Edges = &rules.Edges{
+					Kind:  "and",
+					Nodes: []*rules.Node{node},
+				}
+				return rules.Rule{
+					Name:  "Test",
+					Graph: node,
+				}
+			})(),
+			rules.ValidationErrors{
+				{
+					Path:    "$.graph.root.edges.nodes[0]",
+					Code:    7,
+					Message: "rule graph cannot contain a cycle",
+				},
+			},
+		},
 	}
 
 	for tname, tc := range cases {
