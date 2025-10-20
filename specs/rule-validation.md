@@ -325,24 +325,6 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 
 ## Implementation Checklist
 
-### Phase 1: Validation (2-3 hours)
-
-- [X] Create `pkg/rules/validation.go` with error types
-- [X] Implement `Rule.Validate()` in `rule.go`
-- [X] Implement `validateNode()` recursive validation
-- [X] Add `Condition.validate()` in `condition.go`
-- [X] Add `Outcome.validate()` in `outcome.go`
-- [X] Add defensive runtime guards in `operation.go`
-- [ ] Write unit tests for validation:
-  - [X] Valid rules pass validation
-  - [X] Missing required fields detected
-  - [ ] Cycle detection works
-  - [X] Invalid operations rejected
-  - [X] Type mismatches caught
-  - [X] Empty arrays/maps rejected
-  - [X] Template parse errors caught
-  - [X] Path strings are accurate
-
 ### Phase 2: Canonical Hashing (1-2 hours)
 
 - [ ] Implement `Rule.CanonicalHash()` in `rule.go`
