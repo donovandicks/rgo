@@ -15,6 +15,7 @@
 * Execute *all* tests: `mise run test`
   * This automatically runs `mise run check` and `mise run lint`
 * Execute *specific* tests: `mise run test <directory|file>`
+  * This must use Go syntax, e.g. `./dir/subdir/...`, for the argument
 * Execute integration tests: `mise run test-integration`
 
 > [!IMPORTANT]
