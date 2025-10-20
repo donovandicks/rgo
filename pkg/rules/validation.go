@@ -26,38 +26,41 @@ const (
 
 var (
 	validationCodeName = map[ValidationCode]string{
-		0:  "INVALID_OPERATION",
-		1:  "REQUIRED_FIELD",
-		2:  "INVALID_TEST_VALUE",
-		3:  "EMPTY_KEY",
-		4:  "EMPTY_VALUES",
-		5:  "EMPTY_VALUE",
-		6:  "INVALID_TEMPLATE",
-		7:  "CYCLE_DETECTED",
-		8:  "EMPTY_EDGES",
-		9:  "INVALID_EDGE_KIND",
-		10: "EMPTY_NODE",
-		11: "GRAPH_SIZE_EXCEEDED",
+		CodeInvalidOperation:  "INVALID_OPERATION",
+		CodeRequiredField:     "REQUIRED_FIELD",
+		CodeInvalidTestValue:  "INVALID_TEST_VALUE",
+		CodeEmptyKey:          "EMPTY_KEY",
+		CodeEmptyValues:       "EMPTY_VALUES",
+		CodeEmptyValue:        "EMPTY_VALUE",
+		CodeInvalidTemplate:   "INVALID_TEMPLATE",
+		CodeCycleDetected:     "CYCLE_DETECTED",
+		CodeEmptyEdges:        "EMPTY_EDGES",
+		CodeInvalidEdgeKind:   "INVALID_EDGE_KIND",
+		CodeEmptyNode:         "EMPTY_NODE",
+		CodeGraphSizeExceeded: "GRAPH_SIZE_EXCEEDED",
 	}
 
 	validationCodeValue = map[string]ValidationCode{
-		"INVALID_OPERATION":   0,
-		"REQUIRED_FIELD":      1,
-		"INVALID_TEST_VALUE":  2,
-		"EMPTY_KEY":           3,
-		"EMPTY_VALUES":        4,
-		"EMPTY_VALUE":         5,
-		"INVALID_TEMPLATE":    6,
-		"CYCLE_DETECTED":      7,
-		"EMPTY_EDGES":         8,
-		"INVALID_EDGE_KIND":   9,
-		"EMPTY_NODE":          10,
-		"GRAPH_SIZE_EXCEEDED": 11,
+		"INVALID_OPERATION":   CodeInvalidOperation,
+		"REQUIRED_FIELD":      CodeRequiredField,
+		"INVALID_TEST_VALUE":  CodeInvalidTestValue,
+		"EMPTY_KEY":           CodeEmptyKey,
+		"EMPTY_VALUES":        CodeEmptyValues,
+		"EMPTY_VALUE":         CodeEmptyValue,
+		"INVALID_TEMPLATE":    CodeInvalidTemplate,
+		"CYCLE_DETECTED":      CodeCycleDetected,
+		"EMPTY_EDGES":         CodeEmptyEdges,
+		"INVALID_EDGE_KIND":   CodeInvalidEdgeKind,
+		"EMPTY_NODE":          CodeEmptyNode,
+		"GRAPH_SIZE_EXCEEDED": CodeGraphSizeExceeded,
 	}
 )
 
 func (v ValidationCode) String() string {
-	return validationCodeName[v]
+	if s, ok := validationCodeName[v]; ok {
+		return s
+	}
+	return fmt.Sprintf("UNKNOWN(%d)", int(v))
 }
 
 func (v ValidationCode) MarshalJSON() ([]byte, error) {
@@ -105,6 +108,7 @@ func (v ValidationErrors) Error() string {
 	sb.WriteString("Validation errors:\n")
 	for _, err := range v {
 		sb.WriteString(err.Error())
+		sb.WriteString("\n")
 	}
 
 	return sb.String()
