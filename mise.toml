@@ -27,7 +27,12 @@ depends_post = ["down"]
 
 [tasks.test-cover]
 description = "Collect coverage for unit tests"
-run = 'go test -v -tags=unit -coverprofile=cov.out {{arg(name="target", default="./...")}}'
+run = 'go test -v -tags=unit -coverpkg=./... -coverprofile=cov.out {{arg(name="target", default="./...")}}'
+depends_post = ["show-cover"]
+
+[tasks.show-cover]
+hide = true
+run = 'go tool cover -func cov.out'
 
 [tasks.test]
 description = "Run tests"
