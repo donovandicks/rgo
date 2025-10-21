@@ -14,9 +14,10 @@ type Provider string
 
 const (
 	ProviderOpenAI Provider = "openai"
+	ProviderMock   Provider = "mock"
 )
 
-var Providers []Provider = []Provider{ProviderOpenAI}
+var Providers []Provider = []Provider{ProviderOpenAI, ProviderMock}
 
 // Role defines the source of the message in an AI chat.
 type Role string
@@ -124,7 +125,11 @@ func (b *AgentBuilder) Validate() error {
 		return NewInvalidAgentOptionError("Name", "agent name cannot be empty")
 	}
 
-	if b.Options.Provider == "" || !slices.Contains(Providers, b.Options.Provider) {
+	if b.Options.Provider == "" {
+		return NewInvalidAgentOptionError("Provider", "agent provider cannot be empty")
+	}
+
+	if !slices.Contains(Providers, b.Options.Provider) {
 		return NewInvalidAgentOptionError("Provider", fmt.Sprintf("'%s' is not a valid provider", b.Options.Provider))
 	}
 
@@ -148,8 +153,35 @@ func (b *AgentBuilder) Build() (Agent, error) {
 	switch b.Options.Provider {
 	case ProviderOpenAI:
 		return NewOpenAIAgent(b.Options)
+	case ProviderMock:
+		return NewMockAgent(b.Options)
 	default:
 		// Unreachable
 		panic(fmt.Sprintf("'%s' is not a valid provider", b.Options.Provider))
 	}
+}
+
+type MockAgent struct {
+	name           string
+	model          string
+	reasoningLevel ReasoningLevel
+	systemPrompt   string
+	tracingEnabled bool
+}
+
+func NewMockAgent(opts *AgentOptions) (Agent, error) {
+	return &MockAgent{
+		name:           opts.Name,
+		model:          opts.Model,
+		reasoningLevel: opts.ReasoningLevel,
+		systemPrompt:   opts.SystemPrompt,
+		tracingEnabled: opts.TracingEnabled,
+	}, nil
+}
+
+func (m MockAgent) Model() string      { return m.model }
+func (m MockAgent) Name() string       { return m.name }
+func (m MockAgent) Provider() Provider { return ProviderMock }
+func (m MockAgent) Run(context.Context, string) (string, error) {
+	return "executed", nil
 }
