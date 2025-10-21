@@ -230,25 +230,6 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 
 Each component should have comprehensive tests:
 
-**Validation (`pkg/rules/validation_test.go`):**
-
-- Valid rules of various structures
-- Missing required fields (name, graph, attribute, operation)
-- Invalid operations
-- Type mismatches (equals with array, oneOf with string)
-- Empty arrays and maps
-- Cycle detection
-- Template parse failures
-- Path accuracy in errors
-
-**Canonical Hashing (`pkg/rules/hash_test.go`):**
-
-- Hash stability
-- Child order permutations (same hash)
-- OneOf value order permutations (same hash)
-- Different rules produce different hashes
-- Edge cases (nil nodes, empty graphs)
-
 **Schema Versioning (`pkg/rules/schema_test.go`):**
 
 - V1 round-trip
