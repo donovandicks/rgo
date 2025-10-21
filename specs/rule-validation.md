@@ -194,21 +194,6 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 
 ## Implementation Checklist
 
-### Phase 2: Canonical Hashing (1-2 hours)
-
-- [ ] Implement `Rule.CanonicalHash()` in `rule.go`
-- [ ] Implement `Node.canonicalHash()` in `node.go`
-- [ ] Implement `Condition.canonicalKey()` in `condition.go`
-- [ ] Implement `Condition.normalizeTestValue()` in `condition.go`
-- [ ] Update `Rule.GenerateHash()` to use canonical implementation
-- [ ] Remove old `node.hash()` method
-- [ ] Write unit tests for canonical hashing:
-  - [ ] Same rule produces same hash
-  - [ ] Child order independence (AND/OR)
-  - [ ] OneOf/AllOf value order independence
-  - [ ] Different rules produce different hashes
-  - [ ] Hash stability across runs
-
 ### Phase 3: Schema Versioning (1 hour)
 
 - [ ] Add `RuleSchemaVersion` constant to `rule.go`
