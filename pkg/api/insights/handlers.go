@@ -1,3 +1,4 @@
+// Package insights defines the API routes for the /insights/* endpoints
 package insights
 
 import (
