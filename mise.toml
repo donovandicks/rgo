@@ -69,7 +69,14 @@ run = "docker buildx bake"
 
 [tasks.up]
 description = "Start the docker compose environment"
-run = "COMPOSE_BAKE=true docker compose up --build -d --wait"
+run = '''
+PROFILE_FLAG=
+if [[ -z "${GITHUB_ACTIONS}" ]]; then
+  PROFILE_FLAG=--profile=otel
+fi
+
+COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build -d --wait
+'''
 
 [tasks.down]
 description = "Spin down the docker compose environment"
