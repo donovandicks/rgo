@@ -41,6 +41,19 @@ type EvaluateRuleOutput struct {
 	}
 }
 
+type EvaluateRuleByIDInput struct {
+	RuleID string `path:"id" minLength:"12" maxLength:"12"`
+	Body   struct {
+		Data map[string]any `json:"data"`
+	}
+}
+
+type EvaluateRuleByIDOutput struct {
+	Body struct {
+		Result EvaluateResult
+	}
+}
+
 type ExplainRuleInput struct {
 	Body struct {
 		Rule rules.Rule `json:"rule"`

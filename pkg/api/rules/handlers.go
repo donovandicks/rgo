@@ -149,8 +149,8 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 	)
 }
 
-// EvaluateRule evaluates one or more rules against a single input object.
-func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
+// EvaluateRules evaluates one or more rules against a single input object.
+func (r *RulesRoute) EvaluateRules(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
 	resp := &EvaluateRuleOutput{}
 
 	rules := make(chan *rules.Rule, len(input.Body.Rules))
@@ -177,6 +177,27 @@ func (r *RulesRoute) EvaluateRule(ctx context.Context, input *EvaluateRuleInput)
 
 	for result := range results {
 		resp.Body.Results = append(resp.Body.Results, *result)
+	}
+
+	return resp, nil
+}
+
+func (r *RulesRoute) EvaluateRuleByID(ctx context.Context, input *EvaluateRuleByIDInput) (*EvaluateRuleByIDOutput, error) {
+	found, err := r.GetRule(ctx, &GetRuleInput{ID: input.RuleID})
+	if err != nil {
+		return nil, err
+	}
+	rule := found.Body.Rule
+
+	resp := &EvaluateRuleByIDOutput{}
+	// TODO: Let's see if we can reuse the existing Evaluate function. May need to refactor
+	// to abstract the worker pool implementation.
+	result, outcome := rule.Eval(input.Body.Data)
+	resp.Body.Result = EvaluateResult{
+		RuleID:   rule.ID,
+		RuleName: rule.Name,
+		Passed:   result,
+		Outcome:  outcome,
 	}
 
 	return resp, nil

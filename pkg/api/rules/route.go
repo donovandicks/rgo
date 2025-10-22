@@ -83,7 +83,7 @@ func (r *RulesRoute) Register(api huma.API) {
 			Summary:     "Evaluate a rule",
 			Tags:        []string{"rules"},
 		},
-		o11y.TraceRoute("evaluate rule", r.EvaluateRule),
+		o11y.TraceRoute("evaluate ephemeral rule", r.EvaluateRules),
 	)
 
 	huma.Register(
@@ -144,6 +144,18 @@ func (r *RulesRoute) Register(api huma.API) {
 			Tags:        []string{"rules"},
 		},
 		o11y.TraceRoute("get rule", r.GetRule, o11y.WithInput[GetRuleInput, GetRuleOutput]()),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-id-evaluate",
+			Method:      http.MethodPost,
+			Path:        "/{id}/eval",
+			Summary:     "Evaluate data using a stored rule referenced by ID",
+			Tags:        []string{"rules"},
+		},
+		o11y.TraceRoute("evaluate stored rule", r.EvaluateRuleByID),
 	)
 
 	huma.Register(
