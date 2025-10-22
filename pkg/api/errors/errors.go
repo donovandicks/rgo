@@ -1,3 +1,4 @@
+// Package errors defines reusable API errors.
 package errors
 
 import (
