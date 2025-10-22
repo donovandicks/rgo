@@ -3,10 +3,13 @@
 package db
 
 import (
+	"database/sql"
 	"fmt"
 	"log/slog"
 	"sync"
+	"testing"
 
+	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/donovandicks/rgo/internal/env"
 
 	"gorm.io/driver/postgres"
@@ -49,3 +52,21 @@ var Client = sync.OnceValue(func() *gorm.DB {
 
 	return db
 })
+
+func NewMockDB(t *testing.T) (*sql.DB, *gorm.DB, sqlmock.Sqlmock) {
+	t.Helper()
+
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatalf("error opening a stub database: %v", err)
+	}
+
+	gDB, err := gorm.Open(postgres.New(postgres.Config{
+		Conn: db,
+	}), &gorm.Config{})
+	if err != nil {
+		t.Fatalf("failed to open gorm database: %v", err)
+	}
+
+	return db, gDB, mock
+}

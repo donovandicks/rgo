@@ -1,3 +1,4 @@
+// Package health defines the API routes for the /health/* endpoints.
 package health
 
 import (
@@ -45,11 +46,7 @@ func (r *HealthRoute) Register(api huma.API) {
 			Summary:     "Check if the service is live",
 			Tags:        []string{"health"},
 		},
-		func(ctx context.Context, input *LivenessInput) (*LivenessOutput, error) {
-			resp := &LivenessOutput{}
-			resp.Body.Status = "ok"
-			return resp, nil
-		},
+		r.CheckLiveness,
 	)
 
 	huma.Register(
@@ -61,22 +58,30 @@ func (r *HealthRoute) Register(api huma.API) {
 			Summary:     "Check if the service is ready",
 			Tags:        []string{"health"},
 		},
-		func(ctx context.Context, input *ReadinessInput) (*ReadinessOutput, error) {
-			resp := &ReadinessOutput{}
-
-			sqlDB, err := r.db.DB()
-			if err != nil {
-				slog.Error("failed to acquire sql db handle", "error", err)
-				return nil, huma.Error500InternalServerError("Internal Server Error")
-			}
-
-			if err := sqlDB.PingContext(ctx); err != nil {
-				slog.Error("failed to ping db", "error", err)
-				return nil, huma.Error500InternalServerError("Internal Server Error")
-			}
-
-			resp.Body.Status = "ok"
-			return resp, nil
-		},
+		r.CheckReadiness,
 	)
+}
+
+func (r *HealthRoute) CheckLiveness(ctx context.Context, input *LivenessInput) (*LivenessOutput, error) {
+	resp := &LivenessOutput{}
+	resp.Body.Status = "ok"
+	return resp, nil
+}
+
+func (r *HealthRoute) CheckReadiness(ctx context.Context, input *ReadinessInput) (*ReadinessOutput, error) {
+	resp := &ReadinessOutput{}
+
+	sqlDB, err := r.db.DB()
+	if err != nil {
+		slog.Error("failed to acquire sql db handle", "error", err)
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	if err := sqlDB.PingContext(ctx); err != nil {
+		slog.Error("failed to ping db", "error", err)
+		return nil, huma.Error500InternalServerError("Internal Server Error")
+	}
+
+	resp.Body.Status = "ok"
+	return resp, nil
 }
