@@ -50,7 +50,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Set up Docker Compose
-        uses: actions/setup-docker-compose@v2
+        uses: docker/setup-compose-action@v1
 
       - name: Test
         run: mise run test-ci --type integration
