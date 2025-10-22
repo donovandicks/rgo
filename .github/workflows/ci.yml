@@ -40,24 +40,6 @@ jobs:
 
   test-integration:
     runs-on: ubuntu-latest
-
-    services:
-      db:
-        image: pgvector/pgvector:pg18-trixie
-        ports:
-          - "5432:5432"
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: password
-          POSTGRES_DB: rgo
-        volumes:
-          - ./postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
@@ -66,6 +48,9 @@ jobs:
         uses: actions/setup-go@v4
         with:
           go-version-file: go.mod
+
+      - name: Set up Docker Compose
+        uses: actions/setup-docker-compose@v2
 
       - name: Test
         run: mise run test-ci --type integration
