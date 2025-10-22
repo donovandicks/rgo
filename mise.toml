@@ -52,12 +52,14 @@ run = "go test -bench=. ./..."
 hide = true
 run = 'go build -ldflags="-s -w" -o ./dist/healthcheck ./cmd/healthcheck/'
 
+[tasks.generate]
+hide = true
+run = "go generate ./..."
+
 [tasks.build_main]
 hide = true
-run = [
-  "go generate ./...",
-  'go build -ldflags="-s -w" -o ./dist/main ./main.go'
-]
+depends = ["generate"]
+run = 'go build -ldflags="-s -w" -o ./dist/main ./main.go'
 
 [tasks.build]
 description = "Build the app"
