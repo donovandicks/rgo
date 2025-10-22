@@ -41,20 +41,14 @@ func (n *Node) Eval(data map[string]any) bool {
 		return currResult
 	}
 
-	edgeResults := make([]bool, n.Edges.Count())
-	for i, edge := range n.Edges.Nodes {
-		edgeResults[i] = edge.Eval(data)
+	for _, edge := range n.Edges.Nodes {
+		edgeResult := edge.Eval(data)
+		if (n.Edges.Kind == EdgeAnd && !edgeResult) || (n.Edges.Kind == EdgeOr && edgeResult) {
+			return edgeResult
+		}
 	}
 
-	switch kind := n.Edges.Kind; kind {
-	case EdgeAnd:
-		return currResult && !slices.Contains(edgeResults, false)
-	case EdgeOr:
-		return currResult && slices.Contains(edgeResults, true)
-	default:
-		// Unreachable
-		panic(fmt.Sprintf("unknown EdgeKind '%v'", kind))
-	}
+	return currResult
 }
 
 func (n *Node) Hash() [32]byte {

@@ -136,7 +136,7 @@ func TestNode_Eval_OR(t *testing.T) {
 				},
 			},
 			data:     map[string]any{"team": "Gold", "dept": "Support"},
-			expected: false,
+			expected: true,
 		},
 		"current false, child true": {
 			node: rules.Node{
@@ -149,7 +149,7 @@ func TestNode_Eval_OR(t *testing.T) {
 				},
 			},
 			data:     map[string]any{"team": "Silver", "dept": "Engineering"},
-			expected: false,
+			expected: true,
 		},
 	}
 
@@ -159,22 +159,6 @@ func TestNode_Eval_OR(t *testing.T) {
 			assert.Equal(t, tc.expected, actual)
 		})
 	}
-}
-
-func TestNode_Eval_InvalidEdgeKind(t *testing.T) {
-	node := rules.Node{
-		Condition: rules.NewCondition("team", rules.OpEquals, "Gold"),
-		Edges: &rules.Edges{
-			Kind: "invalid",
-			Nodes: []*rules.Node{
-				{Condition: rules.NewCondition("dept", rules.OpEquals, "Engineering")},
-			},
-		},
-	}
-
-	assert.Panics(t, func() {
-		node.Eval(map[string]any{"team": "Gold", "dept": "Engineering"})
-	})
 }
 
 func TestNode_Hash_ChildOrderIndependence(t *testing.T) {
