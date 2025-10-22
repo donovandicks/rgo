@@ -35,6 +35,11 @@ func (n *Node) HasEdges() bool {
 
 // Eval traverses the graph, evaluating the condition at each
 // node against the given data.
+//
+// Nodes with edges follow the given rules:
+//
+// - `OR` means `CURRENT OR ANY CHILDREN`
+// - `AND` means `CURRENT AND ALL CHILDREN`
 func (n *Node) Eval(data map[string]any) bool {
 	currResult := n.Condition.Eval(data)
 	if !n.HasEdges() {
