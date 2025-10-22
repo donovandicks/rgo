@@ -44,10 +44,6 @@ env = { "LOG_LEVEL" = "DEBUG" }
 depends = ["check", "lint"]
 run = 'mise run test-$usage_type $usage_target'
 
-[tasks.test-ci]
-description = "Run all unit tests in a CI environment"
-run = "go test -v -tags=unit ./..."
-
 [tasks.bench]
 description = "Run all benchmarks"
 run = "go test -bench=. ./..."
@@ -73,7 +69,14 @@ run = "docker buildx bake"
 
 [tasks.up]
 description = "Start the docker compose environment"
-run = "COMPOSE_BAKE=true docker compose up --build -d --wait"
+run = '''
+PROFILE_FLAG=
+if [[ -z "${GITHUB_ACTIONS}" ]]; then
+  PROFILE_FLAG=--profile=otel
+fi
+
+COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build -d --wait
+'''
 
 [tasks.down]
 description = "Spin down the docker compose environment"

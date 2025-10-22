@@ -1,5 +1,6 @@
 services:
   lgtm:
+    profiles: ["otel"]
     image: grafana/otel-lgtm:latest
     environment:
       - GF_PATHS_DATA=/data/grafana
@@ -60,8 +61,12 @@ services:
         condition: service_healthy
     healthcheck:
       test:
-        ["CMD", "/app/healthcheck", "-address", "http://localhost:9000/healthz/liveness"]
+        [
+          "CMD",
+          "/app/healthcheck",
+          "-address",
+          "http://localhost:9000/healthz/liveness",
+        ]
       interval: 3s
       timeout: 5s
       retries: 5
-
