@@ -36,7 +36,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Test
-        run: mise run test-ci --type unit
+        run: mise run test-unit
 
   test-integration:
     runs-on: ubuntu-latest
@@ -53,7 +53,7 @@ jobs:
         uses: docker/setup-compose-action@v1
 
       - name: Test
-        run: mise run test-ci --type integration
+        run: mise run test-integration
 
   lint:
     runs-on: ubuntu-latest
