@@ -23,12 +23,13 @@ func TestHealthRoute_Liveness(t *testing.T) {
 }
 
 func TestHealthRoute_Readiness(t *testing.T) {
-	db, gdb, _ := db.NewMockDB(t)
+	db, gdb, mock := db.NewMockDB(t)
 	defer db.Close()
 	route := health.NewRoute(gdb)
 
 	result, err := route.CheckReadiness(context.Background(), &health.ReadinessInput{})
 
+	mock.ExpectPing()
 	assert.NoError(t, err)
 	assert.Equal(t, result.Body.Status, "ok")
 }
