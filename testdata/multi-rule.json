@@ -1,0 +1,27 @@
+{
+  "data": {
+    "team": "Gold Team"
+  },
+  "rules": [
+    {
+      "name": "Gold Team",
+      "graph": {
+        "condition": {
+          "attribute": "team",
+          "operation": "equals",
+          "testValue": "Gold Team"
+        }
+      }
+    },
+    {
+      "name": "Silver Team",
+      "graph": {
+        "condition": {
+          "attribute": "team",
+          "operation": "equals",
+          "testValue": "Silver Team"
+        }
+      }
+    }
+  ]
+}
