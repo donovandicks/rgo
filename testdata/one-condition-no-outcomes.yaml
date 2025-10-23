@@ -1,0 +1,6 @@
+name: Gold Team
+graph:
+  condition:
+    attribute: team
+    operation: equals
+    testValue: Gold Team
