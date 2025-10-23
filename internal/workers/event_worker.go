@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"log/slog"
+	"time"
 
 	"github.com/donovandicks/rgo/internal/db"
 	"github.com/donovandicks/rgo/internal/o11y"
@@ -51,17 +52,14 @@ func eventToORM(e EvalEvent) *db.EvaluationEvent {
 	return dbEvent
 }
 
-// execute converts an event to the ORM model and stores it in the database.
-func (e *EventWorker) execute(ctx context.Context, event EvalEvent) {
-	ctx, span := o11y.Tracer.Start(ctx, "run event-worker")
+// flushBatch saves a given batch of events to the database.
+func (e *EventWorker) flushBatch(ctx context.Context, batch []*db.EvaluationEvent) {
+	ctx, span := o11y.Tracer.Start(ctx, "event-worker::flushBatch")
 	defer span.End()
 
-	dbEvent := eventToORM(event)
-
-	if err := gorm.G[db.EvaluationEvent](e.db).Create(ctx, dbEvent); err != nil {
+	if err := e.db.WithContext(ctx).Create(batch).Error; err != nil {
 		span.RecordError(err)
 		span.SetStatus(codes.Error, err.Error())
-		return
 	}
 }
 
@@ -72,7 +70,23 @@ func (e *EventWorker) Start() {
 	slog.Info("starting events worker")
 	ctx := context.Background()
 
-	for event := range e.events {
-		e.execute(ctx, event)
+	maxBatchSize := 100
+	batch := make([]*db.EvaluationEvent, 0, maxBatchSize)
+	ticker := time.NewTicker(5 * time.Second)
+
+	for {
+		select {
+		case event := <-e.events:
+			batch = append(batch, eventToORM(event))
+			if len(batch) >= maxBatchSize {
+				e.flushBatch(ctx, batch)
+				batch = batch[:0]
+			}
+		case <-ticker.C:
+			if len(batch) > 0 {
+				e.flushBatch(ctx, batch)
+				batch = batch[:0]
+			}
+		}
 	}
 }
