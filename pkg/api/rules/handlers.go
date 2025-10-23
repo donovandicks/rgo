@@ -56,17 +56,77 @@ func FormatRule(ctx context.Context, input *FormatRuleInput) (*FormatRuleOutput,
 	return resp, nil
 }
 
-func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
+func (r *RulesRoute) evalRule(ctx context.Context, data map[string]any, explain bool, rule *rules.Rule) *EvaluateResult {
 	span := trace.SpanFromContext(ctx)
-	span.SetAttributes(attribute.Bool("explain.enabled", explain))
+	start := time.Now()
+	result := &EvaluateResult{RuleName: rule.Name}
 
-	ruleIds := []string{}
-	ruleNames := []string{}
-	evalsPassed := []bool{}
-	outcomesPresent := []bool{}
-	evalsLatency := []float64{}
-	explainsLatency := []float64{}
+	ruleID := rule.ID
+	if ruleID == "" {
+		ruleID = rule.GenerateHash()[:12]
+	}
+	result.RuleID = ruleID
+	attrKey := func(name string) string { return fmt.Sprintf("results[%s].%s", ruleID, name) }
 
+	passed, outcome := rule.Eval(data)
+	result.Passed = passed
+	if outcome != nil {
+		result.Outcome = outcome
+	}
+
+	metricAttrs := metric.WithAttributes(
+		attribute.String("rule_id", ruleID),
+		attribute.Bool("explain_enabled", explain),
+		attribute.Bool("passed", passed),
+	)
+	EvalResultCounter.Add(ctx, 1, metricAttrs)
+
+	if r.explainer != nil && explain {
+		explainStart := time.Now()
+		explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)
+		explainDuration := time.Since(explainStart).Milliseconds()
+
+		if err != nil {
+			slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
+			explanation = "Could not explain conclusion"
+
+			EvalErrorCounter.Add(ctx, 1, metric.WithAttributes(
+				attribute.String("error_type", "ai_explanation_failed"),
+			))
+			span.RecordError(err)
+		} else {
+			ExplanationLatencyHist.Record(ctx, float64(explainDuration))
+			span.SetAttributes(attribute.Float64(attrKey("explanations.latency_ms"), float64(explainDuration)))
+		}
+		result.Explanation = &explanation
+	}
+
+	duration := time.Since(start).Microseconds()
+	latencyMs := float64(duration) / float64(1000) // Convert to milliseconds
+	result.Latency = latencyMs
+
+	EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
+
+	slog.DebugContext(ctx, "evaluated rule", "ruleId", ruleID, "ruleName", rule.Name, "result", result.Passed, "latency", latencyMs)
+	r.events <- workers.EvalEvent{
+		Rule:         rule,
+		Result:       result.Passed,
+		Explanation:  result.Explanation,
+		LatencyMicro: duration,
+	}
+
+	span.SetAttributes(
+		attribute.Bool(attrKey("explain.enabled"), explain),
+		attribute.String(attrKey("rule.id"), ruleID),
+		attribute.String(attrKey("rule.name"), rule.Name),
+		attribute.Bool(attrKey("evaluation.passed"), result.Passed),
+		attribute.Float64(attrKey("evluation.latency_ms"), result.Latency),
+		attribute.Bool(attrKey("outcome.present"), result.Outcome != nil),
+	)
+	return result
+}
+
+func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain bool, rules <-chan *rules.Rule, results chan<- *EvaluateResult) {
 	for rule := range rules {
 		select {
 		case <-ctx.Done():
@@ -74,84 +134,21 @@ func (r *RulesRoute) evaluate(ctx context.Context, data map[string]any, explain 
 		default:
 		}
 
-		start := time.Now()
-		result := &EvaluateResult{RuleName: rule.Name}
-
-		ruleID := rule.ID
-		if ruleID == "" {
-			ruleID = rule.GenerateHash()[:12]
-		}
-		result.RuleID = ruleID
-
-		ruleIds = append(ruleIds, ruleID)
-		ruleNames = append(ruleNames, rule.Name)
-
-		passed, outcome := rule.Eval(data)
-		result.Passed = passed
-		if outcome != nil {
-			result.Outcome = outcome
-		}
-
-		evalsPassed = append(evalsPassed, passed)
-		outcomesPresent = append(outcomesPresent, outcome != nil)
-
-		metricAttrs := metric.WithAttributes(
-			attribute.String("rule_id", ruleID),
-			attribute.Bool("explain_enabled", explain),
-			attribute.Bool("passed", passed),
-		)
-		EvalResultCounter.Add(ctx, 1, metricAttrs)
-
-		if r.explainer != nil && explain {
-			explainStart := time.Now()
-			explanation, err := r.ExplainRuleResult(ctx, rule, data, result.Passed)
-			explainDuration := time.Since(explainStart).Milliseconds()
-
-			if err != nil {
-				slog.ErrorContext(ctx, "failed to explain eval result", "error", err)
-				explanation = "Could not explain conclusion"
-
-				EvalErrorCounter.Add(ctx, 1, metric.WithAttributes(
-					attribute.String("error_type", "ai_explanation_failed"),
-				))
-				span.RecordError(err)
-			} else {
-				ExplanationLatencyHist.Record(ctx, float64(explainDuration))
-				explainsLatency = append(explainsLatency, float64(explainDuration))
-			}
-			result.Explanation = &explanation
-		}
-
-		duration := time.Since(start).Microseconds()
-		latencyMs := float64(duration) / float64(1000) // Convert to milliseconds
-		result.Latency = latencyMs
-
-		EvalLatencyHist.Record(ctx, latencyMs, metricAttrs)
-		evalsLatency = append(evalsLatency, latencyMs)
-
-		slog.DebugContext(ctx, "evaluated rule", "ruleId", ruleID, "ruleName", rule.Name, "result", result.Passed, "latency", latencyMs)
-		r.events <- workers.EvalEvent{
-			Rule:         rule,
-			Result:       result.Passed,
-			Explanation:  result.Explanation,
-			LatencyMicro: duration,
-		}
-		results <- result
+		results <- r.evalRule(ctx, data, explain, rule)
 	}
-
-	span.SetAttributes(
-		attribute.StringSlice("rule.ids", ruleIds),
-		attribute.StringSlice("rule.names", ruleNames),
-		attribute.BoolSlice("evaluations.passed", evalsPassed),
-		attribute.BoolSlice("outcomes.present", outcomesPresent),
-		attribute.Float64Slice("explanations.latency_ms", explainsLatency),
-		attribute.Float64Slice("evluations.latency_ms", evalsLatency),
-	)
 }
 
 // EvaluateRules evaluates one or more rules against a single input object.
 func (r *RulesRoute) EvaluateRules(ctx context.Context, input *EvaluateRuleInput) (*EvaluateRuleOutput, error) {
 	resp := &EvaluateRuleOutput{}
+
+	// TODO: Experiment with what's optimal here. The overhead for the WaitGroup and channels
+	// is probably not worth it for small batches of rules.
+	if len(input.Body.Rules) == 1 {
+		result := r.evalRule(ctx, input.Body.Data, input.Explain, &input.Body.Rules[0])
+		resp.Body.Results = append(resp.Body.Results, *result)
+		return resp, nil
+	}
 
 	rules := make(chan *rules.Rule, len(input.Body.Rules))
 	results := make(chan *EvaluateResult, len(input.Body.Rules))
