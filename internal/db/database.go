@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
 	"github.com/donovandicks/rgo/internal/env"
@@ -39,6 +40,16 @@ var Client = sync.OnceValue(func() *gorm.DB {
 		slog.Error("failed to open database connection", "error", err)
 		panic(err)
 	}
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		slog.Error("failed to get *sql.DB from gorm.DB")
+		panic(err)
+	}
+	// Connection pooling settings
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(100)
+	sqlDB.SetConnMaxLifetime(1 * time.Hour)
 
 	if err := db.Use(tracing.NewPlugin()); err != nil {
 		slog.Error("failed to setup database tracing", "error", err)
