@@ -125,11 +125,12 @@ func (r *RulesRoute) Register(api huma.API) {
 	huma.Register(
 		group,
 		huma.Operation{
-			OperationID: "rules-save",
-			Method:      http.MethodPost,
-			Path:        "/",
-			Summary:     "Save a rule to the database",
-			Tags:        []string{"rules"},
+			OperationID:   "rules-save",
+			Method:        http.MethodPost,
+			Path:          "/",
+			Summary:       "Save a rule to the database",
+			Tags:          []string{"rules"},
+			DefaultStatus: 201,
 		},
 		o11y.TraceRoute("save rule", r.SaveRule),
 	)
@@ -151,7 +152,7 @@ func (r *RulesRoute) Register(api huma.API) {
 		huma.Operation{
 			OperationID: "rules-id-evaluate",
 			Method:      http.MethodPost,
-			Path:        "/{id}/eval",
+			Path:        "/{id}/evaluate",
 			Summary:     "Evaluate data using a stored rule referenced by ID",
 			Tags:        []string{"rules"},
 		},
