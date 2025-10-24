@@ -50,7 +50,7 @@ type EvaluateRuleByIDInput struct {
 
 type EvaluateRuleByIDOutput struct {
 	Body struct {
-		Result EvaluateResult
+		Result EvaluateResult `json:"result"`
 	}
 }
 
