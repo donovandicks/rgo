@@ -82,4 +82,11 @@ COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build -d --wait
 
 [tasks.down]
 description = "Spin down the docker compose environment"
-run = "docker compose down --remove-orphans"
+run = '''
+PROFILE_FLAG=
+if [[ -z "${GITHUB_ACTIONS}" ]]; then
+  PROFILE_FLAG=--profile=otel
+fi
+
+docker compose $PROFILE_FLAG down --remove-orphans
+'''
