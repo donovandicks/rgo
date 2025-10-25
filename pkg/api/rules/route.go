@@ -45,16 +45,16 @@ func NewRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
 	explainerAgent, err := agents.NewExplainerAgent()
 	if err != nil {
 		slog.Error("failed to construct explainer agent", "error", err)
-		return route
+	} else {
+		route.explainer = explainerAgent
 	}
-	route.explainer = explainerAgent
 
 	generatorAgent, err := agents.NewGeneratorAgent()
 	if err != nil {
 		slog.Error("failed to construct generator agent", "error", err)
-		return route
+	} else {
+		route.generator = generatorAgent
 	}
-	route.generator = generatorAgent
 
 	return route
 }
