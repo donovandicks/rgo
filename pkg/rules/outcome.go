@@ -15,6 +15,8 @@ import (
 type Outcome struct {
 	Static  map[string][]string `json:"static,omitempty" yaml:"static,omitempty"`   // Defines constant properties that require no evaluation.
 	Dynamic map[string][]string `json:"dynamic,omitempty" yaml:"dynamic,omitempty"` // Defines variable properties that do require evaluation.
+
+	dynamicTemplate map[string][]*template.Template
 }
 
 // Templatize executes the given template strings from the dynamic section of
@@ -22,19 +24,34 @@ type Outcome struct {
 func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 	results := make(map[string][]string, len(o.Dynamic))
 
-	for key, values := range o.Dynamic {
-		results[key] = make([]string, 0, len(values))
-		for idx, value := range values {
-			t, _ := template.New(fmt.Sprintf("%s-%d", key, idx)).Parse(value)
-			// TODO: Error handling
+	if len(o.dynamicTemplate) != 0 {
+		for key, values := range o.dynamicTemplate {
+			results[key] = make([]string, 0, len(values))
+			for _, t := range values {
+				var str strings.Builder
+				if err := t.Execute(&str, data); err != nil {
+					slog.Error("failed to execute outcome template", "error", err)
+					// TODO: Better error handling
+				}
 
-			var str strings.Builder
-			if err := t.Execute(&str, data); err != nil {
-				slog.Error("failed to execute outcome template", "error", err)
-				// TODO: Better error handling
+				results[key] = append(results[key], str.String())
 			}
+		}
+	} else {
+		for key, values := range o.Dynamic {
+			results[key] = make([]string, 0, len(values))
+			for idx, value := range values {
+				t, _ := template.New(fmt.Sprintf("%s-%d", key, idx)).Parse(value)
+				// TODO: Error handling
 
-			results[key] = append(results[key], str.String())
+				var str strings.Builder
+				if err := t.Execute(&str, data); err != nil {
+					slog.Error("failed to execute outcome template", "error", err)
+					// TODO: Better error handling
+				}
+
+				results[key] = append(results[key], str.String())
+			}
 		}
 	}
 
@@ -70,8 +87,10 @@ func (o *Outcome) validate(path string, mapping map[string][]string, errors *Val
 
 			if checkTmpl {
 				tmpl := template.New(fmt.Sprintf("%s-%d", k, idx))
-				if _, err := tmpl.Parse(v); err != nil {
+				if parsed, err := tmpl.Parse(v); err != nil {
 					*errors = append(*errors, ValidationError{vPath, CodeInvalidTemplate, fmt.Sprintf("invalid template: %v", err)})
+				} else {
+					o.dynamicTemplate[k] = append(o.dynamicTemplate[k], parsed)
 				}
 			}
 		}
