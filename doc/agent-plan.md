@@ -275,31 +275,6 @@ The analysis identified 9 concrete improvements across correctness, safety, oper
 
 **Implementation:**
 
-1. Batch event inserts in worker:
-
-   ```go
-   func (e *EventWorker) Start() {
-       batch := make([]*db.EvaluationEvent, 0, 100)
-       ticker := time.NewTicker(5 * time.Second)
-       
-       for {
-           select {
-           case event := <-e.events:
-               batch = append(batch, eventToORM(event))
-               if len(batch) >= 100 {
-                   e.flushBatch(batch)
-                   batch = batch[:0]
-               }
-           case <-ticker.C:
-               if len(batch) > 0 {
-                   e.flushBatch(batch)
-                   batch = batch[:0]
-               }
-           }
-       }
-   }
-   ```
-
 2. Add metrics API endpoint:
 
    ```go
