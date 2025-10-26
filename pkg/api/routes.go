@@ -2,8 +2,6 @@
 package api
 
 import (
-	"log/slog"
-
 	"github.com/donovandicks/rgo/internal/workers"
 	"github.com/donovandicks/rgo/pkg/api/health"
 	"github.com/donovandicks/rgo/pkg/api/insights"
@@ -20,7 +18,7 @@ type Route interface {
 }
 
 // Register creates the API routes and registers them on the given huma.API object.
-func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) {
+func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) error {
 	routes := []Route{
 		health.NewRoute(db),
 		rules.NewRoute(db, events),
@@ -30,8 +28,9 @@ func Register(api huma.API, db *gorm.DB, events chan<- workers.EvalEvent) {
 	for _, r := range routes {
 		err := r.Register(api)
 		if err != nil {
-			slog.Error("failed to register route", "error", err)
-			panic(err)
+			return err
 		}
 	}
+
+	return nil
 }

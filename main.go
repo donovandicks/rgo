@@ -33,7 +33,10 @@ func makeServer(dbClient *gorm.DB, events chan<- workers.EvalEvent, opts *Option
 	mux := http.NewServeMux()
 	hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
 	hapi.UseMiddleware(middleware.LoggingMiddleware)
-	api.Register(hapi, dbClient, events)
+	if err := api.Register(hapi, dbClient, events); err != nil {
+		slog.Error("failed to register API routes", "error", err)
+		panic(err)
+	}
 
 	return &http.Server{
 		Addr:         fmt.Sprintf(":%d", opts.Port),
