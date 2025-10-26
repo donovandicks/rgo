@@ -320,6 +320,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	var results []db.Rule
 	err := r.db.Unscoped().WithContext(ctx).Model(&results).Find(&results).Error
 	if err != nil {
+		slog.ErrorContext(ctx, "failed to list database rules", "error", err)
 		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
@@ -328,6 +329,7 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 	for i, ruleORM := range results {
 		ruleDTO, err := rules.FromORM(&ruleORM)
 		if err != nil {
+			slog.ErrorContext(ctx, "failed to convert ORM rule to DTO", "error", err)
 			return nil, apierr.NewInternalServerError(ctx, err)
 		}
 
