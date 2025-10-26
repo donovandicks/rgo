@@ -27,12 +27,17 @@ depends_post = ["down"]
 
 [tasks.test-cover]
 description = "Collect coverage for unit tests"
-run = 'go test -v -tags=unit -coverpkg=./... -coverprofile=cov.out {{arg(name="target", default="./...")}}'
-depends_post = ["show-cover"]
+usage = '''
+arg "<target>" help="Test target(s) to execute" default="./..."
+flag "-p --open" help="open the coverage results"
+'''
+run = '''
+go test -v -tags=unit -coverpkg=./... -coverprofile=cov.out $usage_target
 
-[tasks.show-cover]
-hide = true
-run = 'go tool cover -func cov.out'
+if [[ "$usage_open" == "true" ]]; then
+  mise run open-cover
+fi
+'''
 
 [tasks.test]
 description = "Run tests"
@@ -43,6 +48,14 @@ flag "-t --type <type>" default="unit"
 env = { "LOG_LEVEL" = "DEBUG" }
 depends = ["check", "lint"]
 run = 'mise run test-$usage_type $usage_target'
+
+[tasks.show-cover]
+description = "Show the coverage results in the terminal"
+run = 'go tool cover -func cov.out'
+
+[tasks.open-cover]
+description = "Open the coverage results in a browser"
+run = 'go tool cover -html=cov.out'
 
 [tasks.bench]
 description = "Run all benchmarks"
