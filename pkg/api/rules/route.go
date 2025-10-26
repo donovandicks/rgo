@@ -59,7 +59,7 @@ func NewRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
 	return route
 }
 
-func (r *RulesRoute) Register(api huma.API) {
+func (r *RulesRoute) Register(api huma.API) error {
 	group := huma.NewGroup(api, "/rules")
 
 	huma.Register(
@@ -170,4 +170,6 @@ func (r *RulesRoute) Register(api huma.API) {
 		},
 		o11y.TraceRoute("disable rule", r.DisableRule, o11y.WithInput[DisableRuleInput, DisableRuleOutput]()),
 	)
+
+	return nil
 }

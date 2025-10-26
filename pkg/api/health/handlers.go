@@ -34,7 +34,7 @@ type ReadinessOutput struct {
 	}
 }
 
-func (r *HealthRoute) Register(api huma.API) {
+func (r *HealthRoute) Register(api huma.API) error {
 	group := huma.NewGroup(api, "/healthz")
 
 	huma.Register(
@@ -60,6 +60,8 @@ func (r *HealthRoute) Register(api huma.API) {
 		},
 		r.CheckReadiness,
 	)
+
+	return nil
 }
 
 func (r *HealthRoute) CheckLiveness(ctx context.Context, input *LivenessInput) (*LivenessOutput, error) {

@@ -20,7 +20,7 @@ func NewRoute(db *gorm.DB) *InsightsRoute {
 	}
 }
 
-func (r *InsightsRoute) Register(api huma.API) {
+func (r *InsightsRoute) Register(api huma.API) error {
 	group := huma.NewGroup(api, "/insights")
 
 	huma.Register(
@@ -47,4 +47,6 @@ func (r *InsightsRoute) Register(api huma.API) {
 		},
 		o11y.TraceRoute("list insights", r.ListInsights),
 	)
+
+	return nil
 }

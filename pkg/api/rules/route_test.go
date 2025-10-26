@@ -27,13 +27,14 @@ func TestNewRoute(t *testing.T) {
 	events := make(chan workers.EvalEvent)
 	r := apirules.NewRoute(gdb, events)
 
-	r.Register(api)
+	err := r.Register(api)
+	assert.NoError(t, err)
 
 	resp := api.Get("/rules/")
 	assert.Equal(t, 200, resp.Result().StatusCode)
 
 	result := &apirules.ListRuleOutput{}
-	err := json.Unmarshal(resp.Body.Bytes(), &result.Body)
+	err = json.Unmarshal(resp.Body.Bytes(), &result.Body)
 	assert.NoError(t, err)
 	assert.Equal(t, 0, len(result.Body.Rules))
 }
