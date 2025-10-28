@@ -55,7 +55,9 @@ func setupTestMetrics() *metric.ManualReader {
 	return reader
 }
 
-func findMetric(rm *metricdata.ResourceMetrics, name string) *metricdata.Metrics {
+func findMetric(t *testing.T, rm *metricdata.ResourceMetrics, name string) *metricdata.Metrics {
+	t.Helper()
+
 	for _, sm := range rm.ScopeMetrics {
 		for i := range sm.Metrics {
 			if sm.Metrics[i].Name == name {
@@ -66,7 +68,9 @@ func findMetric(rm *metricdata.ResourceMetrics, name string) *metricdata.Metrics
 	return nil
 }
 
-func getMetricAttributes(dp metricdata.DataPoint[int64]) map[string]any {
+func getMetricAttributes(t *testing.T, dp metricdata.DataPoint[int64]) map[string]any {
+	t.Helper()
+
 	attrs := dp.Attributes.ToSlice()
 	attrMap := make(map[string]any)
 	for _, attr := range attrs {
@@ -76,6 +80,8 @@ func getMetricAttributes(dp metricdata.DataPoint[int64]) map[string]any {
 }
 
 func TestEvaluate_MetricsRecording(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		rule            *rules.Rule
 		data            map[string]any
@@ -101,14 +107,14 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 			explain:      false,
 			expectedPass: true,
 			validateMetrics: func(t *testing.T, rm *metricdata.ResourceMetrics) {
-				counter := findMetric(rm, "rule_evaluation_results_total")
+				counter := findMetric(t, rm, "rule_evaluation_results_total")
 				assert.NotNil(t, counter, "counter metric should exist")
 
 				sum := counter.Data.(metricdata.Sum[int64])
 				assert.Len(t, sum.DataPoints, 1)
 				assert.Equal(t, int64(1), sum.DataPoints[0].Value)
 
-				attrs := getMetricAttributes(sum.DataPoints[0])
+				attrs := getMetricAttributes(t, sum.DataPoints[0])
 				assert.Equal(t, "test-rule-123", attrs["rule_id"])
 				assert.Equal(t, false, attrs["explain_enabled"])
 				assert.Equal(t, true, attrs["passed"])
@@ -133,7 +139,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 				m.On("Run", mock.Anything, mock.Anything).Return("This rule checks if type is premium", nil)
 			},
 			validateMetrics: func(t *testing.T, rm *metricdata.ResourceMetrics) {
-				explainHist := findMetric(rm, "rule_explanation_latency_ms")
+				explainHist := findMetric(t, rm, "rule_explanation_latency_ms")
 				assert.NotNil(t, explainHist, "explanation histogram should exist")
 
 				hist := explainHist.Data.(metricdata.Histogram[float64])
@@ -161,14 +167,14 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 			},
 			expectError: true,
 			validateMetrics: func(t *testing.T, rm *metricdata.ResourceMetrics) {
-				errorCounter := findMetric(rm, "rule_evaluation_errors_total")
+				errorCounter := findMetric(t, rm, "rule_evaluation_errors_total")
 				assert.NotNil(t, errorCounter, "error counter should exist")
 
 				sum := errorCounter.Data.(metricdata.Sum[int64])
 				assert.Len(t, sum.DataPoints, 1)
 				assert.Equal(t, int64(1), sum.DataPoints[0].Value)
 
-				attrs := getMetricAttributes(sum.DataPoints[0])
+				attrs := getMetricAttributes(t, sum.DataPoints[0])
 				assert.Equal(t, "ai_explanation_failed", attrs["error_type"])
 			},
 		},
@@ -187,11 +193,11 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 			explain:      false,
 			expectedPass: true,
 			validateMetrics: func(t *testing.T, rm *metricdata.ResourceMetrics) {
-				counter := findMetric(rm, "rule_evaluation_results_total")
+				counter := findMetric(t, rm, "rule_evaluation_results_total")
 				assert.NotNil(t, counter, "counter metric should exist")
 
 				sum := counter.Data.(metricdata.Sum[int64])
-				attrs := getMetricAttributes(sum.DataPoints[0])
+				attrs := getMetricAttributes(t, sum.DataPoints[0])
 				ruleID, ok := attrs["rule_id"].(string)
 				assert.True(t, ok)
 				assert.Equal(t, 12, len(ruleID), "rule_id should be 12 char hash prefix")
@@ -240,13 +246,15 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 				tc.validateMetrics(t, &rm)
 			}
 
-			latencyHist := findMetric(&rm, "rule_eval_latency_ms")
+			latencyHist := findMetric(t, &rm, "rule_eval_latency_ms")
 			assert.NotNil(t, latencyHist, "latency histogram should exist")
 		})
 	}
 }
 
 func TestEvaluate_ContextCancellation(t *testing.T) {
+	t.Parallel()
+
 	events := make(chan workers.EvalEvent, 10)
 	defer close(events)
 

@@ -10,6 +10,8 @@ import (
 )
 
 func TestOutcome_Templatize(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		outcome  rules.Outcome
 		data     map[string]any
@@ -72,6 +74,8 @@ func TestOutcome_Templatize(t *testing.T) {
 }
 
 func TestOutcome_validate(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		outcome  rules.Outcome
 		expected rules.ValidationErrors

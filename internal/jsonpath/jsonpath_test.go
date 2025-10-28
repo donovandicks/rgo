@@ -159,6 +159,8 @@ func TestJSONPath_Resolve(t *testing.T) {
 
 	for tname, tc := range cases {
 		t.Run(tname, func(t *testing.T) {
+			t.Parallel()
+
 			actual, found := jsonpath.Resolve(tc.path, data)
 			if !tc.expectMissing {
 				assert.Equal(t, tc.expected, actual, "failed to find path %s", tc.path)

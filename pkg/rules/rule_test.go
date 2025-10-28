@@ -28,6 +28,8 @@ func BenchmarkRuleEval(b *testing.B) {
 }
 
 func TestRule_validate(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		rule     rules.Rule
 		expected rules.ValidationErrors
@@ -131,6 +133,8 @@ func TestRule_validate(t *testing.T) {
 }
 
 func TestRule_Eval(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		rule            rules.Rule
 		data            map[string]any
@@ -176,10 +180,12 @@ func TestRule_Eval(t *testing.T) {
 }
 
 func TestRule_graphSizeExceeded(t *testing.T) {
+	t.Parallel()
+
 	root := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold")}
 	current := root
 
-	for i := 0; i < 32; i++ {
+	for range 32 {
 		next := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold")}
 		current.Edges = &rules.Edges{Kind: rules.EdgeAnd, Nodes: []*rules.Node{next}}
 		current = next
@@ -206,6 +212,8 @@ func TestRule_graphSizeExceeded(t *testing.T) {
 }
 
 func TestRule_emptyChildNode(t *testing.T) {
+	t.Parallel()
+
 	rule := rules.Rule{
 		Name: "Rule with nil child",
 		Graph: &rules.Node{
@@ -233,12 +241,16 @@ func TestRule_emptyChildNode(t *testing.T) {
 }
 
 func TestRule_GenerateHashNilGraph(t *testing.T) {
+	t.Parallel()
+
 	rule := rules.Rule{Name: "Empty Rule"}
 	hash := rule.GenerateHash()
 	assert.Equal(t, "", hash)
 }
 
 func TestRule_hash(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		a        rules.Rule
 		b        rules.Rule

@@ -14,6 +14,8 @@ import (
 )
 
 func TestRouteRegistration(t *testing.T) {
+	t.Parallel()
+
 	_, gdb, _ := db.NewMockDB(t)
 	_, hapi := humatest.New(t)
 

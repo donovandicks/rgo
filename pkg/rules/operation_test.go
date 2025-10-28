@@ -11,6 +11,8 @@ import (
 )
 
 func TestOperations_strings(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		op       rules.OpName
 		a        any
@@ -76,6 +78,8 @@ func TestOperations_strings(t *testing.T) {
 }
 
 func TestOperations_existsNotExists(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		op       rules.OpName
 		a        any
@@ -117,6 +121,8 @@ func TestOperations_existsNotExists(t *testing.T) {
 }
 
 func TestOperations_nilAndTypeMismatches(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		op       rules.OpName
 		a        any
@@ -170,6 +176,8 @@ func TestOperations_nilAndTypeMismatches(t *testing.T) {
 }
 
 func TestOperations_arrayEdgeCases(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		op       rules.OpName
 		a        any
@@ -217,6 +225,8 @@ func TestOperations_arrayEdgeCases(t *testing.T) {
 }
 
 func TestOperations_registryExists(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		op       rules.OpName
 		expected bool
@@ -239,6 +249,8 @@ func TestOperations_registryExists(t *testing.T) {
 }
 
 func TestOperations_validation(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		op       rules.OpName
 		a        any

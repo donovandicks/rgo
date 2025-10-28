@@ -17,6 +17,8 @@ func compareErrors(t *testing.T, actual, expected rules.ValidationErrors) {
 type TestValue struct{ data string }
 
 func TestCondition_Eval(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		condition rules.Condition
 		data      map[string]any
@@ -98,6 +100,8 @@ func TestCondition_Eval(t *testing.T) {
 }
 
 func TestCondition_StableString(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		condition rules.Condition
 		expected  string
@@ -133,6 +137,8 @@ func TestCondition_StableString(t *testing.T) {
 }
 
 func TestCondition_validation(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		condition rules.Condition
 		expected  *rules.ValidationErrors

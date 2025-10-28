@@ -10,6 +10,8 @@ import (
 )
 
 func TestNode_HasEdges(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		node     rules.Node
 		expected bool
@@ -48,6 +50,8 @@ func TestNode_HasEdges(t *testing.T) {
 }
 
 func TestNode_Eval_AND(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		node     rules.Node
 		data     map[string]any
@@ -105,6 +109,8 @@ func TestNode_Eval_AND(t *testing.T) {
 }
 
 func TestNode_Eval_OR(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		node     rules.Node
 		data     map[string]any
@@ -162,6 +168,8 @@ func TestNode_Eval_OR(t *testing.T) {
 }
 
 func TestNode_Hash_ChildOrderIndependence(t *testing.T) {
+	t.Parallel()
+
 	child1 := &rules.Node{Condition: rules.NewCondition("dept", rules.OpEquals, "Engineering")}
 	child2 := &rules.Node{Condition: rules.NewCondition("active", rules.OpEquals, true)}
 
@@ -188,6 +196,8 @@ func TestNode_Hash_ChildOrderIndependence(t *testing.T) {
 }
 
 func TestEdges_Count(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		edges    rules.Edges
 		expected int

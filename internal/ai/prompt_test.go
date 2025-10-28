@@ -10,6 +10,8 @@ import (
 )
 
 func TestPromptBuilder(t *testing.T) {
+	t.Parallel()
+
 	prompt := new(ai.PromptBuilder).
 		WithRole("You are a helpful assistant.").
 		WithTask(

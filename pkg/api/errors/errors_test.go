@@ -12,6 +12,8 @@ import (
 )
 
 func TestNewInternalServerError(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	err := fmt.Errorf("Test error")
 	serverErr := errors.NewInternalServerError(ctx, err)

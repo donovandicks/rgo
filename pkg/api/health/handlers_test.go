@@ -12,6 +12,8 @@ import (
 )
 
 func TestHealthRoute_Liveness(t *testing.T) {
+	t.Parallel()
+
 	db, gdb, _ := db.NewMockDB(t)
 	defer db.Close()
 	route := health.NewRoute(gdb)
@@ -23,6 +25,8 @@ func TestHealthRoute_Liveness(t *testing.T) {
 }
 
 func TestHealthRoute_Readiness(t *testing.T) {
+	t.Parallel()
+
 	db, gdb, mock := db.NewMockDB(t)
 	defer db.Close()
 	route := health.NewRoute(gdb)
@@ -35,6 +39,8 @@ func TestHealthRoute_Readiness(t *testing.T) {
 }
 
 func TestHealthRoute_Readiness_db_closed(t *testing.T) {
+	t.Parallel()
+
 	db, gdb, _ := db.NewMockDB(t)
 	db.Close()
 	route := health.NewRoute(gdb)

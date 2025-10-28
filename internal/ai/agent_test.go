@@ -10,6 +10,8 @@ import (
 )
 
 func TestAgentBuilder(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		options       ai.AgentOptions
 		expectedError error

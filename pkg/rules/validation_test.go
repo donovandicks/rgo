@@ -11,6 +11,8 @@ import (
 )
 
 func TestValidationCode_String(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		code     rules.ValidationCode
 		expected string
@@ -39,6 +41,8 @@ func TestValidationCode_String(t *testing.T) {
 }
 
 func TestValidationCode_MarshalJSON(t *testing.T) {
+	t.Parallel()
+
 	code := rules.CodeInvalidOperation
 	data, err := json.Marshal(code)
 	assert.NoError(t, err)
@@ -46,6 +50,8 @@ func TestValidationCode_MarshalJSON(t *testing.T) {
 }
 
 func TestValidationCode_UnmarshalJSON(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]struct {
 		input       string
 		expected    rules.ValidationCode
@@ -81,6 +87,8 @@ func TestValidationCode_UnmarshalJSON(t *testing.T) {
 }
 
 func TestValidationError_Error(t *testing.T) {
+	t.Parallel()
+
 	err := rules.ValidationError{
 		Path:    "$.condition.attribute",
 		Code:    rules.CodeRequiredField,
@@ -92,6 +100,8 @@ func TestValidationError_Error(t *testing.T) {
 }
 
 func TestValidationErrors_Error(t *testing.T) {
+	t.Parallel()
+
 	errs := rules.ValidationErrors{
 		{
 			Path:    "$.condition.attribute",
@@ -112,6 +122,8 @@ func TestValidationErrors_Error(t *testing.T) {
 }
 
 func TestNewValidationError(t *testing.T) {
+	t.Parallel()
+
 	err := rules.NewValidationError("$.test", rules.CodeEmptyKey, "test message")
 	assert.Equal(t, "$.test", err.Path)
 	assert.Equal(t, rules.CodeEmptyKey, err.Code)
