@@ -76,14 +76,7 @@ type Rule struct {
 // Eval executes the rule graph against the given data.
 func (r *Rule) Eval(data map[string]any) (bool, *Outcome) {
 	result := r.Graph.Eval(data)
-	if r.Outcome == nil {
-		return result, nil
-	}
-
-	return result, &Outcome{
-		Static:  r.Outcome.Static,
-		Dynamic: r.Outcome.Templatize(data),
-	}
+	return result, r.Outcome
 }
 
 func (r *Rule) Validate() error {
