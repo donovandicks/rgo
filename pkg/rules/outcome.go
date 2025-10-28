@@ -64,6 +64,10 @@ func (o *Outcome) Validate(path string, errors *ValidationErrors) {
 }
 
 func (o *Outcome) validate(path string, mapping map[string][]string, errors *ValidationErrors, checkTmpl bool) {
+	if o.dynamicTemplate == nil {
+		o.dynamicTemplate = make(map[string][]*template.Template)
+	}
+
 	for k, vs := range mapping {
 		kPath := fmt.Sprintf("%s.%s", path, k)
 
