@@ -102,7 +102,7 @@ func TestNode_Eval_AND(t *testing.T) {
 
 	for tname, tc := range cases {
 		t.Run(tname, func(t *testing.T) {
-			actual := tc.node.Eval(tc.data)
+			actual := tc.node.Eval(tc.data, &[]rules.EvalTrace{})
 			assert.Equal(t, tc.expected, actual)
 		})
 	}
@@ -161,7 +161,7 @@ func TestNode_Eval_OR(t *testing.T) {
 
 	for tname, tc := range cases {
 		t.Run(tname, func(t *testing.T) {
-			actual := tc.node.Eval(tc.data)
+			actual := tc.node.Eval(tc.data, &[]rules.EvalTrace{})
 			assert.Equal(t, tc.expected, actual)
 		})
 	}

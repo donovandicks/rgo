@@ -53,13 +53,13 @@ func (c *Condition) normalizeTestValue() string {
 
 // Eval applies the condition to the given set of data using the
 // function retrieved from the operation registry.
-func (c *Condition) Eval(data map[string]any) bool {
+func (c *Condition) Eval(data map[string]any) (bool, any) {
 	fn := Ops[c.Operation]
 	actual, found := jsonpath.Resolve(c.Attribute, data)
 	if !found {
-		return false
+		return false, nil
 	}
-	return fn(actual, c.TestValue)
+	return fn(actual, c.TestValue), actual
 }
 
 func (c *Condition) Validate(path string, errs *ValidationErrors) {

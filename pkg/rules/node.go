@@ -33,6 +33,12 @@ func (n *Node) HasEdges() bool {
 	return n.Edges != nil && n.Edges.Count() > 0
 }
 
+type EvalTrace struct {
+	Condition   *Condition `json:"condition"`
+	ActualValue any        `json:"actualValue"`
+	Result      bool       `json:"result"`
+}
+
 // Eval traverses the graph, evaluating the condition at each
 // node against the given data.
 //
@@ -40,15 +46,21 @@ func (n *Node) HasEdges() bool {
 //
 // - `OR` means `CURRENT OR ANY CHILDREN`
 // - `AND` means `CURRENT AND ALL CHILDREN`
-func (n *Node) Eval(data map[string]any) bool {
-	currResult := n.Condition.Eval(data)
+func (n *Node) Eval(data map[string]any, traces *[]EvalTrace) bool {
+	currResult, actualValue := n.Condition.Eval(data)
+	*traces = append(*traces, EvalTrace{Condition: &n.Condition, ActualValue: actualValue, Result: currResult})
 	if !n.HasEdges() {
 		return currResult
 	}
 
+	// If the current result is already true, the edges do not need to be evaluated
+	if currResult && n.Edges.Kind == EdgeOr {
+		return currResult
+	}
+
 	for _, edge := range n.Edges.Nodes {
-		edgeResult := edge.Eval(data)
-		if (n.Edges.Kind == EdgeAnd && !edgeResult) || (n.Edges.Kind == EdgeOr && edgeResult) {
+		edgeResult := edge.Eval(data, traces)
+		if n.canExitEarly(edgeResult) {
 			return edgeResult
 		}
 	}
@@ -79,4 +91,8 @@ func (n *Node) Hash() [32]byte {
 	}
 
 	return sha256.Sum256(hasher.Sum(nil))
+}
+
+func (n *Node) canExitEarly(edgeResult bool) bool {
+	return (n.Edges.Kind == EdgeAnd && !edgeResult) || (n.Edges.Kind == EdgeOr && edgeResult)
 }

@@ -62,6 +62,12 @@ const (
 	MaxGraphSize int = 32
 )
 
+type EvalResult struct {
+	Passed  bool        `json:"passed"`            // Whether the rule matched on the input data.
+	Outcome *Outcome    `json:"outcome,omitempty"` // Outcomes of the evaluation, determined by the rule.
+	Traces  []EvalTrace `json:"traces,omitempty"`
+}
+
 // Rule is a graph of condition nodes linked together to form a logical
 // check that can be applied to arbitrary data.
 type Rule struct {
@@ -74,9 +80,23 @@ type Rule struct {
 }
 
 // Eval executes the rule graph against the given data.
-func (r *Rule) Eval(data map[string]any) (bool, *Outcome) {
-	result := r.Graph.Eval(data)
-	return result, r.Outcome
+func (r *Rule) Eval(data map[string]any) *EvalResult {
+	traces := []EvalTrace{}
+	passed := r.Graph.Eval(data, &traces)
+
+	result := &EvalResult{
+		Passed: passed,
+		Traces: traces,
+	}
+
+	if passed && r.Outcome != nil {
+		result.Outcome = &Outcome{
+			Static:  r.Outcome.Static,
+			Dynamic: r.Outcome.Templatize(data),
+		}
+	}
+
+	return result
 }
 
 func (r *Rule) Validate() error {

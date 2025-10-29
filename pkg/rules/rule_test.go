@@ -21,7 +21,7 @@ func BenchmarkRuleEval(b *testing.B) {
 
 	var result bool
 	for b.Loop() {
-		result, _ = rule.Eval(data)
+		result = rule.Eval(data).Passed
 	}
 
 	assert.True(b, result)
@@ -140,6 +140,7 @@ func TestRule_Eval(t *testing.T) {
 		data            map[string]any
 		expectedResult  bool
 		expectedOutcome *rules.Outcome
+		expectedTraces  []rules.EvalTrace
 	}{
 		"rule with outcome": {
 			rule: rules.Rule{
@@ -168,13 +169,64 @@ func TestRule_Eval(t *testing.T) {
 			expectedResult:  true,
 			expectedOutcome: nil,
 		},
+		"rule with nested conditions": {
+			data:            map[string]any{"department": "Engineering", "team": "Gold Team"},
+			expectedResult:  true,
+			expectedOutcome: nil,
+			expectedTraces: []rules.EvalTrace{
+				{
+					Condition: &rules.Condition{
+						Attribute: "department",
+						Operation: "equals",
+						TestValue: "Engineering",
+					},
+					ActualValue: "Engineering",
+					Result:      true,
+				},
+				{
+					Condition: &rules.Condition{
+						Attribute: "team",
+						Operation: "equals",
+						TestValue: "Gold Team",
+					},
+					ActualValue: "Gold Team",
+					Result:      true,
+				},
+			},
+			rule: rules.Rule{
+				Graph: &rules.Node{
+					Condition: rules.NewCondition("department", rules.OpEquals, "Engineering"),
+					Edges: &rules.Edges{
+						Kind: rules.EdgeAnd,
+						Nodes: []*rules.Node{
+							{
+								Condition: rules.NewCondition("team", rules.OpEquals, "Gold Team"),
+								Edges: &rules.Edges{
+									Kind: rules.EdgeOr,
+									Nodes: []*rules.Node{
+										{
+											Condition: rules.NewCondition("team", rules.OpEquals, "Silver Team"),
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 
 	for tname, tc := range cases {
 		t.Run(tname, func(t *testing.T) {
-			result, outcome := tc.rule.Eval(tc.data)
-			assert.Equal(t, tc.expectedResult, result)
-			assert.Equal(t, tc.expectedOutcome, outcome)
+			result := tc.rule.Eval(tc.data)
+
+			assert.Equal(t, tc.expectedResult, result.Passed)
+			assert.Equal(t, tc.expectedOutcome, result.Outcome)
+
+			if tc.expectedTraces != nil {
+				assert.ElementsMatch(t, tc.expectedTraces, result.Traces)
+			}
 		})
 	}
 }

@@ -26,13 +26,14 @@ type EvaluateRuleInput struct {
 }
 
 type EvaluateResult struct {
-	RuleID      string         `json:"ruleId"`                // The Rule ID that was evaluated
-	RuleName    string         `json:"ruleName"`              // The Rule Name that was evaluated
-	Passed      bool           `json:"passed"`                // Whether the rule matched on the input data.
-	Latency     float64        `json:"latency"`               // Operation latency in milliseconds.
-	Explanation *string        `json:"explanation,omitempty"` // The generated result explanation, if present.
-	Outcome     *rules.Outcome `json:"outcome,omitempty"`     // Outcomes of the evaluation, determined by the rule.
-	Errors      *[]string      `json:"errors,omitempty"`      // Any errors that occurred during evaluation.
+	RuleID      string            `json:"ruleId"`                // The Rule ID that was evaluated
+	RuleName    string            `json:"ruleName"`              // The Rule Name that was evaluated
+	Passed      bool              `json:"passed"`                // Whether the rule matched on the input data.
+	Outcome     *rules.Outcome    `json:"outcome,omitempty"`     // Outcomes of the evaluation, determined by the rule.
+	Latency     float64           `json:"latency"`               // Operation latency in milliseconds.
+	Explanation *string           `json:"explanation,omitempty"` // The generated result explanation, if present.
+	Errors      *[]string         `json:"errors,omitempty"`      // Any errors that occurred during evaluation.
+	Traces      []rules.EvalTrace `json:"traces,omitempty"`
 }
 
 type EvaluateRuleOutput struct {

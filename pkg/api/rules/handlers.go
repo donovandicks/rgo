@@ -68,16 +68,15 @@ func (r *RulesRoute) evalRule(ctx context.Context, data map[string]any, explain 
 	result.RuleID = ruleID
 	attrKey := func(name string) string { return fmt.Sprintf("results[%s].%s", ruleID, name) }
 
-	passed, outcome := rule.Eval(data)
-	result.Passed = passed
-	if outcome != nil {
-		result.Outcome = outcome
-	}
+	evalResult := rule.Eval(data)
+	result.Passed = evalResult.Passed
+	result.Outcome = evalResult.Outcome
+	result.Traces = evalResult.Traces
 
 	metricAttrs := metric.WithAttributes(
 		attribute.String("rule_id", ruleID),
 		attribute.Bool("explain_enabled", explain),
-		attribute.Bool("passed", passed),
+		attribute.Bool("passed", result.Passed),
 	)
 	EvalResultCounter.Add(ctx, 1, metricAttrs)
 
@@ -189,12 +188,13 @@ func (r *RulesRoute) EvaluateRuleByID(ctx context.Context, input *EvaluateRuleBy
 	resp := &EvaluateRuleByIDOutput{}
 	// TODO: Let's see if we can reuse the existing Evaluate function. May need to refactor
 	// to abstract the worker pool implementation.
-	result, outcome := rule.Eval(input.Body.Data)
+	evalResult := rule.Eval(input.Body.Data)
 	resp.Body.Result = EvaluateResult{
 		RuleID:   rule.ID,
 		RuleName: rule.Name,
-		Passed:   result,
-		Outcome:  outcome,
+		Passed:   evalResult.Passed,
+		Outcome:  evalResult.Outcome,
+		Traces:   evalResult.Traces,
 	}
 
 	return resp, nil
