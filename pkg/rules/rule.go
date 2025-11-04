@@ -65,7 +65,7 @@ const (
 type EvalResult struct {
 	Passed  bool        `json:"passed"`            // Whether the rule matched on the input data.
 	Outcome *Outcome    `json:"outcome,omitempty"` // Outcomes of the evaluation, determined by the rule.
-	Traces  []EvalTrace `json:"traces,omitempty"`
+	Traces  []EvalTrace `json:"traces,omitempty"`  // Traces of the rule evaluation in order of conditions visited.
 }
 
 // Rule is a graph of condition nodes linked together to form a logical
