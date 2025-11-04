@@ -7,6 +7,15 @@ import (
 	"strings"
 )
 
+const (
+	ErrRuleNameRequired  = "rule name is required and cannot be empty"
+	ErrRuleGraphRequired = "rule graph is required"
+	ErrEdgeNodesMissing  = "edges must contain at least one node"
+	ErrEmptyNode         = "edge node cannot be null"
+	ErrRuleGraphHasCycle = "rule graph cannot contain a cycle"
+	ErrOperationRequired = "operation is required and cannot be empty"
+)
+
 type ValidationCode int
 
 const (

@@ -103,11 +103,11 @@ func (r *Rule) Validate() error {
 	var errs ValidationErrors
 
 	if strings.TrimSpace(r.Name) == "" {
-		errs = append(errs, ValidationError{"$.name", CodeRequiredField, "rule name is required and cannot be empty"})
+		errs = append(errs, ValidationError{"$.name", CodeRequiredField, ErrRuleNameRequired})
 	}
 
 	if r.Graph == nil {
-		errs = append(errs, ValidationError{"$.graph", CodeRequiredField, "rule graph is required"})
+		errs = append(errs, ValidationError{"$.graph", CodeRequiredField, ErrRuleGraphRequired})
 	}
 
 	visited := make(map[*Node]bool)
@@ -137,7 +137,7 @@ func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool,
 	}
 
 	if stack[n] {
-		*errs = append(*errs, ValidationError{path, CodeCycleDetected, "rule graph cannot contain a cycle"})
+		*errs = append(*errs, ValidationError{path, CodeCycleDetected, ErrRuleGraphHasCycle})
 		return
 	}
 
@@ -161,13 +161,13 @@ func (r *Rule) validateNode(n *Node, path string, visited, stack map[*Node]bool,
 		}
 
 		if len(n.Edges.Nodes) == 0 {
-			*errs = append(*errs, ValidationError{ePath + ".nodes", CodeEmptyEdges, "edges must contain at least one node"})
+			*errs = append(*errs, ValidationError{ePath + ".nodes", CodeEmptyEdges, ErrEdgeNodesMissing})
 		}
 
 		for idx, child := range n.Edges.Nodes {
 			cPath := fmt.Sprintf("%s.nodes[%d]", ePath, idx)
 			if child == nil {
-				*errs = append(*errs, ValidationError{cPath, CodeEmptyNode, "edge node cannot be null"})
+				*errs = append(*errs, ValidationError{cPath, CodeEmptyNode, ErrEmptyNode})
 				continue
 			}
 			r.validateNode(child, cPath, visited, stack, count, errs)

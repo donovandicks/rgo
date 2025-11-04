@@ -90,7 +90,7 @@ func (c *Condition) validateOperation(path string) *ValidationError {
 		return &ValidationError{
 			path + ".operation",
 			CodeRequiredField,
-			"operation is required and cannot be empty",
+			ErrOperationRequired,
 		}
 	}
 
