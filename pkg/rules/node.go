@@ -34,9 +34,9 @@ func (n *Node) HasEdges() bool {
 }
 
 type EvalTrace struct {
-	Condition   *Condition `json:"condition"`
-	ActualValue any        `json:"actualValue"`
-	Result      bool       `json:"result"`
+	*Condition
+	ActualValue any  `json:"actualValue"`
+	Result      bool `json:"result"`
 }
 
 // Eval traverses the graph, evaluating the condition at each
