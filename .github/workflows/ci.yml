@@ -17,7 +17,7 @@ jobs:
         working-directory: ./server
     steps:
       - uses: actions/checkout@v5
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v3
 
       - name: Set up Go
         uses: actions/setup-go@v4
@@ -34,7 +34,7 @@ jobs:
         working-directory: ./server
     steps:
       - uses: actions/checkout@v5
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v3
 
       - name: Set up Go
         uses: actions/setup-go@v4
@@ -51,7 +51,7 @@ jobs:
         working-directory: ./server
     steps:
       - uses: actions/checkout@v5
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v3
 
       - name: Set up Go
         uses: actions/setup-go@v4
@@ -71,7 +71,7 @@ jobs:
         working-directory: ./server
     steps:
       - uses: actions/checkout@v5
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v3
 
       - name: Set up Go
         uses: actions/setup-go@v4
