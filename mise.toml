@@ -6,9 +6,10 @@ GOEXPERIMENT = "jsonv2,greenteagc"
 [tasks.up]
 description = "Start the docker compose environment"
 run = '''
-PROFILE_FLAG=
-if [[ -z "${GITHUB_ACTIONS}" ]]; then
-  PROFILE_FLAG=--profile=otel
+PROFILE_FLAG="--profile=otel"
+if [[ -n "${GITHUB_ACTIONS}" ]]; then
+  echo "running in github actions environment, otel profile disabled"
+  PROFILE_FLAG=""
 fi
 
 COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build -d --wait
@@ -17,9 +18,10 @@ COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build -d --wait
 [tasks.down]
 description = "Spin down the docker compose environment"
 run = '''
-PROFILE_FLAG=
-if [[ -z "${GITHUB_ACTIONS}" ]]; then
-  PROFILE_FLAG=--profile=otel
+PROFILE_FLAG="--profile=otel"
+if [[ -n "${GITHUB_ACTIONS}" ]]; then
+  echo "running in github actions environment, otel profile disabled"
+  PROFILE_FLAG=""
 fi
 
 docker compose $PROFILE_FLAG down --remove-orphans
