@@ -22,7 +22,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v4
         with:
-          go-version-file: go.mod
+          go-version-file: ./server/go.mod
 
       - name: Build
         run: mise run build
@@ -39,7 +39,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v4
         with:
-          go-version-file: go.mod
+          go-version-file: ./server/go.mod
 
       - name: Test
         run: mise run test-unit
@@ -56,7 +56,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v4
         with:
-          go-version-file: go.mod
+          go-version-file: ./server/go.mod
 
       - name: Set up Docker Compose
         uses: docker/setup-compose-action@v1
@@ -76,7 +76,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v4
         with:
-          go-version-file: go.mod
+          go-version-file: ./server/go.mod
 
       - name: Install gofumpt
         run: go install mvdan.cc/gofumpt@latest
