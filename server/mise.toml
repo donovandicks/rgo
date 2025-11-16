@@ -81,3 +81,11 @@ depends = ["build_healthcheck", "build_main"]
 [tasks.dbuild]
 description = "Build the docker container"
 run = "docker buildx bake"
+
+[tasks.up]
+description = "Start the docker compose environment"
+run = "cd .. && mise run up"
+
+[tasks.down]
+description = "Spin down the docker compose environment"
+run = "cd .. && mise run down"
