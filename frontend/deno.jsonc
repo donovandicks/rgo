@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "shadd": "deno run -A npm:shadcn@latest add"
+  },
+  "imports": {
+    "@std/path": "jsr:@std/path@^1.1.2",
+    "@react-router/dev": "npm:@react-router/dev^7.9.6",
+    "@react-router/dev/": "npm:@react-router/dev/^7.9.6"
+  },
+  "nodeModulesDir": "auto"
+}
