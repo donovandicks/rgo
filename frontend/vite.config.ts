@@ -1,25 +1,20 @@
-import { dirname, fromFileUrl, resolve } from "@std/path";
+import path from "node:path";
 import { defineConfig } from "vite";
 import deno from "@deno/vite-plugin";
-import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { reactRouter } from "@react-router/dev/vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     deno(),
-    react(),
     tailwindcss(),
     reactRouter(),
+    tsconfigPaths(),
   ],
   resolve: {
     alias: {
-      "@": resolve(
-        // @ts-expect-error import.meta.url is correct here
-        dirname(fromFileUrl(import.meta.url)),
-        "./src",
-      ),
+      "@": path.resolve(__dirname, "./src"),
     },
   },
 });

@@ -1,11 +1,39 @@
 {
   "tasks": {
-    "shadd": "deno run -A npm:shadcn@latest add"
+    "shadd": {
+      "description": "Add a shadcn component from the shadcn registry",
+      "command": "deno run -A npm:shadcn@latest add"
+    },
+    "lint-all": {
+      "description": "Run all formatting, linting, and type checks",
+      "command": "deno fmt --check && deno lint && deno check"
+    },
+    "dev": {
+      "description": "Run the vite dev server",
+      "command": "vite"
+    },
+    "build": {
+      "description": "Build the frontend",
+      "command": "tsc -b && vite build"
+    },
+    "preview": {
+      "description": "Preview the app after building",
+      "command": "vite preview"
+    }
   },
   "imports": {
     "@std/path": "jsr:@std/path@^1.1.2",
-    "@react-router/dev": "npm:@react-router/dev^7.9.6",
-    "@react-router/dev/": "npm:@react-router/dev/^7.9.6"
+    "@react-router/dev": "npm:@react-router/dev@^7.9.6"
   },
-  "nodeModulesDir": "auto"
+  "nodeModulesDir": "auto",
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-sloppy-imports"
+      ]
+    }
+  },
+  "unstable": [
+    "sloppy-imports"
+  ]
 }

@@ -1,5 +1,7 @@
 # Agents
 
+The current directory contains all backend related code.
+
 ## Tooling
 
 * **Language:** [Golang v1.25](https://go.dev/doc/)
