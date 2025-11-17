@@ -10,20 +10,21 @@
     },
     "dev": {
       "description": "Run the vite dev server",
-      "command": "vite"
+      "command": "deno run -A npm:vite"
     },
     "build": {
       "description": "Build the frontend",
-      "command": "tsc -b && vite build"
+      "command": "deno run -A npm:vite build"
     },
     "preview": {
       "description": "Preview the app after building",
-      "command": "vite preview"
+      "command": "deno run -A npm:vite preview"
     }
   },
   "imports": {
+    "@/": "./app/",
     "@std/path": "jsr:@std/path@^1.1.2",
-    "@react-router/dev": "npm:@react-router/dev@^7.9.6"
+    "react-router": "npm:react-router@^7.9.6"
   },
   "nodeModulesDir": "auto",
   "lint": {
@@ -35,5 +36,19 @@
   },
   "unstable": [
     "sloppy-imports"
-  ]
+  ],
+  "compilerOptions": {
+    "types": [
+      "react",
+      "react-dom",
+      "@types/react"
+    ],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "deno.ns"
+    ],
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  }
 }
