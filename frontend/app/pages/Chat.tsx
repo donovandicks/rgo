@@ -3,7 +3,7 @@ import { ChatWindow } from "@/components/chat/ChatWindow";
 import { MessageInput } from "@/components/chat/MessageInput";
 import type { MessageProps } from "@/components/chat/Message";
 
-export function LandingPage() {
+export default function ChatPage() {
   const [messages, setMessages] = useState<MessageProps[]>([
     { text: "Hello! How can I help you today?", sender: "system" },
   ]);
