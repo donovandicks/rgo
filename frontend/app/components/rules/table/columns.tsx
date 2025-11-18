@@ -3,8 +3,8 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Rule } from "@/lib/types.ts";
-import { DataTableColumnHeader } from "./data-table-column-header";
-import { DataTableRowActions } from "./data-table-row-actions";
+import { DataTableColumnHeader } from "./data-table-column-header.tsx";
+import { DataTableRowActions } from "./data-table-row-actions.tsx";
 
 export const columns: ColumnDef<Rule>[] = [
   {
