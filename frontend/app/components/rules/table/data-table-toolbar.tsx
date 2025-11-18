@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { Table } from "@tanstack/react-table";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +41,7 @@ export function DataTableToolbar<TData>({
           value={nameFilterValue}
           onChange={handleFilterChange}
           disabled={!nameColumn}
-          className="h-8 w-[150px] lg:w-[250px]"
+          className="h-9 w-[150px] lg:w-[250px]"
         />
         {isFiltered && (
           <Button
@@ -53,6 +53,9 @@ export function DataTableToolbar<TData>({
             <X className="ml-2 h-4 w-4" />
           </Button>
         )}
+        <Button variant="outline">
+          <Plus />New
+        </Button>
       </div>
       <div className="flex items-center space-x-2">
         {onRefresh && (
