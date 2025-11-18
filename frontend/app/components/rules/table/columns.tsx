@@ -5,6 +5,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { Rule } from "@/lib/types.ts";
 import { DataTableColumnHeader } from "./data-table-column-header.tsx";
 import { DataTableRowActions } from "./data-table-row-actions.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { toast } from "sonner";
 
 export const columns: ColumnDef<Rule>[] = [
   {
@@ -37,7 +39,19 @@ export const columns: ColumnDef<Rule>[] = [
         title="ID"
       />
     ),
-    cell: ({ row }) => <div className="w-[80px]">{row.getValue("id")}</div>,
+    cell: ({ row }) => (
+      <div className="w-[80px]">
+        <Button
+          variant="ghost"
+          onClick={() => {
+            navigator.clipboard.writeText(row.getValue("id"));
+            toast.success("Copied ID");
+          }}
+        >
+          {row.getValue("id")}
+        </Button>
+      </div>
+    ),
     enableSorting: true,
     enableHiding: false,
   },
@@ -72,14 +86,12 @@ export const columns: ColumnDef<Rule>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Active" />
     ),
-    cell: ({ row }) => {
-      const active = row.getValue("active");
-      return (
-        <div className="flex w-[100px] items-center">
-          <span>{active ? "Yes" : "No"}</span>
-        </div>
-      );
-    },
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getValue("active")}
+        className="translate-y-[2px]"
+      />
+    ),
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
