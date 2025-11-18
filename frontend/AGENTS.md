@@ -6,8 +6,14 @@ The current directory contains all frontend related code.
 
 - **Language:** [TypeScript](https://www.typescriptlang.org/).
   - Using the [Deno v2.5](https://deno.com/) runtime.
-  - `deno` is also the package manager.
 - **Build:** [vite](https://vite.dev/).
+
+## Package Management
+
+- `deno` is our package manager.
+- To add dependencies, run `deno add <dependency>`.
+  - To add dependencies from npm, run `deno add --npm <dependency>`
+- Do NOT use `npm` to install packages.
 
 ## Build Instructions
 
