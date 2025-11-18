@@ -78,8 +78,8 @@ type Rule struct {
 	Graph     *Node      `json:"graph" yaml:"graph" required:"true"`                    // The node condition graph that encodes the rule's logic.
 	Active    *bool      `json:"active,omitempty" yaml:"active,omitempty"`              // Whether the rule is available for evaluation.
 	Outcome   *Outcome   `json:"outcome,omitempty" yaml:"outcome,omitempty"`            // Business outcomes for targets that match the rule.
-	CreatedAt *time.Time `json:"createdAt,omitempty"`                                   // When the rule was created.
-	UpdatedAt *time.Time `json:"updatedAt,omitempty"`                                   // When the rule was updated.
+	CreatedAt *time.Time `json:"createdAt,omitempty" yaml:"createdAt,omitempty"`        // When the rule was created.
+	UpdatedAt *time.Time `json:"updatedAt,omitempty" yaml:"updatedAt,omitempty"`        // When the rule was updated.
 }
 
 // Eval executes the rule graph against the given data.
