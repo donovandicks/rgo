@@ -7,6 +7,7 @@
     "npm:@eslint/js@^9.39.1": "9.39.1",
     "npm:@radix-ui/react-slot@^1.2.4": "1.2.4_@types+react@19.2.5_react@19.2.0",
     "npm:@tailwindcss/vite@^4.1.17": "4.1.17_vite@7.2.2__@types+node@24.10.1__picomatch@4.0.3_@types+node@24.10.1",
+    "npm:@tanstack/react-table@^8.21.3": "8.21.3_react@19.2.0_react-dom@19.2.0__react@19.2.0",
     "npm:@types/node@^24.10.0": "24.10.1",
     "npm:@types/react-dom@^19.2.2": "19.2.3_@types+react@19.2.5",
     "npm:@types/react@^19.2.2": "19.2.5",
@@ -897,6 +898,17 @@
         "tailwindcss",
         "vite"
       ]
+    },
+    "@tanstack/react-table@8.21.3_react@19.2.0_react-dom@19.2.0__react@19.2.0": {
+      "integrity": "sha512-5nNMTSETP4ykGegmVkhjcS8tTLW6Vl4axfEGQN3v0zdHYbK4UfoqfPChclTrJ4EoK9QynqAu9oUf8VEmrpZ5Ww==",
+      "dependencies": [
+        "@tanstack/table-core",
+        "react",
+        "react-dom"
+      ]
+    },
+    "@tanstack/table-core@8.21.3": {
+      "integrity": "sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg=="
     },
     "@ts-morph/common@0.27.0": {
       "integrity": "sha512-Wf29UqxWDpc+i61k3oIOzcUfQt79PIT9y/MWfAGlrkjg6lBC1hwDECLXPVJAhWjiGbfBCxZd65F/LIZF3+jeJQ==",
@@ -3067,6 +3079,7 @@
   "workspace": {
     "dependencies": [
       "jsr:@std/path@^1.1.2",
+      "npm:@tanstack/react-table@^8.21.3",
       "npm:react-router@^7.9.6"
     ],
     "packageJson": {
@@ -3075,6 +3088,7 @@
         "npm:@eslint/js@^9.39.1",
         "npm:@radix-ui/react-slot@^1.2.4",
         "npm:@tailwindcss/vite@^4.1.17",
+        "npm:@tanstack/react-table@^8.21.3",
         "npm:@types/node@^24.10.0",
         "npm:@types/react-dom@^19.2.2",
         "npm:@types/react@^19.2.2",
