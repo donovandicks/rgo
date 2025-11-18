@@ -53,6 +53,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/donovandicks/rgo/internal/db"
 	"gorm.io/datatypes"
@@ -71,12 +72,14 @@ type EvalResult struct {
 // Rule is a graph of condition nodes linked together to form a logical
 // check that can be applied to arbitrary data.
 type Rule struct {
-	ID      string   `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
-	Hash    string   `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.
-	Name    string   `json:"name" yaml:"name"`                                      // Human readable name describing the rule's intended target(s).
-	Graph   *Node    `json:"graph" yaml:"graph" required:"true"`                    // The node condition graph that encodes the rule's logic.
-	Active  *bool    `json:"active,omitempty" yaml:"active,omitempty"`              // Whether the rule is available for evaluation.
-	Outcome *Outcome `json:"outcome,omitempty" yaml:"outcome,omitempty"`            // Business outcomes for targets that match the rule.
+	ID        string     `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
+	Hash      string     `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.
+	Name      string     `json:"name" yaml:"name"`                                      // Human readable name describing the rule's intended target(s).
+	Graph     *Node      `json:"graph" yaml:"graph" required:"true"`                    // The node condition graph that encodes the rule's logic.
+	Active    *bool      `json:"active,omitempty" yaml:"active,omitempty"`              // Whether the rule is available for evaluation.
+	Outcome   *Outcome   `json:"outcome,omitempty" yaml:"outcome,omitempty"`            // Business outcomes for targets that match the rule.
+	CreatedAt *time.Time `json:"createdAt,omitempty"`                                   // When the rule was created.
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`                                   // When the rule was updated.
 }
 
 // Eval executes the rule graph against the given data.
@@ -212,6 +215,8 @@ func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 	r.Active = &isActive
 	r.Name = rule.Name
 	r.Hash = rule.Hash
+	r.CreatedAt = &rule.CreatedAt
+	r.UpdatedAt = &rule.UpdatedAt
 	if err := json.Unmarshal(rule.Rule, &r.Graph); err != nil {
 		return nil, err
 	}
