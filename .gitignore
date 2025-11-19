@@ -32,3 +32,6 @@ lgtm/
 
 # Binaries
 dist/
+
+# Build artifacts
+.vite
