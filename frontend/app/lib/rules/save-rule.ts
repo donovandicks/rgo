@@ -1,5 +1,4 @@
-import type { CreateRule } from "./types.ts";
-import type { ValidationError } from "./validate-rule.ts";
+import type { CreateRule, ValidationError } from "./types.ts";
 
 export type SaveRuleResponse = { id: string } | { errors: ValidationError[] };
 

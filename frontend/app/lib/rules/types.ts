@@ -1,3 +1,12 @@
+/**
+ * Defines outcomes of the rule for successful evaluations.
+ *
+ * Static properties are strictly defined by the user with a key
+ * mapping to a list of values, e.g. { "discount": ["10%"], "countries": ["US", "CA"] }
+ *
+ * Dynamic properties are similarly defined by the user but the
+ * values are valid Golang templates, e.g. { "discount": ["{{ .Discount }}%"], "countries": ["{{ .Country }}"] }
+ */
 export type Outcome = {
   static: Record<string, string[]>;
   dynamic: Record<string, string[]>;
@@ -14,8 +23,7 @@ export type OpName =
 export type Condition = {
   attribute: string;
   operation: OpName;
-  // deno-lint-ignore no-explicit-any
-  testValue: any;
+  testValue: string | number | readonly string[] | undefined;
 };
 
 export type Edges = {
