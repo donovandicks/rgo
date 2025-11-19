@@ -3,7 +3,6 @@ import type { ValidationError } from "./validate-rule.ts";
 
 export type SaveRuleResponse = { id: string } | { errors: ValidationError[] };
 
-
 /**
  * Saves a rule to the server.
  * @param rule The rule to save.

@@ -39,7 +39,6 @@ export type Rule = {
 
 export type CreateRule = Pick<Rule, "name" | "graph" | "active" | "outcome">;
 
-
 export type ValidationError = {
   message: string;
   location: string;

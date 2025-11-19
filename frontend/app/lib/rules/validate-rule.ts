@@ -11,7 +11,9 @@ export type ValidateRuleResponse = {
  * @param rule The rule to validate.
  * @returns A promise that resolves to a ValidateRuleResponse object.
  */
-export async function validateRule(rule: CreateRule): Promise<ValidateRuleResponse> {
+export async function validateRule(
+  rule: CreateRule,
+): Promise<ValidateRuleResponse> {
   const response = await fetch("http://localhost:9000/rules/validate", {
     method: "POST",
     headers: {
