@@ -1,10 +1,5 @@
 import type { CreateRule } from "./types.ts";
-
-export type ValidationError = {
-  message: string;
-  location: string;
-  value: unknown;
-};
+import type { ValidationError } from "./types.ts";
 
 export type ValidateRuleResponse = {
   valid: boolean;
