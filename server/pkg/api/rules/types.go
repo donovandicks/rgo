@@ -79,6 +79,18 @@ type GenerateRuleOutput struct {
 	}
 }
 
+type ValidateRuleInput struct {
+	Body struct {
+		Rule rules.Rule `json:"rule"`
+	}
+}
+
+type ValidateRuleOutput struct {
+	Body struct {
+		Valid bool `json:"valid"`
+	}
+}
+
 type SaveRuleInput struct {
 	Body struct {
 		Rule rules.Rule `json:"rule"`

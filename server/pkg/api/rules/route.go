@@ -77,6 +77,18 @@ func (r *RulesRoute) Register(api huma.API) error {
 	huma.Register(
 		group,
 		huma.Operation{
+			OperationID: "rules-validate",
+			Method:      http.MethodPost,
+			Path:        "/validate",
+			Summary:     "Validate a rule",
+			Tags:        []string{"rules"},
+		},
+		o11y.TraceRoute("validate rule", ValidateRule),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
 			OperationID: "rules-evaluate",
 			Method:      http.MethodPost,
 			Path:        "/evaluate",

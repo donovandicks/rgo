@@ -299,6 +299,21 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 	return resp, nil
 }
 
+func ValidateRule(ctx context.Context, input *ValidateRuleInput) (*ValidateRuleOutput, error) {
+	if err := input.Body.Rule.Validate(); err != nil {
+		var verrs rules.ValidationErrors
+		if ok := errors.As(err, &verrs); ok {
+			return nil, huma.Error422UnprocessableEntity("Rule validation failed", verrs)
+		}
+
+		return nil, huma.Error400BadRequest("Invalid rule structure")
+	}
+
+	out := &ValidateRuleOutput{}
+	out.Body.Valid = true
+	return out, nil
+}
+
 // SaveRule stores the given rule in the database.
 func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveRuleOutput, error) {
 	if err := input.Body.Rule.Validate(); err != nil {
