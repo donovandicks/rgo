@@ -32,7 +32,9 @@ export type Rule = {
   id: string;
   hash: string;
   name: string;
-  graph: undefined;
+  graph: Node;
   active?: boolean;
   outcome?: Outcome;
 };
+
+export type CreateRule = Pick<Rule, "name" | "graph" | "active" | "outcome">;
