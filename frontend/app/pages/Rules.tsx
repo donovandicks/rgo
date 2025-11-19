@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { columns, DataTable } from "@/components/rules/RulesTable.tsx";
-import { listRules } from "@/lib/get-rules.ts";
+import { listRules } from "../lib/rules/get-rules.ts";
 
 export default function RulesPage() {
   const { data, isLoading, isError, refetch } = useQuery({

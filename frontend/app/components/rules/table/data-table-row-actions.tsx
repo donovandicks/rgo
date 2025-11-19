@@ -17,7 +17,7 @@ interface DataTableRowActionsProps<TData> {
 }
 
 export function DataTableRowActions<TData>(
-  { row }: DataTableRowActionsProps<TData>,
+  { row: _row }: DataTableRowActionsProps<TData>,
 ) {
   return (
     <DropdownMenu>

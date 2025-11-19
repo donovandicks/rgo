@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { Rule } from "@/lib/types.ts";
+import type { Rule } from "../../../lib/rules/types.ts";
 import { DataTableColumnHeader } from "./data-table-column-header.tsx";
 import { DataTableRowActions } from "./data-table-row-actions.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -56,17 +56,6 @@ export const columns: ColumnDef<Rule>[] = [
     enableHiding: false,
   },
   {
-    accessorKey: "hash",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Hash" />
-    ),
-    cell: ({ row }) => (
-      <div className="max-w-[500px] truncate font-mono text-xs">
-        {row.getValue("hash")}
-      </div>
-    ),
-  },
-  {
     accessorKey: "name",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Name" />
@@ -80,6 +69,17 @@ export const columns: ColumnDef<Rule>[] = [
         </div>
       );
     },
+  },
+  {
+    accessorKey: "hash",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Hash" />
+    ),
+    cell: ({ row }) => (
+      <div className="max-w-[500px] truncate font-mono text-xs">
+        {row.getValue("hash")}
+      </div>
+    ),
   },
   {
     accessorKey: "active",
