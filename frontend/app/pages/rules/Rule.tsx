@@ -18,6 +18,7 @@ import { updateRule } from "@/lib/rules/update-rule.ts";
 import { toast } from "sonner";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.tsx";
+import { Separator } from "@/components/ui/separator.tsx";
 
 type OutcomeEntry = {
   id: string;
@@ -221,6 +222,8 @@ export default function RulePage() {
           </AlertDescription>
         </Alert>
       )}
+
+      <Separator className="mb-4" />
 
       <form onSubmit={handleSubmit} className="grid gap-8">
         <FieldGroup className="grid grid-cols-4 gap-4">
