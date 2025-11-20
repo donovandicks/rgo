@@ -43,7 +43,8 @@ export const columns: ColumnDef<Rule>[] = [
       <div className="w-[80px]">
         <Button
           variant="ghost"
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation(); // Allow clicking this cell without activating the row onClick handler
             navigator.clipboard.writeText(row.getValue("id"));
             toast.success("Copied ID");
           }}

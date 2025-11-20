@@ -5,8 +5,6 @@ import type { Rule } from "@/lib/rules/types.ts";
 export default function RulePage() {
   const { rule } = useLoaderData() as { rule: Rule };
 
-  console.log(rule);
-
   return (
     <div>
       <h1>{rule.name}</h1>
