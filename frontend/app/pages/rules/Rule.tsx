@@ -172,16 +172,25 @@ export default function RulePage() {
   };
 
   return (
-    <div className="container mx-auto py-8 max-w-5xl">
+    <div className="container mx-auto py-8 w-full">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold tracking-tight">
-          Edit Rule: {rule.name}
+          {rule.name}
         </h1>
         <div className="flex gap-2">
-          <Button type="button" variant="secondary" onClick={handleValidate}>
+          <Button
+            id="validate"
+            type="button"
+            variant="secondary"
+            onClick={handleValidate}
+          >
             Validate
           </Button>
-          <Button onClick={handleSubmit} disabled={errors.length > 0}>
+          <Button
+            id="submit"
+            onClick={handleSubmit}
+            disabled={errors.length > 0}
+          >
             <Save className="mr-2 h-4 w-4" />
             Save Changes
           </Button>
@@ -214,14 +223,14 @@ export default function RulePage() {
             />
           </div>
 
-          <div className="col-span-1 flex flex-col justify-end">
-            <div className="flex items-center space-x-2 h-10">
+          <div className="col-span-1 flex flex-col justify-end items-end">
+            <div className="flex items-center rounded-lg border p-2 space-x-2 h-10">
+              <Label htmlFor="active">Active</Label>
               <Checkbox
                 id="active"
                 checked={active}
                 onCheckedChange={(checked) => setActive(checked as boolean)}
               />
-              <Label htmlFor="active">Active</Label>
             </div>
           </div>
         </div>
