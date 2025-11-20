@@ -175,7 +175,7 @@ export default function RulePage() {
     <div className="container mx-auto py-8 w-full">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold tracking-tight">
-          {rule.name}
+          {name}
         </h1>
         <div className="flex gap-2">
           <Button
@@ -212,7 +212,7 @@ export default function RulePage() {
 
       <form onSubmit={handleSubmit} className="grid gap-8">
         <div className="grid grid-cols-4 gap-4">
-          <div className="col-span-3 grid gap-2">
+          <div className="col-span-1 grid gap-2">
             <Label htmlFor="name">Rule Name</Label>
             <Input
               id="name"
@@ -222,7 +222,7 @@ export default function RulePage() {
               required
             />
           </div>
-
+          <div className="col-span-2">{/* Spacer */}</div>
           <div className="col-span-1 flex flex-col justify-end items-end">
             <div className="flex items-center rounded-lg border p-2 space-x-2 h-10">
               <Label htmlFor="active">Active</Label>
