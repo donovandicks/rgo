@@ -1,7 +1,7 @@
 import { type CSSProperties, useState } from "react";
 import { useLoaderData } from "react-router";
 import { Button } from "@/components/ui/button.tsx";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircleIcon, Plus, Save, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
@@ -17,6 +17,7 @@ import { validateRule } from "@/lib/rules/validate-rule.ts";
 import { updateRule } from "@/lib/rules/update-rule.ts";
 import { toast } from "sonner";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.tsx";
 
 type OutcomeEntry = {
   id: string;
@@ -205,16 +206,20 @@ export default function RulePage() {
       </div>
 
       {errors.length > 0 && (
-        <div className="bg-destructive/15 text-destructive p-4 rounded-md text-sm mb-6">
-          <ul className="list-disc pl-4 space-y-1">
-            {errors.map((error, index) => (
-              <li key={index}>
-                <span className="font-semibold">{error.location}:</span>{" "}
-                {error.message}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Alert variant="destructive" className="bg-destructive/15 p-4 mb-4">
+          <AlertCircleIcon />
+          <AlertTitle>Failed to validate rule</AlertTitle>
+          <AlertDescription>
+            <ul className="list-disc pl-4 space-y-1">
+              {errors.map((error, index) => (
+                <li key={index}>
+                  <span className="font-semibold">{error.location}:</span>{" "}
+                  {error.message}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
       )}
 
       <form onSubmit={handleSubmit} className="grid gap-8">
