@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { useLoaderData } from "react-router";
 import { Button } from "@/components/ui/button.tsx";
 import { Plus, Save, Trash2 } from "lucide-react";
@@ -16,6 +16,7 @@ import { NodeForm } from "@/components/rules/NodeForm.tsx";
 import { validateRule } from "@/lib/rules/validate-rule.ts";
 import { updateRule } from "@/lib/rules/update-rule.ts";
 import { toast } from "sonner";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 
 type OutcomeEntry = {
   id: string;
@@ -154,7 +155,13 @@ export default function RulePage() {
         currentRule,
       );
       if (!valid && validationErrors) {
-        toast.error("Invalid rule");
+        toast.error("Invalid rule", {
+          style: {
+            "--normal-bg": "var(--background)",
+            "--normal-text": "var(--destructive)",
+            "--normal-border": "var(--destructive)",
+          } as CSSProperties,
+        });
         setErrors(validationErrors);
       } else {
         toast.success("Valid rule");
@@ -211,21 +218,22 @@ export default function RulePage() {
       )}
 
       <form onSubmit={handleSubmit} className="grid gap-8">
-        <div className="grid grid-cols-4 gap-4">
-          <div className="col-span-1 grid gap-2">
-            <Label htmlFor="name">Rule Name</Label>
+        <FieldGroup className="grid grid-cols-4 gap-4">
+          <Field className="col-span-2 grid gap-2">
+            <FieldLabel htmlFor="name">Rule Name</FieldLabel>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Premium User Discount"
               required
+              className="max-w-480px"
             />
-          </div>
-          <div className="col-span-2">{/* Spacer */}</div>
+          </Field>
+          <div className="col-span-1">{/* Spacer */}</div>
           <div className="col-span-1 flex flex-col justify-end items-end">
-            <div className="flex items-center rounded-lg border p-2 space-x-2 h-10">
-              <Label htmlFor="active">Active</Label>
+            <div className="flex items-center hover:bg-accent/50 rounded-lg border p-2 space-x-2 h-10">
+              <FieldLabel htmlFor="active">Active</FieldLabel>
               <Checkbox
                 id="active"
                 checked={active}
@@ -233,7 +241,7 @@ export default function RulePage() {
               />
             </div>
           </div>
-        </div>
+        </FieldGroup>
 
         <div className="grid gap-2">
           <Label className="text-lg font-semibold">Rule Logic (Graph)</Label>

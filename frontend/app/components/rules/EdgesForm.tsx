@@ -1,6 +1,6 @@
-import type { Edges, Node } from "../../lib/rules/types.ts";
+import type { Edges, Node } from "@/lib/rules/types.ts";
 import { NodeForm } from "./NodeForm.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { Plus } from "lucide-react";
 import {
   Select,
@@ -8,8 +8,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select.tsx";
-import { Label } from "../ui/label.tsx";
+} from "@/components/ui/select.tsx";
+import { Field, FieldLabel } from "@/components/ui/field.tsx";
 
 interface EdgesFormProps {
   edges: Edges;
@@ -45,14 +45,14 @@ export function EdgesForm({ edges, onChange }: EdgesFormProps) {
   return (
     <div className="grid gap-4">
       <div className="flex items-center gap-4">
-        <div className="grid gap-2 w-[150px]">
-          <Label>Logic</Label>
+        <Field className="grid gap-2 w-[150px]">
+          <FieldLabel>Logic</FieldLabel>
           <Select
             value={edges.kind}
             onValueChange={(value: "and" | "or") =>
               onChange({ ...edges, kind: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger size="sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -60,8 +60,10 @@ export function EdgesForm({ edges, onChange }: EdgesFormProps) {
               <SelectItem value="or">OR</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </Field>
+        {/* FIXME: This button is triggering the save handler */}
         <Button
+          id="addNode"
           variant="outline"
           size="sm"
           onClick={handleAddNode}
