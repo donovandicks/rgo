@@ -40,7 +40,7 @@ export function ConditionForm({ condition, onChange }: ConditionFormProps) {
             onValueChange={(value) =>
               handleChange("operation", value as OpName)}
           >
-            <SelectTrigger id="operation">
+            <SelectTrigger id="operation" className="w-full">
               <SelectValue placeholder="Select operation" />
             </SelectTrigger>
             <SelectContent>
