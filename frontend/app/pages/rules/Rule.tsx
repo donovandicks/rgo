@@ -19,6 +19,13 @@ import { toast } from "sonner";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.tsx";
 import { Separator } from "@/components/ui/separator.tsx";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs.tsx";
+import { RuleEvaluations } from "@/components/rules/RuleEvaluations.tsx";
 
 type OutcomeEntry = {
   id: string;
@@ -81,7 +88,7 @@ export default function RulePage() {
     value: string,
   ) => {
     const updater = (list: OutcomeEntry[]) =>
-      list.map((e) => e.id === id ? { ...e, [field]: value } : e);
+      list.map((e) => (e.id === id ? { ...e, [field]: value } : e));
     if (type === "static") {
       setStaticOutcomes(updater(staticOutcomes));
     } else {
@@ -93,7 +100,9 @@ export default function RulePage() {
     const staticObj: Record<string, string[]> = {};
     staticOutcomes.forEach((item) => {
       if (item.key.trim()) {
-        staticObj[item.key.trim()] = item.values.split(",").map((v) => v.trim())
+        staticObj[item.key.trim()] = item.values
+          .split(",")
+          .map((v) => v.trim())
           .filter((v) => v !== "");
       }
     });
@@ -101,9 +110,10 @@ export default function RulePage() {
     const dynamicObj: Record<string, string[]> = {};
     dynamicOutcomes.forEach((item) => {
       if (item.key.trim()) {
-        dynamicObj[item.key.trim()] = item.values.split(",").map((v) =>
-          v.trim()
-        ).filter((v) => v !== "");
+        dynamicObj[item.key.trim()] = item.values
+          .split(",")
+          .map((v) => v.trim())
+          .filter((v) => v !== "");
       }
     });
 
@@ -183,9 +193,7 @@ export default function RulePage() {
   return (
     <div className="container mx-auto py-8 w-full">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {name}
-        </h1>
+        <h1 className="text-3xl font-bold tracking-tight">{name}</h1>
         <div className="flex gap-2">
           <Button
             id="validate"
@@ -197,7 +205,8 @@ export default function RulePage() {
           </Button>
           <Button
             id="submit"
-            onClick={handleSubmit}
+            type="submit"
+            form="rule-config-form"
             disabled={errors.length > 0}
           >
             <Save className="mr-2 h-4 w-4" />
@@ -223,177 +232,195 @@ export default function RulePage() {
         </Alert>
       )}
 
-      <Separator className="mb-4" />
+      <Separator className="mb-6" />
 
-      <form onSubmit={handleSubmit} className="grid gap-8">
-        <FieldGroup className="grid grid-cols-4 gap-4">
-          <Field className="col-span-2 grid gap-2">
-            <FieldLabel htmlFor="name">Rule Name</FieldLabel>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Premium User Discount"
-              required
-              className="max-w-480px"
-            />
-          </Field>
-          <div className="col-span-1">{/* Spacer */}</div>
-          <div className="col-span-1 flex flex-col justify-end items-end">
-            <div className="flex items-center hover:bg-accent/50 rounded-lg border p-2 space-x-2 h-10">
-              <FieldLabel htmlFor="active">Active</FieldLabel>
-              <Checkbox
-                id="active"
-                checked={active}
-                onCheckedChange={(checked) => setActive(checked as boolean)}
-              />
-            </div>
-          </div>
-        </FieldGroup>
+      <Tabs defaultValue="configuration" className="w-full">
+        <TabsList className="mb-4">
+          <TabsTrigger value="configuration">Configuration</TabsTrigger>
+          <TabsTrigger value="evaluations">Evaluations</TabsTrigger>
+        </TabsList>
 
-        <div className="grid gap-2">
-          <Label className="text-lg font-semibold">Rule Logic (Graph)</Label>
-          <div className="border rounded-lg p-6 bg-card">
-            <NodeForm node={graph} onChange={setGraph} isRoot />
-          </div>
-        </div>
-
-        <div className="grid gap-4 border rounded-lg p-6 bg-card">
-          <h3 className="text-lg font-semibold">Outcomes</h3>
-
-          {/* Static Outcomes */}
-          <div className="grid gap-3">
-            <div className="flex items-center justify-between">
-              <div className="grid gap-1">
-                <Label>Static Outcomes</Label>
-                <p className="text-sm text-muted-foreground">
-                  Strictly defined values (e.g. discount: 10%, countries: US,
-                  CA)
-                </p>
+        <TabsContent value="configuration">
+          <form
+            id="rule-config-form"
+            onSubmit={handleSubmit}
+            className="grid gap-8"
+          >
+            <FieldGroup className="grid grid-cols-4 gap-4">
+              <Field className="col-span-2 grid gap-2">
+                <FieldLabel htmlFor="name">Rule Name</FieldLabel>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Premium User Discount"
+                  required
+                  className="max-w-480px"
+                />
+              </Field>
+              <div className="col-span-1">{/* Spacer */}</div>
+              <div className="col-span-1 flex flex-col justify-end items-end">
+                <div className="flex items-center hover:bg-accent/50 rounded-lg border p-2 space-x-2 h-10">
+                  <FieldLabel htmlFor="active">Active</FieldLabel>
+                  <Checkbox
+                    id="active"
+                    checked={active}
+                    onCheckedChange={(checked) => setActive(checked as boolean)}
+                  />
+                </div>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => addOutcomeEntry("static")}
-              >
-                <Plus className="h-3 w-3 mr-1" /> Add Static
-              </Button>
+            </FieldGroup>
+
+            <div className="grid gap-2">
+              <Label className="text-lg font-semibold">
+                Rule Logic (Graph)
+              </Label>
+              <div className="border rounded-lg p-6 bg-card">
+                <NodeForm node={graph} onChange={setGraph} isRoot />
+              </div>
             </div>
 
-            {staticOutcomes.length === 0 && (
-              <p className="text-sm text-muted-foreground italic">
-                No static outcomes defined.
-              </p>
-            )}
+            <div className="grid gap-4 border rounded-lg p-6 bg-card">
+              <h3 className="text-lg font-semibold">Outcomes</h3>
 
-            {staticOutcomes.map((entry) => (
-              <div key={entry.id} className="flex gap-2 items-start">
-                <Input
-                  placeholder="Key (e.g. discount)"
-                  value={entry.key}
-                  onChange={(e) =>
-                    updateOutcomeEntry(
-                      "static",
-                      entry.id,
-                      "key",
-                      e.target.value,
-                    )}
-                  className="w-1/3"
-                />
-                <Input
-                  placeholder="Values (comma separated)"
-                  value={entry.values}
-                  onChange={(e) =>
-                    updateOutcomeEntry(
-                      "static",
-                      entry.id,
-                      "values",
-                      e.target.value,
-                    )}
-                  className="flex-1"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() =>
-                    removeOutcomeEntry("static", entry.id)}
-                  className="text-destructive hover:text-destructive/90"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
+              {/* Static Outcomes */}
+              <div className="grid gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="grid gap-1">
+                    <Label>Static Outcomes</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Strictly defined values (e.g. discount: 10%, countries:
+                      US, CA)
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => addOutcomeEntry("static")}
+                  >
+                    <Plus className="h-3 w-3 mr-1" /> Add Static
+                  </Button>
+                </div>
 
-          {/* Dynamic Outcomes */}
-          <div className="grid gap-3 mt-4">
-            <div className="flex items-center justify-between">
-              <div className="grid gap-1">
-                <Label>Dynamic Outcomes</Label>
-                <p className="text-sm text-muted-foreground">
-                  Values are Golang templates (e.g. discount:{" "}
-                  {"{{ .Discount }}%"})
-                </p>
+                {staticOutcomes.length === 0 && (
+                  <p className="text-sm text-muted-foreground italic">
+                    No static outcomes defined.
+                  </p>
+                )}
+
+                {staticOutcomes.map((entry) => (
+                  <div key={entry.id} className="flex gap-2 items-start">
+                    <Input
+                      placeholder="Key (e.g. discount)"
+                      value={entry.key}
+                      onChange={(e) =>
+                        updateOutcomeEntry(
+                          "static",
+                          entry.id,
+                          "key",
+                          e.target.value,
+                        )}
+                      className="w-1/3"
+                    />
+                    <Input
+                      placeholder="Values (comma separated)"
+                      value={entry.values}
+                      onChange={(e) =>
+                        updateOutcomeEntry(
+                          "static",
+                          entry.id,
+                          "values",
+                          e.target.value,
+                        )}
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() =>
+                        removeOutcomeEntry("static", entry.id)}
+                      className="text-destructive hover:text-destructive/90"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => addOutcomeEntry("dynamic")}
-              >
-                <Plus className="h-3 w-3 mr-1" /> Add Dynamic
-              </Button>
+
+              {/* Dynamic Outcomes */}
+              <div className="grid gap-3 mt-4">
+                <div className="flex items-center justify-between">
+                  <div className="grid gap-1">
+                    <Label>Dynamic Outcomes</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Values are Golang templates (e.g. discount:{" "}
+                      {"{{ .Discount }}%"})
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => addOutcomeEntry("dynamic")}
+                  >
+                    <Plus className="h-3 w-3 mr-1" /> Add Dynamic
+                  </Button>
+                </div>
+
+                {dynamicOutcomes.length === 0 && (
+                  <p className="text-sm text-muted-foreground italic">
+                    No dynamic outcomes defined.
+                  </p>
+                )}
+
+                {dynamicOutcomes.map((entry) => (
+                  <div key={entry.id} className="flex gap-2 items-start">
+                    <Input
+                      placeholder="Key (e.g. discount)"
+                      value={entry.key}
+                      onChange={(e) =>
+                        updateOutcomeEntry(
+                          "dynamic",
+                          entry.id,
+                          "key",
+                          e.target.value,
+                        )}
+                      className="w-1/3"
+                    />
+                    <Input
+                      placeholder="Values (comma separated templates)"
+                      value={entry.values}
+                      onChange={(e) =>
+                        updateOutcomeEntry(
+                          "dynamic",
+                          entry.id,
+                          "values",
+                          e.target.value,
+                        )}
+                      className="flex-1 font-mono text-sm"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() =>
+                        removeOutcomeEntry("dynamic", entry.id)}
+                      className="text-destructive hover:text-destructive/90"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
             </div>
-
-            {dynamicOutcomes.length === 0 && (
-              <p className="text-sm text-muted-foreground italic">
-                No dynamic outcomes defined.
-              </p>
-            )}
-
-            {dynamicOutcomes.map((entry) => (
-              <div key={entry.id} className="flex gap-2 items-start">
-                <Input
-                  placeholder="Key (e.g. discount)"
-                  value={entry.key}
-                  onChange={(e) =>
-                    updateOutcomeEntry(
-                      "dynamic",
-                      entry.id,
-                      "key",
-                      e.target.value,
-                    )}
-                  className="w-1/3"
-                />
-                <Input
-                  placeholder="Values (comma separated templates)"
-                  value={entry.values}
-                  onChange={(e) =>
-                    updateOutcomeEntry(
-                      "dynamic",
-                      entry.id,
-                      "values",
-                      e.target.value,
-                    )}
-                  className="flex-1 font-mono text-sm"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() =>
-                    removeOutcomeEntry("dynamic", entry.id)}
-                  className="text-destructive hover:text-destructive/90"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </form>
+          </form>
+        </TabsContent>
+        <TabsContent value="evaluations">
+          <RuleEvaluations />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
