@@ -1,7 +1,7 @@
 import { type CSSProperties, useState } from "react";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button.tsx";
-import { AlertCircleIcon, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircleIcon, ChevronLeft, Plus, Save, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { Checkbox } from "@/components/ui/checkbox.tsx";
@@ -35,6 +35,7 @@ type OutcomeEntry = {
 
 /** Page for displaying and updating a single rule. */
 export default function RulePage() {
+  const navigate = useNavigate();
   const { rule } = useLoaderData() as { rule: Rule };
 
   const [name, setName] = useState(rule.name);
@@ -192,8 +193,17 @@ export default function RulePage() {
 
   return (
     <div className="container mx-auto py-8 w-full">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">{name}</h1>
+      <div className="flex items-center justify-between mb-1">
+        <div className="flex items-center mt-1">
+          <Button
+            variant="ghost"
+            className="rounded-full"
+            onClick={() => navigate("/rules")}
+          >
+            <ChevronLeft />
+          </Button>
+          <h1 className="text-3xl font-bold tracking-tight">{name}</h1>
+        </div>
         <div className="flex gap-2">
           <Button
             id="validate"
