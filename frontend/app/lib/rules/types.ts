@@ -12,13 +12,17 @@ export type Outcome = {
   dynamic: Record<string, string[]>;
 };
 
-export type OpName =
-  | "equals"
-  | "notEquals"
-  | "oneOf"
-  | "allOf"
-  | "exists"
-  | "notExists";
+export const Operations = {
+  equals: "Equals",
+  notEquals: "Not Equals",
+  oneOf: "One of",
+  allOf: "All of",
+  exists: "Exists",
+  notExists: "Does not Exist",
+} as const;
+
+export type OpName = keyof typeof Operations;
+export type OpDispayName = typeof Operations[OpName];
 
 export type Condition = {
   attribute: string;

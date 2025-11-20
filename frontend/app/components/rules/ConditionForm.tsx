@@ -1,27 +1,19 @@
-import type { Condition, OpName } from "../../lib/rules/types.ts";
-import { Input } from "../ui/input.tsx";
+import { Operations } from "@/lib/rules/types.ts";
+import type { Condition, OpName } from "@/lib/rules/types.ts";
+import { Input } from "@/components/ui/input.tsx";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select.tsx";
-import { Label } from "../ui/label.tsx";
+} from "@/components/ui/select.tsx";
+import { Label } from "@/components/ui/label.tsx";
 
 interface ConditionFormProps {
   condition: Condition;
   onChange: (condition: Condition) => void;
 }
-
-const OPERATIONS: OpName[] = [
-  "equals",
-  "notEquals",
-  "oneOf",
-  "allOf",
-  "exists",
-  "notExists",
-];
 
 export function ConditionForm({ condition, onChange }: ConditionFormProps) {
   // deno-lint-ignore no-explicit-any
@@ -52,23 +44,27 @@ export function ConditionForm({ condition, onChange }: ConditionFormProps) {
               <SelectValue placeholder="Select operation" />
             </SelectTrigger>
             <SelectContent>
-              {OPERATIONS.map((op) => (
-                <SelectItem key={op} value={op}>
-                  {op}
+              {Object.entries(Operations).map(([opName, displayName]) => (
+                <SelectItem key={opName} value={opName}>
+                  {displayName}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="testValue">Test Value</Label>
-          <Input
-            id="testValue"
-            value={condition.testValue}
-            onChange={(e) => handleChange("testValue", e.target.value)}
-            placeholder="Value"
-          />
-        </div>
+        {condition.operation === "exists" || condition.operation === "notExists"
+          ? undefined
+          : (
+            <div className="grid gap-2">
+              <Label htmlFor="testValue">Test Value</Label>
+              <Input
+                id="testValue"
+                value={condition.testValue}
+                onChange={(e) => handleChange("testValue", e.target.value)}
+                placeholder="Value"
+              />
+            </div>
+          )}
       </div>
     </div>
   );
