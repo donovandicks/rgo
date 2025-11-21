@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Link } from "react-router";
 import type { Table } from "@tanstack/react-table";
 import { Plus, X } from "lucide-react";
 
@@ -53,9 +54,11 @@ export function DataTableToolbar<TData>({
             <X className="ml-2 h-4 w-4" />
           </Button>
         )}
-        <Button variant="outline" size="sm">
-          <Plus /> New
-        </Button>
+        <Link to="/rules/new">
+          <Button variant="outline" size="sm">
+            <Plus /> New
+          </Button>
+        </Link>
       </div>
       <div className="flex items-center space-x-2">
         {onRefresh && (

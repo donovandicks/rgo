@@ -15,6 +15,7 @@ import type {
 import { NodeForm } from "@/components/rules/NodeForm.tsx";
 import { validateRule } from "@/lib/rules/validate-rule.ts";
 import { updateRule } from "@/lib/rules/update-rule.ts";
+import { saveRule } from "@/lib/rules/save-rule.ts";
 import { toast } from "sonner";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.tsx";
@@ -26,6 +27,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs.tsx";
 import { RuleEvaluations } from "@/components/rules/RuleEvaluations.tsx";
+import { Link } from "react-router";
 
 type OutcomeEntry = {
   id: string;
@@ -36,11 +38,21 @@ type OutcomeEntry = {
 /** Page for displaying and updating a single rule. */
 export default function RulePage() {
   const navigate = useNavigate();
-  const { rule } = useLoaderData() as { rule: Rule };
+  const data = useLoaderData() as { rule: Rule } | undefined;
+  const rule = data?.rule;
+  const isNew = !rule;
 
-  const [name, setName] = useState(rule.name);
-  const [active, setActive] = useState(rule.active ?? true);
-  const [graph, setGraph] = useState<Node>(rule.graph);
+  const [name, setName] = useState(rule?.name ?? "");
+  const [active, setActive] = useState(rule?.active ?? true);
+  const [graph, setGraph] = useState<Node>(
+    rule?.graph ?? {
+      condition: {
+        attribute: "",
+        operation: "equals",
+        testValue: "",
+      },
+    },
+  );
   const [errors, setErrors] = useState<ValidationError[]>([]);
 
   // Helper to convert Outcome object to OutcomeEntry array
@@ -55,10 +67,10 @@ export default function RulePage() {
 
   // State for structured outcome form
   const [staticOutcomes, setStaticOutcomes] = useState<OutcomeEntry[]>(() =>
-    toEntries(rule.outcome?.static)
+    toEntries(rule?.outcome?.static)
   );
   const [dynamicOutcomes, setDynamicOutcomes] = useState<OutcomeEntry[]>(() =>
-    toEntries(rule.outcome?.dynamic)
+    toEntries(rule?.outcome?.dynamic)
   );
 
   const addOutcomeEntry = (type: "static" | "dynamic") => {
@@ -139,19 +151,35 @@ export default function RulePage() {
     const updatedRule = getRuleObject();
 
     try {
-      const response = await updateRule(rule.id, updatedRule);
+      let response;
+      if (isNew) {
+        response = await saveRule(updatedRule);
+      } else {
+        response = await updateRule(rule.id, updatedRule);
+      }
+
       if ("errors" in response) {
         setErrors(response.errors);
-        toast.error("Failed to update rule");
+        toast.error(isNew ? "Failed to create rule" : "Failed to update rule");
       } else {
-        toast.success("Rule updated successfully");
+        toast.success(
+          isNew ? "Rule created successfully" : "Rule updated successfully",
+        );
+        if (isNew && "id" in response) {
+          navigate(`/rules/${response.id}`);
+        }
       }
     } catch (error) {
-      console.error("Failed to update rule", error);
-      toast.error("Failed to update rule");
+      console.error(
+        isNew ? "Failed to create rule" : "Failed to update rule",
+        error,
+      );
+      toast.error(isNew ? "Failed to create rule" : "Failed to update rule");
       setErrors([
         {
-          message: "Failed to update rule. Please try again.",
+          message: isNew
+            ? "Failed to create rule. Please try again."
+            : "Failed to update rule. Please try again.",
           location: "submit",
           value: null,
         },
@@ -195,14 +223,17 @@ export default function RulePage() {
     <div className="container mx-auto py-8 w-full">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center mt-1">
-          <Button
-            variant="ghost"
-            className="rounded-full"
-            onClick={() => navigate("/rules")}
-          >
-            <ChevronLeft />
-          </Button>
-          <h1 className="text-3xl font-bold tracking-tight">{name}</h1>
+          <Link to="/rules">
+            <Button
+              variant="ghost"
+              className="rounded-full"
+            >
+              <ChevronLeft />
+            </Button>
+          </Link>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {isNew ? "New Rule" : name}
+          </h1>
         </div>
         <div className="flex gap-2">
           <Button
@@ -210,6 +241,7 @@ export default function RulePage() {
             type="button"
             variant="secondary"
             onClick={handleValidate}
+            className="hover:bg-secondary/60"
           >
             Validate
           </Button>
@@ -220,7 +252,7 @@ export default function RulePage() {
             disabled={errors.length > 0}
           >
             <Save className="mr-2 h-4 w-4" />
-            Save Changes
+            {isNew ? "Create Rule" : "Save Changes"}
           </Button>
         </div>
       </div>
@@ -247,7 +279,7 @@ export default function RulePage() {
       <Tabs defaultValue="configuration" className="w-full">
         <TabsList className="mb-4">
           <TabsTrigger value="configuration">Configuration</TabsTrigger>
-          <TabsTrigger value="evaluations">Evaluations</TabsTrigger>
+          {!isNew && <TabsTrigger value="evaluations">Evaluations</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="configuration">

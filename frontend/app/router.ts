@@ -14,6 +14,10 @@ export const router = createBrowserRouter([
     Component: RulesPage,
   },
   {
+    path: "/rules/new",
+    Component: RulePage,
+  },
+  {
     path: "/rules/:ruleId",
     loader: async ({ params }) => {
       const rule = await getRule(params.ruleId!);
