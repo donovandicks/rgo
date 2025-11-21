@@ -62,6 +62,7 @@ func (c *Condition) Eval(data map[string]any) (bool, any) {
 	return fn(actual, c.TestValue), actual
 }
 
+// Validate verifies that all components of the condition are valid.
 func (c *Condition) Validate(path string, errs *ValidationErrors) {
 	if err := c.validateAttribute(path); err != nil {
 		*errs = append(*errs, *err)
