@@ -6,9 +6,9 @@ GOEXPERIMENT = "jsonv2,greenteagc"
 [tasks.up]
 description = "Start the docker compose environment"
 usage = '''
-flag "-w --watch" help="Watch for changes and rebuild the server"
+flag "--watch" help="Watch for changes and rebuild the server"
 flag "--no-otel" help="Disable the lgtm container"
-flag "-f --with-frontend" help="Start the frontend in dev mode"
+flag "--with-frontend" help="Start the frontend in dev mode"
 '''
 run = '''
 PROFILE_FLAG="--profile=otel"
@@ -23,12 +23,14 @@ if [ "${usage_watch}" = "true" ]; then
   WATCH_OR_WAIT="--watch"
 fi
 
-COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build $WATCH_OR_WAIT 
-
 if [ "${usage_with_frontend}" = "true" ]; then
+  echo "starting frontend..."
   cd ./frontend/
-  deno task dev
+  deno task dev &
+  cd ..
 fi
+
+COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build $WATCH_OR_WAIT
 '''
 
 [tasks.down]
