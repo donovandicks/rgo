@@ -79,7 +79,7 @@ services:
           "CMD",
           "/app/healthcheck",
           "-address",
-          "http://localhost:9000/healthz/liveness",
+          "http://localhost:9000/api/healthz/liveness",
         ]
       interval: 3s
       timeout: 5s
