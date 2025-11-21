@@ -14,7 +14,7 @@ export type ValidateRuleResponse = {
 export async function validateRule(
   rule: CreateRule,
 ): Promise<ValidateRuleResponse> {
-  const response = await fetch("http://localhost:9000/rules/validate", {
+  const response = await fetch("/api/rules/validate", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

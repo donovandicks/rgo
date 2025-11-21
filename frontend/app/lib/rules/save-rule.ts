@@ -8,7 +8,7 @@ export type SaveRuleResponse = { id: string } | { errors: ValidationError[] };
  * @returns A promise that resolves to a SaveRuleResponse object.
  */
 export async function saveRule(rule: CreateRule): Promise<SaveRuleResponse> {
-  const response = await fetch("http://localhost:9000/rules/", {
+  const response = await fetch("/api/rules/", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

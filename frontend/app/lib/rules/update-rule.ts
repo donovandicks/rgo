@@ -12,7 +12,7 @@ export async function updateRule(
   id: string,
   rule: CreateRule,
 ): Promise<UpdateRuleResponse> {
-  const response = await fetch(`http://localhost:9000/rules/${id}`, {
+  const response = await fetch(`/api/rules/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",

@@ -1,7 +1,7 @@
 import type { Rule } from "./types.ts";
 
 export async function getRule(id: string): Promise<Rule> {
-  const response = await fetch(`http://localhost:9000/rules/${id}`, {
+  const response = await fetch(`/api/rules/${id}`, {
     method: "GET",
   });
 
