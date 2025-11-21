@@ -32,8 +32,9 @@ type Options struct {
 func makeServer(dbClient *gorm.DB, events chan<- workers.EvalEvent, opts *Options) *http.Server {
 	mux := http.NewServeMux()
 	hapi := humago.New(mux, huma.DefaultConfig(opts.Name, opts.Version))
+	base := huma.NewGroup(hapi, "/api")
 	hapi.UseMiddleware(middleware.LoggingMiddleware)
-	if err := api.Register(hapi, dbClient, events); err != nil {
+	if err := api.Register(base, dbClient, events); err != nil {
 		slog.Error("failed to register API routes", "error", err)
 		panic(err)
 	}
