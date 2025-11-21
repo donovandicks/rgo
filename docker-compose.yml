@@ -65,6 +65,14 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    develop:
+      watch:
+        - action: rebuild
+          path: ./server
+          ignore:
+            - .git/**
+            - node_modules/**
+            - .vscode/**
     healthcheck:
       test:
         [
