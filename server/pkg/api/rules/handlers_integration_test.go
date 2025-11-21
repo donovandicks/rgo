@@ -44,7 +44,7 @@ func TestEvaluate_Integration(t *testing.T) {
 	req, err := http.NewRequestWithContext(
 		ctx,
 		"POST",
-		"http://localhost:9000/rules/evaluate",
+		"http://localhost:9000/api/rules/evaluate",
 		bytes.NewReader(payload),
 	)
 	req.Header.Add("Content-Type", "application/json")
