@@ -67,24 +67,13 @@
       ]
     }
   },
-  "fmt": {
-    "exclude": [
-      ".vscode/",
-      ".zed/",
-      "dist/",
-      "node_modules/",
-      "postgres/",
-      "server/"
-    ]
-  },
   "unstable": [
     "sloppy-imports"
   ],
   "compilerOptions": {
     "types": [
-      "react",
-      "react-dom",
-      "@types/react"
+      "@types/react",
+      "@types/react-dom"
     ],
     "lib": [
       "dom",
@@ -93,5 +82,15 @@
     ],
     "jsx": "react-jsx",
     "jsxImportSource": "react"
-  }
+  },
+  "exclude": [
+    ".vscode/",
+    ".zed/",
+    "dist/",
+    "k6/",
+    "lgtm/",
+    "node_modules/",
+    "postgres/",
+    "server/"
+  ]
 }
