@@ -1,4 +1,4 @@
-import path from "node:path";
+import { resolve } from "@std/path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import deno from "@deno/vite-plugin";
@@ -13,7 +13,7 @@ export default defineConfig({
   root: "./frontend",
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./frontend/app"),
+      "@": resolve(__dirname, "./frontend/app"),
     },
   },
   server: {

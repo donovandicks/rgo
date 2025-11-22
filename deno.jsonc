@@ -62,6 +62,9 @@
   "nodeModulesDir": "auto",
   "lint": {
     "rules": {
+      "include": [
+        "no-external-import" // Prevent URL-based external imports
+      ],
       "exclude": [
         "no-sloppy-imports"
       ]
