@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/donovandicks/rgo/internal/db"
-	"github.com/donovandicks/rgo/internal/o11y"
+	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/donovandicks/rgo/server/internal/o11y"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"

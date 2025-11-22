@@ -42,7 +42,7 @@ services:
 
   rgo:
     build:
-      context: ./server/
+      context: .
       dockerfile: Dockerfile
     ports:
       - "9000:9000"

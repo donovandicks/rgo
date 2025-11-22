@@ -3,6 +3,85 @@ _.file = ".env"
 CGO_ENABLED = "0"
 GOEXPERIMENT = "jsonv2,greenteagc"
 
+[tasks.check]
+description = "Check formatting"
+run = "gofumpt -l ."
+
+[tasks.format]
+description = "Write formatting"
+run = "gofumpt -w ."
+
+[tasks.lint]
+description = "Lint the codebase"
+run = "golangci-lint run"
+
+[tasks.test-unit]
+hide = true
+run = 'go test -v -tags=unit {{arg(name="target", default="./...")}}'
+
+[tasks.test-integration]
+hide = true
+depends = ["up"]
+run = 'go test -v -tags=integration {{arg(name="target", default="./...")}}'
+depends_post = ["down"]
+
+[tasks.test-cover]
+description = "Collect coverage for unit tests"
+usage = '''
+arg "<target>" help="Test target(s) to execute" default="./..."
+flag "-p --open" help="open the coverage results"
+'''
+run = '''
+go test -v -tags=unit -coverpkg=./... -coverprofile=cov.out $usage_target
+
+if [[ "$usage_open" == "true" ]]; then
+  mise run open-cover
+fi
+'''
+
+[tasks.test]
+description = "Run tests"
+usage = '''
+arg "target" "the target test file or directory to run" default="./..."
+flag "-t --type <type>" default="unit"
+'''
+env = { "LOG_LEVEL" = "DEBUG" }
+depends = ["check", "lint"]
+run = 'mise run test-$usage_type $usage_target'
+
+[tasks.show-cover]
+description = "Show the coverage results in the terminal"
+run = 'go tool cover -func cov.out'
+
+[tasks.open-cover]
+description = "Open the coverage results in a browser"
+run = 'go tool cover -html=cov.out'
+
+[tasks.bench]
+description = "Run all benchmarks"
+run = "go test -bench=. ./..."
+
+[tasks.build_healthcheck]
+hide = true
+run = 'go build -ldflags="-s -w" -o ./dist/healthcheck ./server/cmd/healthcheck/'
+
+[tasks.generate]
+hide = true
+run = "go generate ./..."
+
+[tasks.build_main]
+hide = true
+depends = ["generate"]
+run = 'go build -ldflags="-s -w" -o ./dist/main ./server/main.go'
+
+[tasks.build]
+description = "Build the app"
+depends = ["build_healthcheck", "build_main"]
+
+[tasks.dbuild]
+description = "Build the docker container"
+run = "docker buildx bake"
+
 [tasks.up]
 description = "Start the docker compose environment"
 usage = '''

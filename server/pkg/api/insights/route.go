@@ -3,8 +3,8 @@ package insights
 import (
 	"net/http"
 
-	"github.com/donovandicks/rgo/internal/ai"
-	"github.com/donovandicks/rgo/internal/o11y"
+	"github.com/donovandicks/rgo/server/internal/ai"
+	"github.com/donovandicks/rgo/server/internal/o11y"
 
 	"github.com/danielgtaylor/huma/v2"
 	"gorm.io/gorm"

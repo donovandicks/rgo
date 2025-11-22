@@ -10,11 +10,11 @@ import (
 	"os/signal"
 	"time"
 
-	"github.com/donovandicks/rgo/internal/db"
-	"github.com/donovandicks/rgo/internal/o11y"
-	"github.com/donovandicks/rgo/internal/workers"
-	"github.com/donovandicks/rgo/pkg/api"
-	"github.com/donovandicks/rgo/pkg/api/middleware"
+	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/donovandicks/rgo/server/internal/o11y"
+	"github.com/donovandicks/rgo/server/internal/workers"
+	"github.com/donovandicks/rgo/server/pkg/api"
+	"github.com/donovandicks/rgo/server/pkg/api/middleware"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humago"

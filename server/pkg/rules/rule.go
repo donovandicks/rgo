@@ -55,7 +55,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/donovandicks/rgo/internal/db"
+	"github.com/donovandicks/rgo/server/internal/db"
 	"gorm.io/datatypes"
 )
 

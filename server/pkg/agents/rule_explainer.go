@@ -3,7 +3,7 @@ package agents
 import (
 	"os"
 
-	"github.com/donovandicks/rgo/internal/ai"
+	"github.com/donovandicks/rgo/server/internal/ai"
 )
 
 var explainerPrompt = new(ai.PromptBuilder).

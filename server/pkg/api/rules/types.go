@@ -1,7 +1,7 @@
 package apirules
 
 import (
-	"github.com/donovandicks/rgo/pkg/rules"
+	"github.com/donovandicks/rgo/server/pkg/rules"
 )
 
 type FormatRuleInput struct {

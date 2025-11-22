@@ -5,7 +5,7 @@ package env_test
 import (
 	"testing"
 
-	"github.com/donovandicks/rgo/internal/env"
+	"github.com/donovandicks/rgo/server/internal/env"
 	"github.com/stretchr/testify/assert"
 )
 

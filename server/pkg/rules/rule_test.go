@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/donovandicks/rgo/pkg/rules"
+	"github.com/donovandicks/rgo/server/pkg/rules"
 	"github.com/stretchr/testify/assert"
 )
 

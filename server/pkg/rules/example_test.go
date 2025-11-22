@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/donovandicks/rgo/pkg/rules"
+	"github.com/donovandicks/rgo/server/pkg/rules"
 	"gopkg.in/yaml.v3"
 )
 

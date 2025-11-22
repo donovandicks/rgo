@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/donovandicks/rgo/internal/env"
+	"github.com/donovandicks/rgo/server/internal/env"
 
 	otelpyroscope "github.com/grafana/otel-profiling-go"
 	"github.com/grafana/pyroscope-go"

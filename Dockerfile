@@ -7,16 +7,16 @@ ENV PATH="/root/.local/bin:${PATH}"
 
 FROM setup AS build-hc
 COPY mise.toml .
-COPY cmd/healthcheck/ ./cmd/healthcheck/
+COPY ./server/cmd/healthcheck/ ./server/cmd/healthcheck/
 ENV GOOS=linux
 RUN mise trust . && mise run build_healthcheck
 
 FROM setup AS build-app
 COPY mise.toml .
-COPY main.go .
-COPY cmd/migrations/ ./cmd/migrations/
-COPY pkg/ ./pkg/
-COPY internal/ ./internal/
+COPY ./server/main.go ./server/main.go
+COPY ./server/cmd/migrations/ ./server/cmd/migrations/
+COPY ./server/pkg/ ./server/pkg/
+COPY ./server/internal/ ./server/internal/
 ENV GOOS=linux
 RUN mise trust . && mise run build_main
 

@@ -5,9 +5,9 @@ package apirules_test
 import (
 	"testing"
 
-	"github.com/donovandicks/rgo/internal/db"
-	"github.com/donovandicks/rgo/internal/workers"
-	apirules "github.com/donovandicks/rgo/pkg/api/rules"
+	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/donovandicks/rgo/server/internal/workers"
+	apirules "github.com/donovandicks/rgo/server/pkg/api/rules"
 
 	"github.com/danielgtaylor/huma/v2/humatest"
 	"github.com/stretchr/testify/assert"

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	apirules "github.com/donovandicks/rgo/pkg/api/rules"
-	"github.com/donovandicks/rgo/pkg/rules"
+	apirules "github.com/donovandicks/rgo/server/pkg/api/rules"
+	"github.com/donovandicks/rgo/server/pkg/rules"
 
 	"github.com/stretchr/testify/assert"
 )

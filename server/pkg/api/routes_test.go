@@ -5,9 +5,9 @@ package api_test
 import (
 	"testing"
 
-	"github.com/donovandicks/rgo/internal/db"
-	"github.com/donovandicks/rgo/internal/workers"
-	"github.com/donovandicks/rgo/pkg/api"
+	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/donovandicks/rgo/server/internal/workers"
+	"github.com/donovandicks/rgo/server/pkg/api"
 
 	"github.com/danielgtaylor/huma/v2/humatest"
 	"github.com/stretchr/testify/assert"

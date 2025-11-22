@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/donovandicks/rgo/internal/jsonpath"
+	"github.com/donovandicks/rgo/server/internal/jsonpath"
 
 	"github.com/stretchr/testify/assert"
 )

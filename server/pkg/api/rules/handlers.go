@@ -10,12 +10,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/donovandicks/rgo/internal/ai"
-	"github.com/donovandicks/rgo/internal/db"
-	"github.com/donovandicks/rgo/internal/o11y"
-	"github.com/donovandicks/rgo/internal/workers"
-	apierr "github.com/donovandicks/rgo/pkg/api/errors"
-	"github.com/donovandicks/rgo/pkg/rules"
+	"github.com/donovandicks/rgo/server/internal/ai"
+	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/donovandicks/rgo/server/internal/o11y"
+	"github.com/donovandicks/rgo/server/internal/workers"
+	apierr "github.com/donovandicks/rgo/server/pkg/api/errors"
+	"github.com/donovandicks/rgo/server/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
 	"go.opentelemetry.io/otel/attribute"

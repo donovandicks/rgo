@@ -2,10 +2,10 @@
 package api
 
 import (
-	"github.com/donovandicks/rgo/internal/workers"
-	"github.com/donovandicks/rgo/pkg/api/health"
-	"github.com/donovandicks/rgo/pkg/api/insights"
-	rules "github.com/donovandicks/rgo/pkg/api/rules"
+	"github.com/donovandicks/rgo/server/internal/workers"
+	"github.com/donovandicks/rgo/server/pkg/api/health"
+	"github.com/donovandicks/rgo/server/pkg/api/insights"
+	rules "github.com/donovandicks/rgo/server/pkg/api/rules"
 
 	"github.com/danielgtaylor/huma/v2"
 	"gorm.io/gorm"

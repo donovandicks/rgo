@@ -1,4 +1,4 @@
-//go:generate go run github.com/donovandicks/rgo/cmd/migrations
+//go:generate go run github.com/donovandicks/rgo/server/cmd/migrations
 package db
 
 import (

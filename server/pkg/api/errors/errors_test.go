@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/donovandicks/rgo/pkg/api/errors"
+	"github.com/donovandicks/rgo/server/pkg/api/errors"
 	"github.com/stretchr/testify/assert"
 )
 

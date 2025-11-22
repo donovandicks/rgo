@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/donovandicks/rgo/internal/db"
+	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/openai/openai-go"
 	"github.com/pgvector/pgvector-go"
 	"gorm.io/gorm"

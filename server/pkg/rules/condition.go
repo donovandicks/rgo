@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/donovandicks/rgo/internal/jsonpath"
+	"github.com/donovandicks/rgo/server/internal/jsonpath"
 )
 
 // Condition defines an individual condition in a rule.

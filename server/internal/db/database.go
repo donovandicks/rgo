@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/donovandicks/rgo/internal/env"
+	"github.com/donovandicks/rgo/server/internal/env"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"

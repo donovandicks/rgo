@@ -4,8 +4,8 @@ package insights
 import (
 	"context"
 
-	"github.com/donovandicks/rgo/internal/db"
-	"github.com/donovandicks/rgo/pkg/api/errors"
+	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/donovandicks/rgo/server/pkg/api/errors"
 )
 
 type AddInsightInput struct {

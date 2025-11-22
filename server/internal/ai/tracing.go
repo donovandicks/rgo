@@ -3,7 +3,7 @@ package ai
 import (
 	"context"
 
-	"github.com/donovandicks/rgo/internal/o11y"
+	"github.com/donovandicks/rgo/server/internal/o11y"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"

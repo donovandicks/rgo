@@ -5,7 +5,7 @@ package ai_test
 import (
 	"testing"
 
-	"github.com/donovandicks/rgo/internal/ai"
+	"github.com/donovandicks/rgo/server/internal/ai"
 	"github.com/stretchr/testify/assert"
 )
 
