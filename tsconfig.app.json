@@ -31,11 +31,11 @@
     "baseUrl": ".",
     "paths": {
       "@/*": [
-        "./app/*"
+        "./frontend/app/*"
       ]
     }
   },
   "include": [
-    "app"
+    "frontend/app"
   ]
 }

@@ -6,7 +6,6 @@ GOEXPERIMENT = "jsonv2,greenteagc"
 [tasks.up]
 description = "Start the docker compose environment"
 usage = '''
-flag "--watch" help="Watch for changes and rebuild the server"
 flag "--no-otel" help="Disable the lgtm container"
 flag "--with-frontend" help="Start the frontend in dev mode"
 '''
@@ -17,17 +16,16 @@ if [ -n "${GITHUB_ACTIONS}" ] || [ "${usage_no_otel}" = "true" ]; then
   PROFILE_FLAG=""
 fi
 
-WATCH_OR_WAIT="--wait -d"
-if [ "${usage_watch}" = "true" ]; then
-  echo "watching for changes and rebuilding server"
-  WATCH_OR_WAIT="--watch"
+WATCH_OR_WAIT="--watch"
+if [ -n "${GITHUB_ACTIONS}" ]; then
+  echo "using detached mode for github actions"
+  WATCH_OR_WAIT="--wait -d"
 fi
 
 if [ "${usage_with_frontend}" = "true" ]; then
   echo "starting frontend..."
-  cd ./frontend/
   deno task dev &
-  cd ..
+  trap "kill $!" SIGINT SIGTERM SIGKILL
 fi
 
 COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build $WATCH_OR_WAIT

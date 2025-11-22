@@ -35,3 +35,4 @@ dist/
 
 # Build artifacts
 .vite
+node_modules

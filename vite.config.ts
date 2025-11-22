@@ -10,9 +10,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  root: "./frontend",
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./app"),
+      "@": path.resolve(__dirname, "./frontend/app"),
     },
   },
   server: {
