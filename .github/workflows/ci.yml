@@ -88,5 +88,8 @@ jobs:
           deno-version: ~2.5
           cache: true
 
+      - name: Install Dependencies
+        run: deno cache --frozen .
+
       - name: Lint
         run: deno task lint-all
