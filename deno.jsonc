@@ -67,6 +67,16 @@
       ]
     }
   },
+  "fmt": {
+    "exclude": [
+      ".vscode/",
+      ".zed/",
+      "dist/",
+      "node_modules/",
+      "postgres/",
+      "server/"
+    ]
+  },
   "unstable": [
     "sloppy-imports"
   ],

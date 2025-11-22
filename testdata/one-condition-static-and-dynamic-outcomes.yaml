@@ -6,8 +6,8 @@ graph:
     testValue: Gold Team
 outcome:
   static:
-    groups: 
-      - 'Gold Team'
+    groups:
+      - "Gold Team"
   dynamic:
     groups:
-      - '{{.team}}'
+      - "{{.team}}"
