@@ -66,6 +66,7 @@ export function TestSection({ getRule }: TestSectionProps) {
                   ? "bg-secondary text-secondary-foreground"
                   : ""}
                 variant="outline"
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setLanguage("json");
@@ -79,6 +80,7 @@ export function TestSection({ getRule }: TestSectionProps) {
                   ? "bg-secondary text-secondary-foreground"
                   : ""}
                 variant="outline"
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setLanguage("yaml");
@@ -87,7 +89,12 @@ export function TestSection({ getRule }: TestSectionProps) {
                 YAML
               </Button>
             </ButtonGroup>
-            <Button size="sm" onClick={handleTest} disabled={loading}>
+            <Button
+              size="sm"
+              onClick={handleTest}
+              disabled={loading}
+              type="button"
+            >
               {loading ? <Spinner /> : <PlayIcon className="mr-2 h-4 w-4" />}
               Test
             </Button>

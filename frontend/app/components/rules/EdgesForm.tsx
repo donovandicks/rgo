@@ -66,6 +66,7 @@ export function EdgesForm({ edges, onChange }: EdgesFormProps) {
           id="addNode"
           variant="outline"
           size="sm"
+          type="button"
           onClick={handleAddNode}
           className="mt-6"
         >

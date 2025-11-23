@@ -32,7 +32,7 @@ export function NodeForm(
       <div className="flex justify-between items-start">
         <h4 className="text-sm font-medium leading-none">Node</h4>
         {!isRoot && onRemove && (
-          <Button variant="ghost" size="icon" onClick={onRemove}>
+          <Button variant="ghost" size="icon" type="button" onClick={onRemove}>
             <Trash2 className="h-4 w-4 text-destructive" />
           </Button>
         )}
@@ -49,7 +49,12 @@ export function NodeForm(
           <div className="pl-6 border-l-2 border-muted">
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm text-muted-foreground">Edges</span>
-              <Button variant="ghost" size="sm" onClick={handleRemoveEdges}>
+              <Button
+                variant="ghost"
+                size="sm"
+                type="button"
+                onClick={handleRemoveEdges}
+              >
                 Remove Edges
               </Button>
             </div>
@@ -64,6 +69,7 @@ export function NodeForm(
           <Button
             variant="outline"
             size="sm"
+            type="button"
             onClick={handleAddEdges}
             className="w-fit"
           >
