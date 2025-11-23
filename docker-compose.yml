@@ -40,7 +40,31 @@ services:
       start_period: 5s
       retries: 5
 
+  web:
+    profiles:
+      - web
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+      args:
+        VITE_API_URL: http://rgo:9000
+    ports:
+      - "5173:5173"
+      - "4173:4173"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./frontend
+          ignore:
+            - .git/**
+            - .vscode/**
+    depends_on:
+      rgo:
+        condition: service_healthy
+
   rgo:
+    profiles:
+      - backend
     build:
       context: .
       dockerfile: Dockerfile

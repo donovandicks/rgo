@@ -2,6 +2,7 @@
 _.file = ".env"
 CGO_ENABLED = "0"
 GOEXPERIMENT = "jsonv2,greenteagc"
+COMPOSE_BAKE = true 
 
 [tasks.check]
 description = "Check formatting"
@@ -17,24 +18,36 @@ run = "golangci-lint run"
 
 [tasks.test-unit]
 hide = true
-run = 'go test -v -tags=unit {{arg(name="target", default="./...")}}'
+usage = '''
+arg "[targets]" help "The target test file(s) or directory(ies) to run" default="./..." var=#true var_min=0
+'''
+run = '''
+  echo "running unit tests in ${usage_targets}"
+  go test -v -tags=unit ${usage_targets}
+'''
 
 [tasks.test-integration]
 hide = true
-depends = ["up"]
-run = 'go test -v -tags=integration {{arg(name="target", default="./...")}}'
+depends = ["up --profiles=backend"]
+usage = '''
+arg "[targets]" help "The target test file(s) or directory(ies) to run" default="./..." var=#true var_min=0
+'''
+run = '''
+  echo "running integration tests in ${usage_targets}"
+  go test -v -tags=integration ${usage_targets}
+'''
 depends_post = ["down"]
 
 [tasks.test-cover]
 description = "Collect coverage for unit tests"
 usage = '''
-arg "<target>" help="Test target(s) to execute" default="./..."
+arg "[targets]" help "The target test file(s) or directory(ies) to run" default="./..." var=#true var_min=0
 flag "-p --open" help="open the coverage results"
 '''
 run = '''
-go test -v -tags=unit -coverpkg=./... -coverprofile=cov.out $usage_target
+go test -v -tags=unit -coverpkg=./... -coverprofile=cov.out ${usage_targets}
 
-if [[ "$usage_open" == "true" ]]; then
+if [[ "${usage_open}" == "true" ]]; then
   mise run open-cover
 fi
 '''
@@ -42,12 +55,21 @@ fi
 [tasks.test]
 description = "Run tests"
 usage = '''
-arg "target" "the target test file or directory to run" default="./..."
-flag "-t --type <type>" default="unit"
+arg "[targets]" help "The target test file(s) or directory(ies) to run" default="./..." var=#true var_min=0
+flag "-t --type <type>" {
+  help "Which type of tests to run"
+  choices "unit" "integration"
+  default "unit"
+}
 '''
 env = { "LOG_LEVEL" = "DEBUG" }
 depends = ["check", "lint"]
-run = 'mise run test-$usage_type $usage_target'
+run = '''
+#!/bin/bash
+
+echo "running ${usage_type} tests in ${usage_targets}"
+mise run test-${usage_type} ${usage_targets}
+'''
 
 [tasks.show-cover]
 description = "Show the coverage results in the terminal"
@@ -85,42 +107,37 @@ run = "docker buildx bake"
 [tasks.up]
 description = "Start the docker compose environment"
 usage = '''
-flag "--no-otel" help="Disable the lgtm container"
-flag "--with-frontend" help="Start the frontend in dev mode"
+flag "-p --profiles <profiles>" {
+  help    "Comma-separated list of compose profiles to use"
+  default "*"
+}
 '''
 run = '''
-PROFILE_FLAG="--profile=otel"
-if [ -n "${GITHUB_ACTIONS}" ] || [ "${usage_no_otel}" = "true" ]; then
-  echo "disabling otel docker compose profile"
-  PROFILE_FLAG=""
+#!/usr/bin/env bash
+
+if [ -n "${usage_profiles}" ]; then
+  echo "setting profile flag to ${usage_profiles}"
+  export COMPOSE_PROFILES=${usage_profiles}
 fi
 
-WATCH_OR_WAIT="--watch"
-if [ -n "${GITHUB_ACTIONS}" ]; then
-  echo "using detached mode for github actions"
-  WATCH_OR_WAIT="--wait -d"
-fi
-
-if [ "${usage_with_frontend}" = "true" ]; then
-  echo "starting frontend..."
-  deno task dev &
-  trap "kill $!" SIGINT SIGTERM SIGKILL
-fi
-
-COMPOSE_BAKE=true docker compose $PROFILE_FLAG up --build $WATCH_OR_WAIT
+docker compose up --build --wait -d
 '''
 
 [tasks.down]
 description = "Spin down the docker compose environment"
 usage = '''
-flag "--no-otel" help="Disable the lgtm container"
+flag "-p --profiles <profiles>" {
+  help    "Comma-separated list of compose profiles to use"
+  default "*"
+}
 '''
 run = '''
-PROFILE_FLAG="--profile=otel"
-if [ -n "${GITHUB_ACTIONS}" ] || [ "${usage_no_otel}" = "true" ]; then
-  echo "disabling otel docker compose profile"
-  PROFILE_FLAG=""
+#!/usr/bin/env bash
+
+if [ -n "${usage_profiles}" ]; then
+  echo "setting profile flag to ${usage_profiles}"
+  export COMPOSE_PROFILES=${usage_profiles}
 fi
 
-docker compose $PROFILE_FLAG down --remove-orphans
+docker compose down --remove-orphans
 '''
