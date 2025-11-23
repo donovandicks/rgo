@@ -14,7 +14,7 @@ run = "gofumpt -w ."
 
 [tasks.lint]
 description = "Lint the codebase"
-run = "golangci-lint run"
+run = "golangci-lint run ./server/..."
 
 [tasks.test-unit]
 hide = true
