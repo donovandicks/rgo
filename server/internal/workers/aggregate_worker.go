@@ -51,10 +51,18 @@ func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 	var lastRollup sql.NullTime
 	p.db.WithContext(ctx).Table(db.Aggregate{}.TableName()).Select("MAX(window_end)").Take(&lastRollup)
 
+	if !lastRollup.Valid {
+		// Use zero time if MAX(window_end) is null
+		lastRollup.Time = time.Time{}
+		lastRollup.Valid = true
+	}
+
 	events, err := gorm.G[db.EvaluationEvent](p.db).
 		Where("created_at > ?", lastRollup).
 		Find(ctx)
 	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		return err
 	}
 
