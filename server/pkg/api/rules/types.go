@@ -145,17 +145,17 @@ type GetRuleStatsInput struct {
 // Stat holds a truncated set of data from an Aggregate.
 // TODO: Move this type to a domain layer in between
 type Stat struct {
-	WindowStart    time.Time `json:"windowStart"`
-	WindowEnd      time.Time `json:"windowEnd"`
-	ExecCount      int       `json:"execCount"`
-	PassCount      int       `json:"passCount"`
-	FailCount      int       `json:"failCount"`
-	AverageLatency float64   `json:"averageLatency"`
+	WindowStart    string  `json:"windowStart"`
+	WindowEnd      string  `json:"windowEnd"`
+	ExecCount      int     `json:"execCount"`
+	PassCount      int     `json:"passCount"`
+	FailCount      int     `json:"failCount"`
+	AverageLatency float64 `json:"averageLatency"`
 }
 
 func (s *Stat) FromORM(orm db.Aggregate) *Stat {
-	s.WindowStart = orm.WindowStart
-	s.WindowEnd = orm.WindowEnd
+	s.WindowStart = orm.WindowStart.Format(time.RFC3339)
+	s.WindowEnd = orm.WindowEnd.Format(time.RFC3339)
 	s.ExecCount = orm.ExecCount
 	s.PassCount = orm.PassCount
 	s.FailCount = orm.FailCount
