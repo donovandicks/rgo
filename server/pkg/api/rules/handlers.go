@@ -187,17 +187,8 @@ func (r *RulesRoute) EvaluateRuleByID(ctx context.Context, input *EvaluateRuleBy
 	rule := found.Body.Rule
 
 	resp := &EvaluateRuleByIDOutput{}
-	// TODO: Let's see if we can reuse the existing Evaluate function. May need to refactor
-	// to abstract the worker pool implementation.
-	evalResult := rule.Eval(input.Body.Data)
-	resp.Body.Result = EvaluateResult{
-		RuleID:   rule.ID,
-		RuleName: rule.Name,
-		Passed:   evalResult.Passed,
-		Outcome:  evalResult.Outcome,
-		Traces:   evalResult.Traces,
-	}
 
+	resp.Body.Result = *r.evalRule(ctx, input.Body.Data, false, rule)
 	return resp, nil
 }
 
@@ -406,5 +397,24 @@ func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (
 
 	resp := &DisableRuleOutput{}
 	resp.Body.Disabled = true
+	return resp, nil
+}
+
+func (r *RulesRoute) GetRuleStats(ctx context.Context, input *GetRuleStatsInput) (*GetRuleStatsOutput, error) {
+	resp := &GetRuleStatsOutput{}
+
+	filter := &db.Aggregate{RuleID: input.ID}
+	results, err := gorm.G[db.Aggregate](r.db).Where(&filter).Find(ctx)
+	if err != nil {
+		return nil, apierr.NewInternalServerError(ctx, err)
+	}
+
+	stats := make([]Stat, 0, len(results))
+	for _, r := range results {
+		stat := new(Stat)
+		stats = append(stats, *stat.FromORM(r))
+	}
+
+	resp.Body.Stats = stats
 	return resp, nil
 }

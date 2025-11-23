@@ -183,5 +183,17 @@ func (r *RulesRoute) Register(api huma.API) error {
 		o11y.TraceRoute("disable rule", r.DisableRule, o11y.WithInput[DisableRuleInput, DisableRuleOutput]()),
 	)
 
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID: "rules-stats",
+			Method:      http.MethodGet,
+			Path:        "/{id}/stats",
+			Summary:     "Retrieve execution stats for a rule",
+			Tags:        []string{"rules"},
+		},
+		o11y.TraceRoute("get rule stats", r.GetRuleStats),
+	)
+
 	return nil
 }

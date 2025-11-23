@@ -1,6 +1,9 @@
 package apirules
 
 import (
+	"time"
+
+	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/donovandicks/rgo/server/pkg/rules"
 )
 
@@ -131,5 +134,37 @@ type DisableRuleInput struct {
 type DisableRuleOutput struct {
 	Body struct {
 		Disabled bool `json:"disabled"`
+	}
+}
+
+type GetRuleStatsInput struct {
+	ID string `path:"id" minLength:"12" maxLength:"12"`
+	// TODO: Add time window filtering
+}
+
+// Stat holds a truncated set of data from an Aggregate.
+// TODO: Move this type to a domain layer in between
+type Stat struct {
+	WindowStart    time.Time `json:"windowStart"`
+	WindowEnd      time.Time `json:"windowEnd"`
+	ExecCount      int       `json:"execCount"`
+	PassCount      int       `json:"passCount"`
+	FailCount      int       `json:"failCount"`
+	AverageLatency float64   `json:"averageLatency"`
+}
+
+func (s *Stat) FromORM(orm db.Aggregate) *Stat {
+	s.WindowStart = orm.WindowStart
+	s.WindowEnd = orm.WindowEnd
+	s.ExecCount = orm.ExecCount
+	s.PassCount = orm.PassCount
+	s.FailCount = orm.FailCount
+	s.AverageLatency = orm.AverageLatency
+	return s
+}
+
+type GetRuleStatsOutput struct {
+	Body struct {
+		Stats []Stat `json:"stats"`
 	}
 }
