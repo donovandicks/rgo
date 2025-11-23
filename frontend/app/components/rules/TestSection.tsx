@@ -12,7 +12,7 @@ import {
 } from "@/lib/rules/eval-rule.ts";
 import type { CreateRule } from "@/lib/rules/types.ts";
 import { toast } from "sonner";
-import { parse as parseYAML } from "@std/yaml";
+import { parse as parseYAML, stringify as stringifyYAML } from "@std/yaml";
 
 interface TestSectionProps {
   getRule: () => CreateRule;
@@ -69,6 +69,9 @@ export function TestSection({ getRule }: TestSectionProps) {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (input !== "json") {
+                    setInput(JSON.stringify(parseYAML(input), null, 2));
+                  }
                   setLanguage("json");
                 }}
               >
@@ -83,6 +86,9 @@ export function TestSection({ getRule }: TestSectionProps) {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (input !== "yaml") {
+                    setInput(stringifyYAML(JSON.parse(input), { indent: 2 }));
+                  }
                   setLanguage("yaml");
                 }}
               >
