@@ -178,6 +178,7 @@ func (r *RulesRoute) EvaluateRules(ctx context.Context, input *EvaluateRuleInput
 	return resp, nil
 }
 
+// EvaluateRuleByID evaluates an individual rule retrieved from the database by its ID.
 func (r *RulesRoute) EvaluateRuleByID(ctx context.Context, input *EvaluateRuleByIDInput) (*EvaluateRuleByIDOutput, error) {
 	found, err := r.GetRule(ctx, &GetRuleInput{ID: input.RuleID})
 	if err != nil {
@@ -299,6 +300,7 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 	return resp, nil
 }
 
+// ValidateRule performs validation checks on a given rule, returning any errors encountered.
 func ValidateRule(ctx context.Context, input *ValidateRuleInput) (*ValidateRuleOutput, error) {
 	if err := input.Body.Rule.Validate(); err != nil {
 		var verrs rules.ValidationErrors
