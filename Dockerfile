@@ -9,7 +9,7 @@ FROM setup AS build-hc
 COPY mise.toml .
 COPY ./server/cmd/healthcheck/ ./server/cmd/healthcheck/
 ENV GOOS=linux
-RUN mise trust . && mise run build_healthcheck
+RUN mise trust . && mise run build-healthcheck
 
 FROM setup AS build-app
 COPY mise.toml .
@@ -18,7 +18,7 @@ COPY ./server/cmd/migrations/ ./server/cmd/migrations/
 COPY ./server/pkg/ ./server/pkg/
 COPY ./server/internal/ ./server/internal/
 ENV GOOS=linux
-RUN mise trust . && mise run build_main
+RUN mise trust . && mise run build-main
 
 FROM gcr.io/distroless/static-debian12
 WORKDIR /app

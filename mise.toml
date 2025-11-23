@@ -83,7 +83,7 @@ run = 'go tool cover -html=cov.out'
 description = "Run all benchmarks"
 run = "go test -bench=. ./..."
 
-[tasks.build_healthcheck]
+[tasks.build-healthcheck]
 hide = true
 run = 'go build -ldflags="-s -w" -o ./dist/healthcheck ./server/cmd/healthcheck/'
 
@@ -91,18 +91,56 @@ run = 'go build -ldflags="-s -w" -o ./dist/healthcheck ./server/cmd/healthcheck/
 hide = true
 run = "go generate ./..."
 
-[tasks.build_main]
+[tasks.build-main]
 hide = true
 depends = ["generate"]
 run = 'go build -ldflags="-s -w" -o ./dist/main ./server/main.go'
 
-[tasks.build]
+[tasks.build-backend]
 description = "Build the app"
-depends = ["build_healthcheck", "build_main"]
+depends = ["build-healthcheck", "build-main"]
 
-[tasks.dbuild]
-description = "Build the docker container"
-run = "docker buildx bake"
+[tasks.build-backend-container]
+description = "Build the backend docker container"
+run = "docker buildx bake rgo"
+
+[tasks.run-backend]
+depends = ["build-backend"]
+run = '''
+#!/usr/bin/env bash
+
+./dist/main
+'''
+[tasks.run-backend.env]
+OTEL_SERVICE_NAME = "rgo"
+OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"
+OTEL_EXPORTER_PYROSCOPE_ENDPOINT = "http://localhost:4040"
+OTEL_RESOURCE_ATTRIBUTES = "service.name=rgo"
+OTEL_METRIC_EXPORT_INTERVAL = "5000"
+
+[tasks.dev-backend]
+run = '''
+#!/usr/bin/env bash
+
+mise run up --profiles otel
+
+watchexec -r -e go -i "server/internal/db/**" -- mise run run-backend
+'''
+
+[tasks.build-frontend-container]
+description = "Build the frontend docker container"
+run = "docker buildx bake web"
+
+[tasks.dev-frontend]
+run = '''
+#!/usr/bin/env bash
+
+deno task dev
+'''
+
+[tasks.dev]
+description = "Start services locally with hot reloading"
+depends = ["dev-backend", "dev-frontend"]
 
 [tasks.up]
 description = "Start the docker compose environment"
