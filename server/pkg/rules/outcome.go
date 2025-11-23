@@ -7,6 +7,12 @@ import (
 	"text/template"
 )
 
+var (
+	templateFuncMap = template.FuncMap{
+		"kebabify": Kebabify,
+	}
+)
+
 // Outcome defines business outcomes for a set of data that passes a
 // given rule. Static outcomes are static values for all data, and
 // dynamic outcomes are templated dynamically per set of data.
@@ -41,7 +47,7 @@ func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 		for key, values := range o.Dynamic {
 			results[key] = make([]string, 0, len(values))
 			for idx, value := range values {
-				t, _ := template.New(fmt.Sprintf("%s-%d", key, idx)).Parse(value)
+				t, _ := template.New(fmt.Sprintf("%s-%d", key, idx)).Funcs(templateFuncMap).Parse(value)
 				// TODO: Error handling
 
 				var str strings.Builder
@@ -90,7 +96,7 @@ func (o *Outcome) validate(path string, mapping map[string][]string, errors *Val
 			}
 
 			if checkTmpl {
-				tmpl := template.New(fmt.Sprintf("%s-%d", k, idx))
+				tmpl := template.New(fmt.Sprintf("%s-%d", k, idx)).Funcs(templateFuncMap)
 				if parsed, err := tmpl.Parse(v); err != nil {
 					*errors = append(*errors, ValidationError{vPath, CodeInvalidTemplate, fmt.Sprintf("invalid template: %v", err)})
 				} else {
@@ -99,4 +105,8 @@ func (o *Outcome) validate(path string, mapping map[string][]string, errors *Val
 			}
 		}
 	}
+}
+
+func Kebabify(input string) string {
+	return strings.ReplaceAll(strings.ToLower(input), " ", "-")
 }
