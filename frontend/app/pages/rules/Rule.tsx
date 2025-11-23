@@ -315,7 +315,7 @@ export default function RulePage() {
 
             <div className="grid gap-2">
               <Label className="text-lg font-semibold">
-                Rule Logic (Graph)
+                Conditions
               </Label>
               <div className="border rounded-lg p-6 bg-card">
                 <NodeForm node={graph} onChange={setGraph} isRoot />
