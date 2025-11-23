@@ -51,6 +51,10 @@ export type Rule = {
 
 export type CreateRule = Pick<Rule, "name" | "graph" | "active" | "outcome">;
 
+export const isExistingRule = (rule: Rule | CreateRule): rule is Rule => {
+  return (rule as Rule).id !== undefined;
+}
+
 export type ValidationError = {
   message: string;
   location: string;

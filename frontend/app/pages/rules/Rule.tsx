@@ -257,6 +257,7 @@ export default function RulePage() {
             removeOutcomeEntry={removeOutcomeEntry}
             updateOutcomeEntry={updateOutcomeEntry}
             handleSubmit={handleSubmit}
+            getRule={getRuleObject}
           />
         </TabsContent>
         <TabsContent value="evaluations">

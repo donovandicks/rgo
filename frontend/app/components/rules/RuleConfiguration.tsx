@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { NodeForm } from "@/components/rules/NodeForm.tsx";
 import { type OutcomeEntry, OutcomeSection } from "./OutcomeSection.tsx";
-import type { Node } from "@/lib/rules/types.ts";
+import type { CreateRule, Node } from "@/lib/rules/types.ts";
+import { TestSection } from "./TestSection.tsx";
 
 interface RuleConfigurationProps {
   name: string;
@@ -24,6 +25,7 @@ interface RuleConfigurationProps {
     value: string,
   ) => void;
   handleSubmit: (e: React.FormEvent) => void;
+  getRule: () => CreateRule;
 }
 
 export function RuleConfiguration({
@@ -39,6 +41,7 @@ export function RuleConfiguration({
   removeOutcomeEntry,
   updateOutcomeEntry,
   handleSubmit,
+  getRule,
 }: RuleConfigurationProps) {
   return (
     <form id="rule-config-form" onSubmit={handleSubmit} className="grid gap-8">
@@ -106,6 +109,11 @@ export function RuleConfiguration({
             valueClassName="font-mono text-sm"
           />
         </div>
+      </div>
+
+      <div className="grid gap-2 border rounded-lg p-6 bg-card">
+        <Label className="text-lg font-semibold">Test</Label>
+        <TestSection getRule={getRule} />
       </div>
     </form>
   );
