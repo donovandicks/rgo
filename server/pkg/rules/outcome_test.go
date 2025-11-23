@@ -63,6 +63,17 @@ func TestOutcome_Templatize(t *testing.T) {
 				"groups": {"team-<no value>"},
 			},
 		},
+		"kebabify template fn": {
+			outcome: rules.Outcome{
+				Dynamic: map[string][]string{
+					"groups": {"team-{{ kebabify .team }}"},
+				},
+			},
+			data: map[string]any{"team": "Gold Team"},
+			expected: map[string][]string{
+				"groups": {"team-gold-team"},
+			},
+		},
 	}
 
 	for tname, tc := range cases {
