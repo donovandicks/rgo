@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
-import type { Rule } from "../../../lib/rules/types.ts";
+import type { Rule } from "@/lib/rules/types.ts";
 import { DataTableColumnHeader } from "./data-table-column-header.tsx";
 import { DataTableRowActions } from "./data-table-row-actions.tsx";
 import { Button } from "@/components/ui/button.tsx";

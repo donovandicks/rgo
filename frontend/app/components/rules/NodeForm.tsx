@@ -1,7 +1,7 @@
-import type { Edges, Node } from "../../lib/rules/types.ts";
+import type { Edges, Node } from "@/lib/rules/types.ts";
 import { ConditionForm } from "./ConditionForm.tsx";
 import { EdgesForm } from "./EdgesForm.tsx";
-import { Button } from "../ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { Plus, Trash2 } from "lucide-react";
 
 interface NodeFormProps {
