@@ -109,6 +109,7 @@ description = "Build the backend docker container"
 run = "docker buildx bake rgo"
 
 [tasks.run-backend]
+description = "Run the compiled backend application"
 depends = ["build-backend"]
 run = '''
 #!/usr/bin/env bash
@@ -123,6 +124,7 @@ OTEL_RESOURCE_ATTRIBUTES = "service.name=rgo"
 OTEL_METRIC_EXPORT_INTERVAL = "5000"
 
 [tasks.dev-backend]
+description = "Start backend services locally with hot reloading"
 run = '''
 #!/usr/bin/env bash
 
@@ -136,6 +138,7 @@ description = "Build the frontend docker container"
 run = "docker buildx bake web"
 
 [tasks.dev-frontend]
+description = "Start frontend services locally with hot reloading"
 run = '''
 #!/usr/bin/env bash
 
