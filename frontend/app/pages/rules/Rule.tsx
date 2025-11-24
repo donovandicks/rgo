@@ -261,7 +261,7 @@ export default function RulePage() {
           />
         </TabsContent>
         <TabsContent value="evaluations">
-          <RuleEvaluations />
+          <RuleEvaluations ruleId={rule?.id!} />
         </TabsContent>
       </Tabs>
     </div>
