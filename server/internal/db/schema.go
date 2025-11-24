@@ -44,7 +44,7 @@ type Aggregate struct {
 	ExecCount      int       `gorm:"type:integer;not null"`
 	PassCount      int       `gorm:"type:integer;not null"`
 	FailCount      int       `gorm:"type:integer;not null"`
-	AverageLatency float64   `gorm:"type:float(3);not null"`
+	AverageLatency float64   `gorm:"type:float(3);not null"` // Average evaluation latency in microseconds
 }
 
 func (Aggregate) TableName() string {
