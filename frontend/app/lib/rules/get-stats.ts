@@ -14,6 +14,12 @@ export type StatItem = {
   averageLatency: number;
 };
 
+/**
+ * Retrieve evaluation statistics for a specific rule.
+ *
+ * @param id - The ID of the rule to get stats for.
+ * @returns A list of evaluation statistics over time for the rule.
+ */
 export async function getRuleStats(id: string): Promise<StatItem[]> {
   const response = await fetch(`/api/rules/${id}/stats`);
   if (!response.ok) {

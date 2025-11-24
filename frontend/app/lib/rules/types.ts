@@ -1,14 +1,14 @@
-/**
- * Defines outcomes of the rule for successful evaluations.
- *
- * Static properties are strictly defined by the user with a key
- * mapping to a list of values, e.g. { "discount": ["10%"], "countries": ["US", "CA"] }
- *
- * Dynamic properties are similarly defined by the user but the
- * values are valid Golang templates, e.g. { "discount": ["{{ .Discount }}%"], "countries": ["{{ .Country }}"] }
- */
+/** Defines outcomes of the rule for successful evaluations. */
 export type Outcome = {
+  /**
+   * Static properties are strictly defined by the user with a key
+   * mapping to a list of values, e.g. { "discount": ["10%"], "countries": ["US", "CA"] }
+   */
   static: Record<string, string[]>;
+  /*
+   * Dynamic properties are similarly defined by the user but the
+   * values are valid Golang templates, e.g. { "discount": ["{{ .Discount }}%"], "countries": ["{{ .Country }}"] }
+   */
   dynamic: Record<string, string[]>;
 };
 

@@ -1,5 +1,6 @@
 import type { Condition, CreateRule, Outcome } from "./types.ts";
 
+/** Trace containing evaluation results for an individual condition. */
 export type EvalTrace = Condition & {
   /** The actual test value retrieved from the input data. */
   actualValue: unknown;
@@ -7,6 +8,7 @@ export type EvalTrace = Condition & {
   result: boolean;
 };
 
+/** Total result of a rule evaluation. */
 export type EvalResult = {
   /** Whether the data passed rule evaluation. */
   passed: boolean;

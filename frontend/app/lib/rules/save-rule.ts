@@ -1,13 +1,16 @@
 import type { CreateRule, ValidationError } from "./types.ts";
 
-export type SaveRuleResponse = { id: string } | { errors: ValidationError[] };
+export type CreateRuleResponse = { id: string } | { errors: ValidationError[] };
 
 /**
- * Saves a rule to the server.
- * @param rule The rule to save.
- * @returns A promise that resolves to a SaveRuleResponse object.
+ * Create a new rule in the system.
+ *
+ * @param rule The rule to create.
+ * @returns Either the ID of the created rule or a list of validation errors.
  */
-export async function saveRule(rule: CreateRule): Promise<SaveRuleResponse> {
+export async function createRule(
+  rule: CreateRule,
+): Promise<CreateRuleResponse> {
   const response = await fetch("/api/rules/", {
     method: "POST",
     headers: {
@@ -16,5 +19,5 @@ export async function saveRule(rule: CreateRule): Promise<SaveRuleResponse> {
     body: JSON.stringify({ rule }),
   });
 
-  return (await response.json()) as SaveRuleResponse;
+  return (await response.json()) as CreateRuleResponse;
 }

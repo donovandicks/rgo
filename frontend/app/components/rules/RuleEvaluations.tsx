@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button.tsx";
 import { RefreshCcw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getRuleStats } from "@/lib/rules/get-stats.ts";
-import { delay } from "@std/async";
 import { cn } from "../../lib/utils.ts";
 import { useState } from "react";
 

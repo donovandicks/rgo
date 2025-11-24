@@ -3,10 +3,12 @@ import type { CreateRule, ValidationError } from "./types.ts";
 export type UpdateRuleResponse = { id: string } | { errors: ValidationError[] };
 
 /**
- * Updates a rule on the server.
+ * Update an existing rule in the system.
+ *
  * @param id The ID of the rule to update.
  * @param rule The rule data to update.
- * @returns A promise that resolves to a UpdateRuleResponse object.
+ *
+ * @returns The ID of the rule if sucessful, otherwise a list of validation errors.
  */
 export async function updateRule(
   id: string,

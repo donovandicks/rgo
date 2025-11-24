@@ -10,7 +10,7 @@ import type {
 } from "@/lib/rules/types.ts";
 import { validateRule } from "@/lib/rules/validate-rule.ts";
 import { updateRule } from "@/lib/rules/update-rule.ts";
-import { saveRule } from "@/lib/rules/save-rule.ts";
+import { createRule } from "@/lib/rules/create-rule.ts";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.tsx";
 import { Separator } from "@/components/ui/separator.tsx";
@@ -143,7 +143,7 @@ export default function RulePage() {
     try {
       let response;
       if (isNew) {
-        response = await saveRule(updatedRule);
+        response = await createRule(updatedRule);
       } else {
         response = await updateRule(rule.id, updatedRule);
       }
