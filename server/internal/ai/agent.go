@@ -6,18 +6,16 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 
 	_ "github.com/joho/godotenv/autoload"
 )
 
 type Provider string
 
-const (
-	ProviderOpenAI Provider = "openai"
-	ProviderMock   Provider = "mock"
-)
+const ProviderMock Provider = "mock"
 
-var Providers []Provider = []Provider{ProviderOpenAI, ProviderMock}
+var Providers []Provider = []Provider{ProviderOpenAI, ProviderGemini, ProviderMock}
 
 // Role defines the source of the message in an AI chat.
 type Role string
@@ -31,6 +29,10 @@ const (
 // ReasoningLevel controls the reasoning settings for the AI Model.
 // Only applicable for supporting providers and models.
 type ReasoningLevel string
+
+func (rl ReasoningLevel) ToUpper() string {
+	return strings.ToUpper(string(rl))
+}
 
 const (
 	ReasoningHigh   ReasoningLevel = "high"
@@ -91,6 +93,11 @@ func (b *AgentBuilder) WithProvider(provider Provider) *AgentBuilder {
 }
 
 // WithReasoningLevel sets the reasoning level for the agent.
+//
+// NOTE: The latest LLMs are capable of dynamically determining the required
+// level of reasoning for a given task. It is typically effective to defer to
+// the model provider for reasoning, but this option can be set to force the
+// desired reasoning.
 func (b *AgentBuilder) WithReasoningLevel(level ReasoningLevel) *AgentBuilder {
 	b.Options.ReasoningLevel = level
 	return b
@@ -119,8 +126,7 @@ func (b *AgentBuilder) WithTracing(enabled bool) *AgentBuilder {
 	return b
 }
 
-// Validate verifies that all required options have been configured with valid options.
-func (b *AgentBuilder) Validate() error {
+func (b *AgentBuilder) validateGlobalOptions() error {
 	if b.Options.Name == "" {
 		return NewInvalidAgentOptionError("Name", "agent name cannot be empty")
 	}
@@ -130,11 +136,36 @@ func (b *AgentBuilder) Validate() error {
 	}
 
 	if !slices.Contains(Providers, b.Options.Provider) {
-		return NewInvalidAgentOptionError("Provider", fmt.Sprintf("'%s' is not a valid provider", b.Options.Provider))
+		return NewInvalidAgentOptionError("Provider", "'%s' is not a valid provider", b.Options.Provider)
 	}
 
 	if b.Options.SystemPrompt == "" {
 		return NewInvalidAgentOptionError("System Prompt", "system prompt cannot be empty")
+	}
+
+	return nil
+}
+
+// Validate verifies that all required options have been configured with valid options.
+func (b *AgentBuilder) Validate() error {
+	if err := b.validateGlobalOptions(); err != nil {
+		return err
+	}
+
+	switch b.Options.Provider {
+	case ProviderGemini:
+		if b.Options.ReasoningLevel == ReasoningMedium {
+			return NewInvalidAgentOptionError("Reasoning Level", "gemini currently only supports 'low' or 'high' reasoning")
+		}
+
+		if !IsValidGeminiModel(b.Options.Model) {
+			return NewInvalidAgentOptionError("Model", "'%s' is not a valid gemini model", b.Options.Model)
+		}
+	case ProviderOpenAI:
+		if !IsValidOpenAIModel(b.Options.Model) {
+			return NewInvalidAgentOptionError("Model", "'%s' is not a valid openai model", b.Options.Model)
+		}
+	default:
 	}
 
 	return nil
@@ -153,6 +184,8 @@ func (b *AgentBuilder) Build() (Agent, error) {
 	switch b.Options.Provider {
 	case ProviderOpenAI:
 		return NewOpenAIAgent(b.Options)
+	case ProviderGemini:
+		return NewGeminiAgent(b.Options)
 	case ProviderMock:
 		return NewMockAgent(b.Options)
 	default:
@@ -179,9 +212,7 @@ func NewMockAgent(opts *AgentOptions) (Agent, error) {
 	}, nil
 }
 
-func (m MockAgent) Model() string      { return m.model }
-func (m MockAgent) Name() string       { return m.name }
-func (m MockAgent) Provider() Provider { return ProviderMock }
-func (m MockAgent) Run(context.Context, string) (string, error) {
-	return "executed", nil
-}
+func (m MockAgent) Model() string                               { return m.model }
+func (m MockAgent) Name() string                                { return m.name }
+func (m MockAgent) Provider() Provider                          { return ProviderMock }
+func (m MockAgent) Run(context.Context, string) (string, error) { return "executed", nil }
