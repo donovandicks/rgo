@@ -3,6 +3,7 @@ package ai
 import (
 	"context"
 	"encoding/json"
+	"slices"
 
 	"github.com/openai/openai-go"
 	"github.com/openai/openai-go/responses"
@@ -11,6 +12,29 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 )
+
+const (
+	ProviderOpenAI Provider = "openai"
+
+	GPT51    = "gpt-5.1"
+	GPT5Pro  = "gpt-5-pro"
+	GPT50    = "gpt-5"
+	GPT5Mini = "gpt-5-mini"
+	GPT5Nano = "gpt-5-nano"
+)
+
+var OpenAIModels = []string{
+	GPT51,
+	GPT5Pro,
+	GPT50,
+	GPT5Mini,
+	GPT5Nano,
+}
+
+// IsValidOpenAIModel checks if a given model name is a valid OpenAI Model.
+func IsValidOpenAIModel(model string) bool {
+	return slices.Contains(OpenAIModels, model)
+}
 
 type OpenAIAgent struct {
 	client         openai.Client
