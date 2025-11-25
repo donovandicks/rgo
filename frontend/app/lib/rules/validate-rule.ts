@@ -1,9 +1,7 @@
 import type { CreateRule } from "./types.ts";
 import type { ValidationError } from "./types.ts";
 
-export type ValidateRuleResponse =
-  | { valid: true }
-  | { valid: false; errors: ValidationError[] };
+export type ValidateRuleResponse = { valid: boolean; errors: ValidationError[] };
 
 /**
  * Validates a rule.
