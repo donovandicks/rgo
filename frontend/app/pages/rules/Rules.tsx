@@ -25,14 +25,14 @@ export default function RulesPage() {
   return (
     <div className="container mx-auto py-8 w-full">
       <div className="flex items-center justify-between mb-1">
-        <div>
+        <div className="mt-1">
           <h2 className="text-3xl font-bold tracking-tight">Rules</h2>
           <p className="text-muted-foreground">
             Manage and configure your business rules.
           </p>
         </div>
         <Link to="/rules/new">
-          <Button variant="outline" size="sm">
+          <Button type="button">
             <Plus /> New
           </Button>
         </Link>

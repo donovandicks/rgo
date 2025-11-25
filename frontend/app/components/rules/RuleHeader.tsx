@@ -43,7 +43,7 @@ export function RuleHeader({
           form="rule-config-form"
           disabled={hasErrors}
         >
-          <Save className="mr-2 h-4 w-4" />
+          <Save className="mr-1 h-4 w-4" />
           {isNew ? "Create Rule" : "Save Changes"}
         </Button>
       </div>
