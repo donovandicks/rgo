@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import { useLoaderData, useNavigate } from "react-router";
+import { useLoaderData, useLocation, useNavigate } from "react-router";
 import { AlertCircleIcon } from "lucide-react";
 import type {
   CreateRule,
@@ -25,8 +25,18 @@ import { RuleHeader } from "@/components/rules/RuleHeader.tsx";
 import { RuleConfiguration } from "@/components/rules/RuleConfiguration.tsx";
 import type { OutcomeEntry } from "@/components/rules/OutcomeSection.tsx";
 
+const tabs = {
+  configuration: "configuration",
+  evaluations: "evaluations",
+} as const;
+type TabName = keyof typeof tabs;
+const isTabName = (name: string): name is TabName =>
+  Object.values(tabs).includes(name as TabName);
+const DefaultTab = tabs.configuration;
+
 /** Page for displaying and updating a single rule. */
 export default function RulePage() {
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const data = useLoaderData() as { rule: Rule } | undefined;
   const rule = data?.rule;
@@ -237,7 +247,14 @@ export default function RulePage() {
 
       <Separator className="mb-6" />
 
-      <Tabs defaultValue="configuration" className="w-full">
+      <Tabs
+        defaultValue={DefaultTab}
+        value={isTabName(hash.slice(1)) ? hash.slice(1) : DefaultTab}
+        onValueChange={(value) => {
+          window.location.hash = `#${value}`;
+        }}
+        className="w-full"
+      >
         <TabsList className="mb-4">
           <TabsTrigger value="configuration">Configuration</TabsTrigger>
           {!isNew && <TabsTrigger value="evaluations">Evaluations</TabsTrigger>}
