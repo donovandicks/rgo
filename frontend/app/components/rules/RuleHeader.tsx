@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button.tsx";
+import { ButtonGroup } from "@/components/ui/button-group.tsx";
 import { ChevronLeft, Save } from "lucide-react";
 import { Link } from "react-router";
+import { GenerateRuleButton } from "./GenerateRuleButton.tsx";
 
 interface RuleHeaderProps {
   isNew: boolean;
@@ -28,15 +30,18 @@ export function RuleHeader({
         </h1>
       </div>
       <div className="flex gap-2">
-        <Button
-          id="validate"
-          type="button"
-          variant="secondary"
-          onClick={onValidate}
-          className="hover:bg-secondary/60"
-        >
-          Validate
-        </Button>
+        <ButtonGroup>
+          <GenerateRuleButton />
+          <Button
+            id="validate"
+            type="button"
+            variant="outline"
+            onClick={onValidate}
+            className="hover:bg-secondary/60"
+          >
+            Validate
+          </Button>
+        </ButtonGroup>
         <Button
           id="submit"
           type="submit"
