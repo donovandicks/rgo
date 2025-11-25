@@ -1,6 +1,6 @@
 module github.com/donovandicks/rgo
 
-go 1.25.3
+go 1.25.4
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
