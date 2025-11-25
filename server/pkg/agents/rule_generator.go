@@ -63,10 +63,9 @@ var generatorPrompt string = new(ai.PromptBuilder).
 
 func NewGeneratorAgent() (ai.Agent, error) {
 	return ai.NewAgentBuilder().
-		WithModel("gpt-5").
+		WithModel(ai.Gemini3ProPreview).
 		WithName("rule-generator").
-		WithProvider(ai.ProviderOpenAI).
-		WithReasoningLevel(ai.ReasoningMedium).
+		WithProvider(ai.ProviderGemini).
 		WithResponseSchema("rule_schema", "The desired schema of the generated rule", rules.RuleSchema()).
 		WithSystemPrompt(generatorPrompt).
 		WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true").
