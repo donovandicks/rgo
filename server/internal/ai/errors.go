@@ -11,6 +11,6 @@ func (e InvalidAgentOptionError) Error() string {
 	return fmt.Sprintf("Invalid value for Agent Option %s: %s", e.Option, e.Reason)
 }
 
-func NewInvalidAgentOptionError(option, reason string) InvalidAgentOptionError {
-	return InvalidAgentOptionError{Option: option, Reason: reason}
+func NewInvalidAgentOptionError(option, reason string, args ...any) InvalidAgentOptionError {
+	return InvalidAgentOptionError{Option: option, Reason: fmt.Sprintf(reason, args...)}
 }
