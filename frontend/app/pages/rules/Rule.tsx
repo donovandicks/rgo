@@ -251,6 +251,7 @@ export default function RulePage() {
         defaultValue={DefaultTab}
         value={isTabName(hash.slice(1)) ? hash.slice(1) : DefaultTab}
         onValueChange={(value) => {
+          // deno-lint-ignore no-window
           window.location.hash = `#${value}`;
         }}
         className="w-full"
