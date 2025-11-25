@@ -1,7 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { Link } from "react-router";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { columns, DataTable } from "@/components/rules/RulesTable.tsx";
 import { listRules } from "@/lib/rules/list-rules.ts";
+import { Separator } from "@/components/ui/separator.tsx";
 
 /** Page for displaying a list of rules. */
 export default function RulesPage() {
@@ -19,15 +23,21 @@ export default function RulesPage() {
   }
 
   return (
-    <div className="hidden h-full flex-1 flex-col space-y-8 p-8 md:flex">
-      <div className="flex items-center justify-between space-y-2">
+    <div className="container mx-auto py-8 w-full">
+      <div className="flex items-center justify-between mb-1">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Rules</h2>
+          <h2 className="text-3xl font-bold tracking-tight">Rules</h2>
           <p className="text-muted-foreground">
             Manage and configure your business rules.
           </p>
         </div>
+        <Link to="/rules/new">
+          <Button variant="outline" size="sm">
+            <Plus /> New
+          </Button>
+        </Link>
       </div>
+      <Separator className="mb-6" />
       <DataTable
         columns={columns}
         data={data?.rules ?? []}
