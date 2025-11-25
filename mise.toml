@@ -117,6 +117,7 @@ run = '''
 ./dist/main
 '''
 [tasks.run-backend.env]
+AGENT_TRACING_ENABLED = true
 OTEL_SERVICE_NAME = "rgo"
 OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"
 OTEL_EXPORTER_PYROSCOPE_ENDPOINT = "http://localhost:4040"
@@ -129,6 +130,8 @@ run = '''
 #!/usr/bin/env bash
 
 mise run up --profiles otel
+
+trap "mise run down" SIGINT
 
 watchexec -r -e go -i "server/internal/db/**" -- mise run run-backend
 '''
