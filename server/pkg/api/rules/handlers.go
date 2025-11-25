@@ -276,6 +276,9 @@ func (r *RulesRoute) GenerateRule(ctx context.Context, input *GenerateRuleInput)
 		pb.WithItems(insightContents...)
 	}
 
+	// TODO: Parameterize timeouts for agents
+	ctx, cancel := context.WithTimeout(ctx, 1*time.Minute)
+	defer cancel()
 	ruleJSON, err := r.generator.Run(ctx, pb.Build())
 	if err != nil {
 		return nil, apierr.NewInternalServerError(ctx, err)
