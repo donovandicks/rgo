@@ -91,6 +91,7 @@
     "jsxImportSource": "react"
   },
   "exclude": [
+    ".github/",
     ".vscode/",
     ".zed/",
     "dist/",
