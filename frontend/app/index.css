@@ -118,3 +118,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes rainbow-wipe {
+  0% {
+    transform: translateX(-100%) skewX(-15deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-15deg);
+  }
+}
+
+.animate-rainbow-wipe {
+  animation: rainbow-wipe 1.5s ease-in-out forwards;
+}

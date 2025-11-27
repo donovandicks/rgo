@@ -24,6 +24,7 @@ export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [prompt, setPrompt] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
+  const [hasHovered, setHasHovered] = useState<boolean>(false);
   const handleGenerate = async (prompt: string) => {
     setIsGenerating(true);
     const rule = await generateRule(prompt);
@@ -40,10 +41,21 @@ export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
           id="generate"
           type="button"
           variant="outline"
-          className="hover:bg-secondary/60"
+          className="relative overflow-hidden hover:bg-secondary/60"
           onClick={() => setIsOpen(true)}
+          onMouseEnter={() => {
+            setHasHovered(true);
+          }}
+          onMouseLeave={() => {
+            setHasHovered(false);
+          }}
         >
-          <Sparkles /> Generate
+          {hasHovered && (
+            <span className="absolute inset-0 block h-full w-full -skew-x-12 bg-gradient-to-r from-transparent via-red-500/20 via-yellow-500/20 via-green-500/20 via-blue-500/20 via-purple-500/20 to-transparent animate-rainbow-wipe" />
+          )}
+          <span className="relative z-10 flex items-center gap-2">
+            <Sparkles /> Generate
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent>
