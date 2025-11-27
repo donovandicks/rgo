@@ -2,6 +2,7 @@ package ai
 
 import (
 	"context"
+	"log/slog"
 	"slices"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -37,6 +38,7 @@ type GeminiAgent struct {
 	reasponseSchema map[string]any
 	systemPrompt    string
 	tracingEnabled  bool
+	logger          *slog.Logger
 }
 
 func NewGeminiAgent(opts *AgentOptions) (Agent, error) {
@@ -53,6 +55,7 @@ func NewGeminiAgent(opts *AgentOptions) (Agent, error) {
 		reasponseSchema: opts.ResponseSchema.Schema,
 		systemPrompt:    opts.SystemPrompt,
 		tracingEnabled:  opts.TracingEnabled,
+		logger:          slog.With("name", opts.Name, "model", opts.Model),
 	}
 
 	return agent, nil
@@ -65,6 +68,8 @@ func (a *GeminiAgent) Provider() Provider { return ProviderGemini }
 func (a *GeminiAgent) Run(ctx context.Context, prompt string) (string, error) {
 	var traceCtx context.Context
 	var span trace.Span
+
+	a.logger.Info("starting agent")
 	if a.tracingEnabled {
 		traceCtx, span = startAgentTrace(ctx, a, prompt)
 		defer span.End()
@@ -98,6 +103,7 @@ func (a *GeminiAgent) Run(ctx context.Context, prompt string) (string, error) {
 		params,
 	)
 	if err != nil {
+		a.logger.Error("agent request failed", "error", err)
 		if span != nil {
 			span.RecordError(err)
 			span.SetStatus(codes.Error, err.Error())
@@ -109,5 +115,6 @@ func (a *GeminiAgent) Run(ctx context.Context, prompt string) (string, error) {
 	if span != nil {
 		span.SetAttributes(attribute.String("output", output))
 	}
+	a.logger.Info("received agent response")
 	return output, nil
 }
