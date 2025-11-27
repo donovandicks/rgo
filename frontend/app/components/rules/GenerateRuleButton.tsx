@@ -14,28 +14,34 @@ import { Spinner } from "@/components/ui/spinner.tsx";
 import { generateRule } from "@/lib/rules/generate-rule.ts";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
+import { type Rule } from "@/lib/rules/types.ts";
 
-export function GenerateRuleButton() {
+interface GenerateRuleButtonProps {
+  onGenerate: (rule: Rule) => void;
+}
+
+export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
+  const [isOpen, setIsOpen] = useState<boolean>(false);
   const [prompt, setPrompt] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const handleGenerate = async (prompt: string) => {
     setIsGenerating(true);
     const rule = await generateRule(prompt);
-    console.log(rule);
-    // TODO: Raise the generated rule to the page state
-
-    // TODO: Close the dialog on successful generation
+    console.log("response", rule);
+    onGenerate(rule);
     setIsGenerating(false);
+    setIsOpen(false);
   };
 
   return (
-    <Dialog>
+    <Dialog open={isOpen}>
       <DialogTrigger asChild>
         <Button
           id="generate"
           type="button"
           variant="outline"
           className="hover:bg-secondary/60"
+          onClick={() => setIsOpen(true)}
         >
           <Sparkles /> Generate
         </Button>
@@ -53,7 +59,11 @@ export function GenerateRuleButton() {
         />
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsOpen(false)}
+            >
               Cancel
             </Button>
           </DialogClose>

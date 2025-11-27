@@ -225,6 +225,10 @@ export default function RulePage() {
         isNew={isNew}
         name={name}
         onValidate={handleValidate}
+        onGenerate={(rule: Rule) => {
+          setName(rule.name);
+          setGraph(rule.graph);
+        }}
         hasErrors={errors.length > 0}
       />
 

@@ -3,11 +3,13 @@ import { ButtonGroup } from "@/components/ui/button-group.tsx";
 import { ChevronLeft, Save } from "lucide-react";
 import { Link } from "react-router";
 import { GenerateRuleButton } from "./GenerateRuleButton.tsx";
+import { type Rule } from "@/lib/rules/types.ts";
 
 interface RuleHeaderProps {
   isNew: boolean;
   name: string;
   onValidate: () => void;
+  onGenerate: (rule: Rule) => void;
   hasErrors: boolean;
 }
 
@@ -15,6 +17,7 @@ export function RuleHeader({
   isNew,
   name,
   onValidate,
+  onGenerate,
   hasErrors,
 }: RuleHeaderProps) {
   return (
@@ -31,7 +34,7 @@ export function RuleHeader({
       </div>
       <div className="flex gap-2">
         <ButtonGroup>
-          <GenerateRuleButton />
+          <GenerateRuleButton onGenerate={onGenerate} />
           <Button
             id="validate"
             type="button"
