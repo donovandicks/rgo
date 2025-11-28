@@ -17,7 +17,7 @@ export const columns: ColumnDef<Rule>[] = [
           (table.getIsSomePageRowsSelected() && "indeterminate")}
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
-        className="translate-y-[2px]"
+        className="translate-y-0.5"
       />
     ),
     cell: ({ row }) => (
@@ -25,7 +25,7 @@ export const columns: ColumnDef<Rule>[] = [
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
         aria-label="Select row"
-        className="translate-y-[2px]"
+        className="translate-y-0.5"
       />
     ),
     enableSorting: false,
@@ -40,7 +40,7 @@ export const columns: ColumnDef<Rule>[] = [
       />
     ),
     cell: ({ row }) => (
-      <div className="w-[80px]">
+      <div className="w-20">
         <Button
           variant="ghost"
           onClick={(e) => {
@@ -49,7 +49,7 @@ export const columns: ColumnDef<Rule>[] = [
             toast.success("Copied ID");
           }}
         >
-          {row.getValue("id")}
+          {(row.getValue("id") as string).slice(0, 8)}
         </Button>
       </div>
     ),
@@ -90,7 +90,7 @@ export const columns: ColumnDef<Rule>[] = [
     cell: ({ row }) => (
       <Checkbox
         checked={row.getValue("active")}
-        className="translate-y-[2px]"
+        className="translate-y-0.5"
       />
     ),
     filterFn: (row, id, value) => {
