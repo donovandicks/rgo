@@ -2,7 +2,7 @@
 _.file = ".env"
 CGO_ENABLED = "0"
 GOEXPERIMENT = "jsonv2,greenteagc"
-COMPOSE_BAKE = true 
+COMPOSE_BAKE = true
 
 [tasks.check]
 description = "Check formatting"
