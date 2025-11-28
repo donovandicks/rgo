@@ -56,7 +56,7 @@ export function RuleConfiguration({
               setName(e.target.value)}
             placeholder="e.g. Premium User Discount"
             required
-            className="max-w-480px"
+            className="max-w-480px bg-card"
           />
         </Field>
         <div className="col-span-1">{/* Spacer */}</div>
