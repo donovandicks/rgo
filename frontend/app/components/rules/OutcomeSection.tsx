@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
+import { TagInput } from "@/components/ui/tag-input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -62,13 +63,13 @@ export function OutcomeSection({
             value={entry.key}
             onChange={(e) =>
               onUpdate(entry.id, "key", e.target.value)}
-            className="w-1/3"
+            className="w-1/3 h-10"
           />
-          <Input
+          <TagInput
             placeholder={placeholderValue}
             value={entry.values}
-            onChange={(e) =>
-              onUpdate(entry.id, "values", e.target.value)}
+            onChange={(value) =>
+              onUpdate(entry.id, "values", value)}
             className={`flex-1 ${valueClassName || ""}`}
           />
           <Button
