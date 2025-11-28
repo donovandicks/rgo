@@ -25,14 +25,27 @@ import { RuleHeader } from "@/components/rules/RuleHeader.tsx";
 import { RuleConfiguration } from "@/components/rules/RuleConfiguration.tsx";
 import type { OutcomeEntry } from "@/components/rules/OutcomeSection.tsx";
 
-const tabs = {
-  configuration: "configuration",
-  evaluations: "evaluations",
-} as const;
-type TabName = keyof typeof tabs;
-const isTabName = (name: string): name is TabName =>
-  Object.values(tabs).includes(name as TabName);
-const DefaultTab = tabs.configuration;
+const tabs = [
+  {
+    title: "Configuration",
+    value: "configuration",
+    onNew: true,
+    default: true,
+  },
+  {
+    title: "Evaluations",
+    value: "evaluations",
+    onNew: false,
+  },
+  {
+    title: "History",
+    value: "history",
+    onNew: false,
+  },
+] as const;
+
+const defaultTab = tabs[0];
+const isTabName = (name: string): boolean => tabs.some((t) => t.value === name);
 
 /** Page for displaying and updating a single rule. */
 export default function RulePage() {
@@ -252,17 +265,23 @@ export default function RulePage() {
       <Separator className="mb-6" />
 
       <Tabs
-        defaultValue={DefaultTab}
-        value={isTabName(hash.slice(1)) ? hash.slice(1) : DefaultTab}
+        defaultValue={defaultTab.value}
+        value={isTabName(hash.slice(1)) ? hash.slice(1) : defaultTab.value}
         onValueChange={(value) => {
           // deno-lint-ignore no-window
           window.location.hash = `#${value}`;
         }}
         className="w-full"
       >
-        <TabsList className="mb-4">
-          <TabsTrigger value="configuration">Configuration</TabsTrigger>
-          {!isNew && <TabsTrigger value="evaluations">Evaluations</TabsTrigger>}
+        <TabsList className="mb-4 bg-background rounded-none border-b p-0">
+          {tabs.map((t) => (
+            <TabsTrigger
+              value={t.value}
+              className="bg-background data-[state=active]:border-primary dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-2 border-transparent data-[state=active]:shadow-none"
+            >
+              {t.title}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         <TabsContent value="configuration">
