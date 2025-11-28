@@ -137,14 +137,27 @@ func (r *RulesRoute) Register(api huma.API) error {
 	huma.Register(
 		group,
 		huma.Operation{
-			OperationID:   "rules-save",
+			OperationID:   "rules-create",
 			Method:        http.MethodPost,
 			Path:          "/",
-			Summary:       "Save a rule to the database",
+			Summary:       "Create a new rule",
 			Tags:          []string{"rules"},
 			DefaultStatus: 201,
 		},
-		o11y.TraceRoute("save rule", r.SaveRule),
+		o11y.TraceRoute("create rule", r.SaveRule),
+	)
+
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID:   "rules-update",
+			Method:        http.MethodPut,
+			Path:          "/",
+			Summary:       "Update an existing rule",
+			Tags:          []string{"rules"},
+			DefaultStatus: 200,
+		},
+		o11y.TraceRoute("update rule", r.UpdateRule),
 	)
 
 	huma.Register(

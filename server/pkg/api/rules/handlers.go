@@ -335,6 +335,30 @@ func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveR
 	return resp, nil
 }
 
+func (r *RulesRoute) UpdateRule(ctx context.Context, input *SaveRuleInput) (*SaveRuleOutput, error) {
+	if err := input.Body.Rule.Validate(); err != nil {
+		var verrs rules.ValidationErrors
+		if ok := errors.As(err, &verrs); ok {
+			return nil, huma.Error422UnprocessableEntity("Rule validation failed", verrs)
+		}
+
+		return nil, huma.Error400BadRequest("Invalid rule structure")
+	}
+
+	orm, err := input.Body.Rule.ToORM()
+	if err != nil {
+		return nil, huma.Error400BadRequest("Invalid Rule")
+	}
+
+	if _, err = gorm.G[db.Rule](r.db).Updates(ctx, *orm); err != nil {
+		return nil, apierr.NewInternalServerError(ctx, err)
+	}
+
+	resp := &SaveRuleOutput{}
+	resp.Body.ID = orm.ID
+	return resp, nil
+}
+
 // ListRules returns rules currently stored in the database.
 func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRuleOutput, error) {
 	var results []db.Rule
