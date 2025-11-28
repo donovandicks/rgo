@@ -49,6 +49,7 @@
 package rules
 
 import (
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -83,7 +84,7 @@ type Rule struct {
 }
 
 // Eval executes the rule graph against the given data.
-func (r *Rule) Eval(data map[string]any) *EvalResult {
+func (r *Rule) Eval(ctx context.Context, data map[string]any) *EvalResult {
 	traces := []EvalTrace{}
 	passed := r.Graph.Eval(data, &traces)
 
@@ -95,7 +96,7 @@ func (r *Rule) Eval(data map[string]any) *EvalResult {
 	if passed && r.Outcome != nil {
 		result.Outcome = &Outcome{
 			Static:  r.Outcome.Static,
-			Dynamic: r.Outcome.Templatize(data),
+			Dynamic: r.Outcome.Templatize(ctx, data),
 		}
 	}
 

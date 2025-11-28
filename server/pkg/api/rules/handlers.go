@@ -68,7 +68,7 @@ func (r *RulesRoute) evalRule(ctx context.Context, data map[string]any, explain 
 	result.RuleID = ruleID
 	attrKey := func(name string) string { return fmt.Sprintf("results[%s].%s", ruleID, name) }
 
-	evalResult := rule.Eval(data)
+	evalResult := rule.Eval(ctx, data)
 	result.Passed = evalResult.Passed
 	result.Outcome = evalResult.Outcome
 	result.Traces = evalResult.Traces

@@ -3,6 +3,7 @@
 package rules_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -21,7 +22,7 @@ func BenchmarkRuleEval(b *testing.B) {
 
 	var result bool
 	for b.Loop() {
-		result = rule.Eval(data).Passed
+		result = rule.Eval(context.Background(), data).Passed
 	}
 
 	assert.True(b, result)
@@ -219,7 +220,7 @@ func TestRule_Eval(t *testing.T) {
 
 	for tname, tc := range cases {
 		t.Run(tname, func(t *testing.T) {
-			result := tc.rule.Eval(tc.data)
+			result := tc.rule.Eval(context.Background(), tc.data)
 
 			assert.Equal(t, tc.expectedResult, result.Passed)
 			assert.Equal(t, tc.expectedOutcome, result.Outcome)

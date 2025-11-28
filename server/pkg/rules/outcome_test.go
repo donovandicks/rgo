@@ -3,6 +3,7 @@
 package rules_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/donovandicks/rgo/server/pkg/rules"
@@ -78,7 +79,7 @@ func TestOutcome_Templatize(t *testing.T) {
 
 	for tname, tc := range cases {
 		t.Run(tname, func(t *testing.T) {
-			actual := tc.outcome.Templatize(tc.data)
+			actual := tc.outcome.Templatize(context.Background(), tc.data)
 			assert.Equal(t, tc.expected, actual)
 		})
 	}

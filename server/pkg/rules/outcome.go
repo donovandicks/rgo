@@ -1,10 +1,13 @@
 package rules
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"strings"
 	"text/template"
+
+	"go.opentelemetry.io/otel/trace"
 )
 
 var (
@@ -27,7 +30,10 @@ type Outcome struct {
 
 // Templatize executes the given template strings from the dynamic section of
 // the outcomes, using the input data as the source for the template data.
-func (o *Outcome) Templatize(data map[string]any) map[string][]string {
+func (o *Outcome) Templatize(ctx context.Context, data map[string]any) map[string][]string {
+	// TODO: Surface templating in the eval traces
+
+	span := trace.SpanFromContext(ctx)
 	results := make(map[string][]string, len(o.Dynamic))
 
 	if len(o.dynamicTemplate) != 0 {
@@ -36,8 +42,9 @@ func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 			for _, t := range values {
 				var str strings.Builder
 				if err := t.Execute(&str, data); err != nil {
-					slog.Error("failed to execute outcome template", "error", err)
-					// TODO: Better error handling
+					slog.ErrorContext(ctx, "failed to execute outcome template", "error", err)
+					span.RecordError(err)
+					continue
 				}
 
 				results[key] = append(results[key], str.String())
@@ -52,8 +59,9 @@ func (o *Outcome) Templatize(data map[string]any) map[string][]string {
 
 				var str strings.Builder
 				if err := t.Execute(&str, data); err != nil {
-					slog.Error("failed to execute outcome template", "error", err)
-					// TODO: Better error handling
+					slog.ErrorContext(ctx, "failed to execute outcome template", "error", err)
+					span.RecordError(err)
+					continue
 				}
 
 				results[key] = append(results[key], str.String())
