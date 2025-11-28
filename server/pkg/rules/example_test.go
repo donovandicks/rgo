@@ -11,9 +11,10 @@ import (
 )
 
 func ExampleRule_serde_json() {
+	var version int16 = 1
 	r := rules.Rule{
 		Name:    "Size Small",
-		Version: 1,
+		Version: &version,
 		Graph: &rules.Node{
 			Condition: rules.Condition{
 				Attribute: "size",
@@ -41,9 +42,10 @@ func ExampleRule_serde_json() {
 }
 
 func ExampleRule_serde_yaml() {
+	var version int16 = 1
 	r := rules.Rule{
 		Name:    "Size Small",
-		Version: 1,
+		Version: &version,
 		Graph: &rules.Node{
 			Condition: rules.Condition{
 				Attribute: "size",
