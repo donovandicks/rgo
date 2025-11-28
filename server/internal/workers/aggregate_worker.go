@@ -8,10 +8,12 @@ import (
 
 	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/donovandicks/rgo/server/internal/o11y"
+	"github.com/google/uuid"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
+	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
 
@@ -32,7 +34,7 @@ func NewAggregateWorker(db *gorm.DB) *AggregateWorker {
 }
 
 type AggregateKey struct {
-	RuleID      string
+	RuleID      uuid.UUID
 	WindowStart time.Time
 	WindowEnd   time.Time
 }
@@ -95,7 +97,7 @@ func (p *AggregateWorker) aggregateEvents(ctx context.Context) error {
 		}
 
 		if err := gorm.G[db.Aggregate](p.db).Create(ctx, &db.Aggregate{
-			RuleID:         key.RuleID,
+			RuleID:         datatypes.UUID(key.RuleID),
 			WindowStart:    key.WindowStart,
 			WindowEnd:      key.WindowEnd,
 			ExecCount:      value.ExecCount,

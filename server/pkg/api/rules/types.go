@@ -5,6 +5,7 @@ import (
 
 	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/donovandicks/rgo/server/pkg/rules"
+	"github.com/google/uuid"
 )
 
 type FormatRuleInput struct {
@@ -29,7 +30,7 @@ type EvaluateRuleInput struct {
 }
 
 type EvaluateResult struct {
-	RuleID      string            `json:"ruleId"`                // The Rule ID that was evaluated
+	RuleID      uuid.UUID         `json:"ruleId"`                // The Rule ID that was evaluated
 	RuleName    string            `json:"ruleName"`              // The Rule Name that was evaluated
 	Passed      bool              `json:"passed"`                // Whether the rule matched on the input data.
 	Outcome     *rules.Outcome    `json:"outcome,omitempty"`     // Outcomes of the evaluation, determined by the rule.
@@ -46,7 +47,7 @@ type EvaluateRuleOutput struct {
 }
 
 type EvaluateRuleByIDInput struct {
-	RuleID string `path:"id" minLength:"12" maxLength:"12"`
+	RuleID uuid.UUID `path:"id"`
 	Body   struct {
 		Data map[string]any `json:"data"`
 	}
@@ -102,7 +103,7 @@ type SaveRuleInput struct {
 
 type SaveRuleOutput struct {
 	Body struct {
-		ID string `json:"id" minLength:"12" maxLength:"12"`
+		ID string `json:"id"`
 	}
 }
 
@@ -117,7 +118,7 @@ type ListRuleOutput struct {
 }
 
 type GetRuleInput struct {
-	ID string `path:"id" minLength:"12" maxLength:"12"`
+	ID uuid.UUID `path:"id"`
 }
 
 type GetRuleOutput struct {
@@ -127,8 +128,8 @@ type GetRuleOutput struct {
 }
 
 type DisableRuleInput struct {
-	ID        string `path:"id" minLength:"12" maxLength:"12"`
-	Permanent bool   `query:"permanent" doc:"Permanently disabling a rule is a hard deletion from the database" required:"false"`
+	ID        uuid.UUID `path:"id"`
+	Permanent bool      `query:"permanent" doc:"Permanently disabling a rule is a hard deletion from the database" required:"false"`
 }
 
 type DisableRuleOutput struct {
@@ -138,7 +139,7 @@ type DisableRuleOutput struct {
 }
 
 type GetRuleStatsInput struct {
-	ID string `path:"id" minLength:"12" maxLength:"12"`
+	ID uuid.UUID `path:"id"`
 	// TODO: Add time window filtering
 }
 

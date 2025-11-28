@@ -37,6 +37,7 @@
     "@radix-ui/react-tabs": "npm:@radix-ui/react-tabs@^1.1.13",
     //
     "@monaco-editor/react": "npm:@monaco-editor/react@^4.7.0",
+    "@std/uuid": "jsr:@std/uuid@^1.0.9",
     "@std/yaml": "jsr:@std/yaml@^1.0.10",
     "@tanstack/react-query": "npm:@tanstack/react-query@^5.90.10",
     "@tanstack/react-table": "npm:@tanstack/react-table@^8.21.3",

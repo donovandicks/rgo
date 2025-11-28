@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/donovandicks/rgo/server/internal/ai"
+	"github.com/donovandicks/rgo/server/internal/utils"
 	"github.com/donovandicks/rgo/server/internal/workers"
 	apirules "github.com/donovandicks/rgo/server/pkg/api/rules"
 	"github.com/donovandicks/rgo/server/pkg/rules"
@@ -82,6 +83,8 @@ func getMetricAttributes(t *testing.T, dp metricdata.DataPoint[int64]) map[strin
 func TestEvaluate_MetricsRecording(t *testing.T) {
 	t.Parallel()
 
+	ruleId := utils.NewUUIDPtr()
+
 	cases := map[string]struct {
 		rule            *rules.Rule
 		data            map[string]any
@@ -93,7 +96,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 	}{
 		"successful evaluation without explanation": {
 			rule: &rules.Rule{
-				ID:   "test-rule-123",
+				ID:   ruleId,
 				Name: "Test Rule",
 				Graph: &rules.Node{
 					Condition: rules.Condition{
@@ -115,14 +118,14 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 				assert.Equal(t, int64(1), sum.DataPoints[0].Value)
 
 				attrs := getMetricAttributes(t, sum.DataPoints[0])
-				assert.Equal(t, "test-rule-123", attrs["rule_id"])
+				assert.Equal(t, (*ruleId).String(), attrs["rule_id"])
 				assert.Equal(t, false, attrs["explain_enabled"])
 				assert.Equal(t, true, attrs["passed"])
 			},
 		},
 		"evaluation with explanation success": {
 			rule: &rules.Rule{
-				ID:   "test-rule-456",
+				ID:   utils.NewUUIDPtr(),
 				Name: "Test Rule With Explanation",
 				Graph: &rules.Node{
 					Condition: rules.Condition{
@@ -149,7 +152,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 		},
 		"evaluation with explanation failure": {
 			rule: &rules.Rule{
-				ID:   "test-rule-789",
+				ID:   utils.NewUUIDPtr(),
 				Name: "Test Rule With Failed Explanation",
 				Graph: &rules.Node{
 					Condition: rules.Condition{
@@ -178,7 +181,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 				assert.Equal(t, "ai_explanation_failed", attrs["error_type"])
 			},
 		},
-		"rule without ID generates hash": {
+		"rule without ID generates UUID": {
 			rule: &rules.Rule{
 				Name: "Test Rule Without ID",
 				Graph: &rules.Node{
@@ -200,7 +203,7 @@ func TestEvaluate_MetricsRecording(t *testing.T) {
 				attrs := getMetricAttributes(t, sum.DataPoints[0])
 				ruleID, ok := attrs["rule_id"].(string)
 				assert.True(t, ok)
-				assert.Equal(t, 12, len(ruleID), "rule_id should be 12 char hash prefix")
+				assert.Equal(t, 36, len(ruleID), "rule_id should be 12 char hash prefix")
 			},
 		},
 	}
@@ -266,7 +269,7 @@ func TestEvaluate_ContextCancellation(t *testing.T) {
 
 	for range 5 {
 		rulesChan <- &rules.Rule{
-			ID:   "test-rule",
+			ID:   utils.NewUUIDPtr(),
 			Name: "Test Rule",
 			Graph: &rules.Node{
 				Condition: rules.Condition{

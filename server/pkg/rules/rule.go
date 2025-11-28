@@ -57,6 +57,7 @@ import (
 	"time"
 
 	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/google/uuid"
 	"gorm.io/datatypes"
 )
 
@@ -73,9 +74,9 @@ type EvalResult struct {
 // Rule is a graph of condition nodes linked together to form a logical
 // check that can be applied to arbitrary data.
 type Rule struct {
-	ID        string     `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
-	Hash      string     `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.
+	ID        *uuid.UUID `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
 	Name      string     `json:"name" yaml:"name"`                                      // Human readable name describing the rule's intended target(s).
+	Hash      string     `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.
 	Graph     *Node      `json:"graph" yaml:"graph" required:"true"`                    // The node condition graph that encodes the rule's logic.
 	Active    *bool      `json:"active,omitempty" yaml:"active,omitempty"`              // Whether the rule is available for evaluation.
 	Outcome   *Outcome   `json:"outcome,omitempty" yaml:"outcome,omitempty"`            // Business outcomes for targets that match the rule.
@@ -204,10 +205,8 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 	}
 
 	hash := r.GenerateHash()
-	id := hash[:12]
 
 	return &db.Rule{
-		ID:      id,
 		Name:    r.Name,
 		Rule:    datatypes.JSON(graphJSON),
 		Hash:    hash,
@@ -217,7 +216,9 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 
 // FromORM converts a given Gorm Rule into the API model for a Rule.
 func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
-	r.ID = rule.ID
+	parsed := uuid.MustParse(rule.ID.String())
+
+	r.ID = &parsed
 	isActive := !rule.DeletedAt.Valid
 	r.Active = &isActive
 	r.Name = rule.Name

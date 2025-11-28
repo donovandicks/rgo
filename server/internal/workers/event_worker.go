@@ -10,6 +10,7 @@ import (
 	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/donovandicks/rgo/server/internal/o11y"
 	"github.com/donovandicks/rgo/server/pkg/rules"
+	"github.com/google/uuid"
 	"go.opentelemetry.io/otel/codes"
 	"gorm.io/gorm"
 )
@@ -32,11 +33,11 @@ func NewEventWorker(db *gorm.DB, jobs <-chan EvalEvent) *EventWorker {
 }
 
 func eventToORM(e EvalEvent) *db.EvaluationEvent {
-	var ruleID string
-	if e.Rule.ID == "" {
-		ruleID = e.Rule.GenerateHash()[:12]
+	var ruleID uuid.UUID
+	if e.Rule.ID == nil || e.Rule.ID.String() == "" {
+		ruleID = uuid.New()
 	} else {
-		ruleID = e.Rule.ID
+		ruleID = *e.Rule.ID
 	}
 
 	dbEvent := &db.EvaluationEvent{

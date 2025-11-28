@@ -13,6 +13,7 @@ import (
 	"github.com/donovandicks/rgo/server/internal/ai"
 	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/donovandicks/rgo/server/internal/o11y"
+	"github.com/donovandicks/rgo/server/internal/utils"
 	"github.com/donovandicks/rgo/server/internal/workers"
 	apierr "github.com/donovandicks/rgo/server/pkg/api/errors"
 	"github.com/donovandicks/rgo/server/pkg/rules"
@@ -22,6 +23,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/yaml.v3"
+	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
 
@@ -62,10 +64,10 @@ func (r *RulesRoute) evalRule(ctx context.Context, data map[string]any, explain 
 	result := &EvaluateResult{RuleName: rule.Name}
 
 	ruleID := rule.ID
-	if ruleID == "" {
-		ruleID = rule.GenerateHash()[:12]
+	if ruleID == nil || ruleID.String() == "" {
+		ruleID = utils.NewUUIDPtr()
 	}
-	result.RuleID = ruleID
+	result.RuleID = *ruleID
 	attrKey := func(name string) string { return fmt.Sprintf("results[%s].%s", ruleID, name) }
 
 	evalResult := rule.Eval(ctx, data)
@@ -74,7 +76,7 @@ func (r *RulesRoute) evalRule(ctx context.Context, data map[string]any, explain 
 	result.Traces = evalResult.Traces
 
 	metricAttrs := metric.WithAttributes(
-		attribute.String("rule_id", ruleID),
+		attribute.String("rule_id", ruleID.String()),
 		attribute.Bool("explain_enabled", explain),
 		attribute.Bool("passed", result.Passed),
 	)
@@ -116,7 +118,7 @@ func (r *RulesRoute) evalRule(ctx context.Context, data map[string]any, explain 
 
 	span.SetAttributes(
 		attribute.Bool(attrKey("explain.enabled"), explain),
-		attribute.String(attrKey("rule.id"), ruleID),
+		attribute.String(attrKey("rule.id"), ruleID.String()),
 		attribute.String(attrKey("rule.name"), rule.Name),
 		attribute.Bool(attrKey("evaluation.passed"), result.Passed),
 		attribute.Float64(attrKey("evluation.latency_ms"), result.Latency),
@@ -331,7 +333,7 @@ func (r *RulesRoute) SaveRule(ctx context.Context, input *SaveRuleInput) (*SaveR
 	}
 
 	resp := &SaveRuleOutput{}
-	resp.Body.ID = orm.ID
+	resp.Body.ID = orm.ID.String()
 	return resp, nil
 }
 
@@ -355,7 +357,7 @@ func (r *RulesRoute) UpdateRule(ctx context.Context, input *SaveRuleInput) (*Sav
 	}
 
 	resp := &SaveRuleOutput{}
-	resp.Body.ID = orm.ID
+	resp.Body.ID = orm.ID.String()
 	return resp, nil
 }
 
@@ -386,7 +388,10 @@ func (r *RulesRoute) ListRules(ctx context.Context, _ *ListRuleInput) (*ListRule
 // GetRule retrieves a rule from the database by the given ID.
 func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRuleOutput, error) {
 	var ruleORM db.Rule
-	err := r.db.Unscoped().WithContext(ctx).Where(&db.Rule{ID: input.ID}).First(&ruleORM).Error
+	err := r.db.Unscoped().
+		WithContext(ctx).
+		Where(&db.Rule{ID: datatypes.UUID(input.ID)}).
+		First(&ruleORM).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, huma.Error404NotFound("Rule not found")
@@ -406,7 +411,7 @@ func (r *RulesRoute) GetRule(ctx context.Context, input *GetRuleInput) (*GetRule
 // DisableRule soft-deletes a rule from the database, or removes it entirely if
 // the permanent flag is set.
 func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (*DisableRuleOutput, error) {
-	filter := db.Rule{ID: input.ID}
+	filter := db.Rule{ID: datatypes.UUID(input.ID)}
 
 	var err error
 	if input.Permanent {
@@ -430,7 +435,7 @@ func (r *RulesRoute) DisableRule(ctx context.Context, input *DisableRuleInput) (
 func (r *RulesRoute) GetRuleStats(ctx context.Context, input *GetRuleStatsInput) (*GetRuleStatsOutput, error) {
 	resp := &GetRuleStatsOutput{}
 
-	filter := &db.Aggregate{RuleID: input.ID}
+	filter := &db.Aggregate{RuleID: datatypes.UUID(input.ID)}
 	results, err := gorm.G[db.Aggregate](r.db).Where(&filter).Find(ctx)
 	if err != nil {
 		return nil, apierr.NewInternalServerError(ctx, err)
