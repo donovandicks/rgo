@@ -197,14 +197,20 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 		return nil, err
 	}
 
+	outcomeJSON, err := json.Marshal(r.Outcome)
+	if err != nil {
+		return nil, err
+	}
+
 	hash := r.GenerateHash()
 	id := hash[:12]
 
 	return &db.Rule{
-		ID:   id,
-		Name: r.Name,
-		Rule: datatypes.JSON(graphJSON),
-		Hash: hash,
+		ID:      id,
+		Name:    r.Name,
+		Rule:    datatypes.JSON(graphJSON),
+		Hash:    hash,
+		Outcome: datatypes.JSON(outcomeJSON),
 	}, nil
 }
 
@@ -217,8 +223,15 @@ func (r *Rule) FromORM(rule *db.Rule) (*Rule, error) {
 	r.Hash = rule.Hash
 	r.CreatedAt = &rule.CreatedAt
 	r.UpdatedAt = &rule.UpdatedAt
+
 	if err := json.Unmarshal(rule.Rule, &r.Graph); err != nil {
 		return nil, err
+	}
+
+	if rule.Outcome != nil {
+		if err := json.Unmarshal(rule.Outcome, &r.Outcome); err != nil {
+			return nil, err
+		}
 	}
 
 	return r, nil
