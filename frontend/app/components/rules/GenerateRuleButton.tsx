@@ -21,14 +21,14 @@ interface GenerateRuleButtonProps {
 }
 
 export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [prompt, setPrompt] = useState<string>("");
-  const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [hasHovered, setHasHovered] = useState<boolean>(false);
+  const [prompt, setPrompt] = useState<string>("");
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const handleGenerate = async (prompt: string) => {
     setIsGenerating(true);
     const rule = await generateRule(prompt);
-    console.log("response", rule);
     onGenerate(rule);
     setIsGenerating(false);
     setIsOpen(false);
