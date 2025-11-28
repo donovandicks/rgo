@@ -1,23 +1,33 @@
 import RulePage from "@/pages/rules/Rule.tsx";
 import RulesPage from "@/pages/rules/Rules.tsx";
-import { createBrowserRouter } from "react-router";
+import Layout from "@/pages/layout.tsx";
 import { getRule } from "@/lib/rules/get-rule.ts";
+import { createBrowserRouter } from "react-router";
 
 export const router = createBrowserRouter([
   {
-    path: "/rules",
-    Component: RulesPage,
-  },
-  {
-    path: "/rules/new",
-    Component: RulePage,
-  },
-  {
-    path: "/rules/:ruleId",
-    loader: async ({ params }) => {
-      const rule = await getRule(params.ruleId!);
-      return { rule };
-    },
-    Component: RulePage,
+    id: "mainLayout",
+    Component: Layout,
+    children: [
+      {
+        id: "rules",
+        path: "/rules",
+        Component: RulesPage,
+      },
+      {
+        id: "new-rule",
+        path: "/rules/new",
+        Component: RulePage,
+      },
+      {
+        id: "existing-rule",
+        path: "/rules/:ruleId",
+        loader: async ({ params }) => {
+          const rule = await getRule(params.ruleId!);
+          return { rule };
+        },
+        Component: RulePage,
+      },
+    ],
   },
 ]);
