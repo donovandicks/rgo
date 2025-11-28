@@ -99,7 +99,7 @@ export function RuleConfiguration({
           placeholderValue="Values (comma separated)"
         />
 
-        <Separator />
+        <Separator className="my-2" />
 
         {/* Dynamic Outcomes */}
         <OutcomeSection
