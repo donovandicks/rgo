@@ -72,13 +72,17 @@ export function RuleConfiguration({
         </div>
       </FieldGroup>
 
-      <div className="grid gap-2 border rounded-lg p-6 bg-card">
-        <Label className="text-lg font-semibold">Conditions</Label>
+      <div className="grid gap-2 border rounded-lg p-6 bg-card shadow-sm border-t-4 border-t-blue-500">
+        <Label className="text-lg font-semibold mb-2">
+          Conditions
+        </Label>
         <NodeForm node={graph} onChange={setGraph} isRoot />
       </div>
 
-      <div className="grid gap-4 border rounded-lg p-6 bg-card">
-        <Label className="text-lg font-semibold">Outcomes</Label>
+      <div className="grid gap-4 border rounded-lg p-6 bg-card shadow-sm border-t-4 border-t-purple-500">
+        <Label className="text-lg font-semibold mb-2">
+          Outcomes
+        </Label>
 
         {/* Static Outcomes */}
         <OutcomeSection
@@ -111,8 +115,10 @@ export function RuleConfiguration({
         </div>
       </div>
 
-      <div className="grid gap-2 border rounded-lg p-6 bg-card">
-        <Label className="text-lg font-semibold">Test</Label>
+      <div className="grid gap-2 border rounded-lg p-6 bg-card shadow-sm border-t-4 border-t-green-500">
+        <Label className="text-lg font-semibold mb-2">
+          Test
+        </Label>
         <TestSection getRule={getRule} />
       </div>
     </form>
