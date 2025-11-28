@@ -76,7 +76,9 @@
         "no-external-import" // Prevent URL-based external imports
       ],
       "exclude": [
-        "no-sloppy-imports" // Allowed for interop with modern frontend code
+        "no-sloppy-imports", // Allowed for interop with modern frontend code
+        "no-window-prefix",
+        "no-window"
       ]
     }
   },
