@@ -16,8 +16,9 @@ type Rule struct {
 	gorm.Model
 	ID      datatypes.UUID `gorm:"primaryKey;type:uuid;default:uuidv7()"` // Randomly geenrated UUID v7
 	Name    string         `gorm:"not null;index"`                        // User given name of the rule
-	Rule    datatypes.JSON `gorm:"not null"`                              // Condition graph
 	Hash    string         `gorm:"unique;not null"`                       // Full 256-bit hash of the condition graph
+	Version int16          `gorm:"type:smallint;check:version > 0"`       // The current version of this rule
+	Rule    datatypes.JSON `gorm:"not null"`                              // Condition graph
 	Outcome datatypes.JSON `gorm:""`                                      // Outcomes set on the rule
 }
 

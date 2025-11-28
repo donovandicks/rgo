@@ -352,6 +352,7 @@ func (r *RulesRoute) UpdateRule(ctx context.Context, input *SaveRuleInput) (*Sav
 		return nil, huma.Error400BadRequest("Invalid Rule")
 	}
 
+	// TODO: Increment version
 	if _, err = gorm.G[db.Rule](r.db).Updates(ctx, *orm); err != nil {
 		return nil, apierr.NewInternalServerError(ctx, err)
 	}

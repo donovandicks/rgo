@@ -77,6 +77,7 @@ type Rule struct {
 	ID        *uuid.UUID `json:"id,omitempty" yaml:"id,omitempty"`                      // Unique identifier for a given rule. Only populated if it has been persisted.
 	Name      string     `json:"name" yaml:"name"`                                      // Human readable name describing the rule's intended target(s).
 	Hash      string     `json:"hash,omitempty" yaml:"hash,omitempty" required:"false"` // A unique 256-bit hash encoding the rule.
+	Version   int16      `json:"version" yaml:"version"`                                // The current version of the rule.
 	Graph     *Node      `json:"graph" yaml:"graph" required:"true"`                    // The node condition graph that encodes the rule's logic.
 	Active    *bool      `json:"active,omitempty" yaml:"active,omitempty"`              // Whether the rule is available for evaluation.
 	Outcome   *Outcome   `json:"outcome,omitempty" yaml:"outcome,omitempty"`            // Business outcomes for targets that match the rule.
@@ -205,11 +206,13 @@ func (r *Rule) ToORM() (*db.Rule, error) {
 	}
 
 	hash := r.GenerateHash()
+	version := max(r.Version, 1)
 
 	return &db.Rule{
 		Name:    r.Name,
-		Rule:    datatypes.JSON(graphJSON),
 		Hash:    hash,
+		Version: version,
+		Rule:    datatypes.JSON(graphJSON),
 		Outcome: datatypes.JSON(outcomeJSON),
 	}, nil
 }

@@ -12,7 +12,8 @@ import (
 
 func ExampleRule_serde_json() {
 	r := rules.Rule{
-		Name: "Size Small",
+		Name:    "Size Small",
+		Version: 1,
 		Graph: &rules.Node{
 			Condition: rules.Condition{
 				Attribute: "size",
@@ -28,6 +29,7 @@ func ExampleRule_serde_json() {
 	// Output:
 	// {
 	//   "name": "Size Small",
+	//   "version": 1,
 	//   "graph": {
 	//     "condition": {
 	//       "attribute": "size",
@@ -40,7 +42,8 @@ func ExampleRule_serde_json() {
 
 func ExampleRule_serde_yaml() {
 	r := rules.Rule{
-		Name: "Size Small",
+		Name:    "Size Small",
+		Version: 1,
 		Graph: &rules.Node{
 			Condition: rules.Condition{
 				Attribute: "size",
@@ -55,6 +58,7 @@ func ExampleRule_serde_yaml() {
 
 	// Output:
 	// name: Size Small
+	// version: 1
 	// graph:
 	//     condition:
 	//         attribute: size
