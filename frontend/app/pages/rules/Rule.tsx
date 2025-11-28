@@ -276,6 +276,7 @@ export default function RulePage() {
         <TabsList className="mb-4 bg-background rounded-none border-b p-0">
           {tabs.map((t) => (
             <TabsTrigger
+              key={t.value}
               value={t.value}
               className="bg-background data-[state=active]:border-primary dark:data-[state=active]:border-primary h-full rounded-none border-0 border-b-2 border-transparent data-[state=active]:shadow-none"
             >
