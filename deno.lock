@@ -19,6 +19,7 @@
     "npm:@radix-ui/react-separator@^1.1.8": "1.1.8_@types+react@19.2.7_@types+react-dom@19.2.3__@types+react@19.2.7_react@19.2.0_react-dom@19.2.0__react@19.2.0",
     "npm:@radix-ui/react-slot@^1.2.4": "1.2.4_@types+react@19.2.7_react@19.2.0",
     "npm:@radix-ui/react-tabs@^1.1.13": "1.1.13_@types+react@19.2.7_@types+react-dom@19.2.3__@types+react@19.2.7_react@19.2.0_react-dom@19.2.0__react@19.2.0",
+    "npm:@radix-ui/react-tooltip@^1.2.8": "1.2.8_@types+react@19.2.7_@types+react-dom@19.2.3__@types+react@19.2.7_react@19.2.0_react-dom@19.2.0__react@19.2.0",
     "npm:@tailwindcss/vite@^4.1.17": "4.1.17_vite@7.2.4__@types+node@24.10.1__picomatch@4.0.3_@types+node@24.10.1",
     "npm:@tanstack/react-query@^5.90.11": "5.90.11_react@19.2.0",
     "npm:@tanstack/react-table@^8.21.3": "8.21.3_react@19.2.0_react-dom@19.2.0__react@19.2.0",
@@ -1106,6 +1107,31 @@
         "@radix-ui/react-primitive@2.1.3_@types+react@19.2.7_@types+react-dom@19.2.3__@types+react@19.2.7_react@19.2.0_react-dom@19.2.0__react@19.2.0",
         "@radix-ui/react-roving-focus",
         "@radix-ui/react-use-controllable-state",
+        "@types/react",
+        "@types/react-dom",
+        "react",
+        "react-dom"
+      ],
+      "optionalPeers": [
+        "@types/react",
+        "@types/react-dom"
+      ]
+    },
+    "@radix-ui/react-tooltip@1.2.8_@types+react@19.2.7_@types+react-dom@19.2.3__@types+react@19.2.7_react@19.2.0_react-dom@19.2.0__react@19.2.0": {
+      "integrity": "sha512-tY7sVt1yL9ozIxvmbtN5qtmH2krXcBCfjEiCgKGLqunJHvgvZG2Pcl2oQ3kbcZARb1BGEHdkLzcYGO8ynVlieg==",
+      "dependencies": [
+        "@radix-ui/primitive",
+        "@radix-ui/react-compose-refs",
+        "@radix-ui/react-context",
+        "@radix-ui/react-dismissable-layer",
+        "@radix-ui/react-id",
+        "@radix-ui/react-popper",
+        "@radix-ui/react-portal",
+        "@radix-ui/react-presence",
+        "@radix-ui/react-primitive@2.1.3_@types+react@19.2.7_@types+react-dom@19.2.3__@types+react@19.2.7_react@19.2.0_react-dom@19.2.0__react@19.2.0",
+        "@radix-ui/react-slot@1.2.3_@types+react@19.2.7_react@19.2.0",
+        "@radix-ui/react-use-controllable-state",
+        "@radix-ui/react-visually-hidden",
         "@types/react",
         "@types/react-dom",
         "react",
@@ -3273,6 +3299,7 @@
       "npm:@radix-ui/react-separator@^1.1.8",
       "npm:@radix-ui/react-slot@^1.2.4",
       "npm:@radix-ui/react-tabs@^1.1.13",
+      "npm:@radix-ui/react-tooltip@^1.2.8",
       "npm:@tailwindcss/vite@^4.1.17",
       "npm:@tanstack/react-query@^5.90.11",
       "npm:@tanstack/react-table@^8.21.3",
