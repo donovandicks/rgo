@@ -6,6 +6,7 @@ import { NodeForm } from "@/components/rules/NodeForm.tsx";
 import { type OutcomeEntry, OutcomeSection } from "./OutcomeSection.tsx";
 import type { CreateRule, Node } from "@/lib/rules/types.ts";
 import { TestSection } from "./TestSection.tsx";
+import { Separator } from "../ui/separator.tsx";
 
 interface RuleConfigurationProps {
   name: string;
@@ -98,21 +99,21 @@ export function RuleConfiguration({
           placeholderValue="Values (comma separated)"
         />
 
+        <Separator />
+
         {/* Dynamic Outcomes */}
-        <div className="mt-4">
-          <OutcomeSection
-            title="Dynamic Outcomes"
-            description="Values are Golang templates (e.g. discount: {{ .Discount }}%)"
-            entries={dynamicOutcomes}
-            onAdd={() => addOutcomeEntry("dynamic")}
-            onRemove={(id) => removeOutcomeEntry("dynamic", id)}
-            onUpdate={(id, field, value) =>
-              updateOutcomeEntry("dynamic", id, field, value)}
-            placeholderKey="Key (e.g. discount)"
-            placeholderValue="Values (comma separated templates)"
-            valueClassName="font-mono text-sm"
-          />
-        </div>
+        <OutcomeSection
+          title="Dynamic Outcomes"
+          description="Values are Golang templates (e.g. discount: {{ .Discount }}%)"
+          entries={dynamicOutcomes}
+          onAdd={() => addOutcomeEntry("dynamic")}
+          onRemove={(id) => removeOutcomeEntry("dynamic", id)}
+          onUpdate={(id, field, value) =>
+            updateOutcomeEntry("dynamic", id, field, value)}
+          placeholderKey="Key (e.g. discount)"
+          placeholderValue="Values (comma separated templates)"
+          valueClassName="font-mono text-sm"
+        />
       </div>
 
       <div className="grid gap-2 border rounded-lg p-6 bg-card shadow-sm border-t-4 border-t-green-500">
