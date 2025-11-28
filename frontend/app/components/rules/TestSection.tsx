@@ -69,7 +69,7 @@ export function TestSection({ getRule }: TestSectionProps) {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (input !== "json") {
+                  if (input && language !== "json") {
                     setInput(JSON.stringify(parseYAML(input), null, 2));
                   }
                   setLanguage("json");
@@ -86,7 +86,7 @@ export function TestSection({ getRule }: TestSectionProps) {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (input !== "yaml") {
+                  if (input && language !== "yaml") {
                     setInput(stringifyYAML(JSON.parse(input), { indent: 2 }));
                   }
                   setLanguage("yaml");
