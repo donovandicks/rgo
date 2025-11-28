@@ -34,7 +34,7 @@ export function RuleHeader({
       </div>
       <div className="flex gap-2">
         <ButtonGroup>
-          <GenerateRuleButton onGenerate={onGenerate} />
+          {isNew ? <GenerateRuleButton onGenerate={onGenerate} /> : undefined}
           <Button
             id="validate"
             type="button"
