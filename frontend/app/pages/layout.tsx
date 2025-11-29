@@ -4,7 +4,7 @@ import { AppSidebar } from "../components/app-sidebar.tsx";
 
 export default function Layout() {
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <AppSidebar />
       <main className="container mx-2 h-full w-full">
         <SidebarTrigger />
