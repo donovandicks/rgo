@@ -1,6 +1,7 @@
 import RulePage from "@/pages/rules/Rule.tsx";
 import RulesPage from "@/pages/rules/Rules.tsx";
 import Layout from "@/pages/layout.tsx";
+import NotFound from "./pages/NotFound.tsx";
 import { getRule } from "@/lib/rules/get-rule.ts";
 import { createBrowserRouter } from "react-router";
 
@@ -8,6 +9,7 @@ export const router = createBrowserRouter([
   {
     id: "mainLayout",
     Component: Layout,
+    ErrorBoundary: NotFound,
     children: [
       {
         id: "rules",
