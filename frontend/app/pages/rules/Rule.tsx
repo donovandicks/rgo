@@ -233,7 +233,7 @@ export default function RulePage() {
   };
 
   return (
-    <div className="container mx-auto py-8 w-full">
+    <div>
       <RuleHeader
         isNew={isNew}
         name={name}
