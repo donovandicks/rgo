@@ -4,6 +4,7 @@ import Layout from "@/pages/layout.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { getRule } from "@/lib/rules/get-rule.ts";
 import { createBrowserRouter } from "react-router";
+import Insights from "./pages/insights/Insights.tsx";
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,11 @@ export const router = createBrowserRouter([
         },
         Component: RulePage,
       },
+      {
+        id: "insights",
+        path: "/insights",
+        Component: Insights,
+      }
     ],
   },
 ]);
