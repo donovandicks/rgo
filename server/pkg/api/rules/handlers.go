@@ -444,8 +444,7 @@ func (r *RulesRoute) GetRuleStats(ctx context.Context, input *GetRuleStatsInput)
 
 	stats := make([]Stat, 0, len(results))
 	for _, r := range results {
-		stat := new(Stat)
-		stats = append(stats, *stat.FromORM(r))
+		stats = append(stats, *new(Stat).FromORM(r))
 	}
 
 	resp.Body.Stats = stats
