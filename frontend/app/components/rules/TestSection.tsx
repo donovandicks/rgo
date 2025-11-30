@@ -108,7 +108,7 @@ export function TestSection({ getRule }: TestSectionProps) {
         </div>
         <div
           id="editor"
-          className="border rounded-md overflow-hidden flex-grow"
+          className="border rounded-md overflow-hidden grow"
         >
           <Editor
             height="100%"
