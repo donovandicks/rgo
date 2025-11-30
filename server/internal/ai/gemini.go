@@ -19,6 +19,8 @@ const (
 	Gemini25Flash     string = "gemini-2.5-flash"
 )
 
+var EmbeddingDimensions int32 = 1536
+
 var GeminiModels = []string{
 	Gemini3ProPreview,
 	Gemini25Pro,
@@ -84,7 +86,8 @@ func (a *GeminiAgent) createEmbedding(ctx context.Context, text string, taskType
 			genai.NewContentFromText(text, genai.RoleModel),
 		},
 		&genai.EmbedContentConfig{
-			TaskType: taskType,
+			TaskType:             taskType,
+			OutputDimensionality: &EmbeddingDimensions,
 		},
 	)
 	if err != nil {
