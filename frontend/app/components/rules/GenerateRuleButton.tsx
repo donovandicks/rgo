@@ -15,6 +15,7 @@ import { generateRule } from "@/lib/rules/generate-rule.ts";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { type Rule } from "@/lib/rules/types.ts";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface GenerateRuleButtonProps {
   onGenerate: (rule: Rule) => void;
@@ -25,14 +26,17 @@ export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
   const [prompt, setPrompt] = useState<string>("");
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const [isGenerating, setIsGenerating] = useState<boolean>(false);
-  const handleGenerate = async (prompt: string) => {
-    setIsGenerating(true);
-    const rule = await generateRule(prompt);
-    onGenerate(rule);
-    setIsGenerating(false);
-    setIsOpen(false);
-  };
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: generateRule,
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["rules"] });
+      onGenerate(data);
+      setIsOpen(false);
+      setPrompt("");
+    },
+  });
 
   return (
     <Dialog open={isOpen}>
@@ -81,13 +85,13 @@ export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
           </DialogClose>
           <Button
             type="submit"
-            disabled={isGenerating}
-            onClick={async (e) => {
+            disabled={createMutation.isPending}
+            onClick={(e) => {
               e.stopPropagation();
-              await handleGenerate(prompt);
+              createMutation.mutate(prompt);
             }}
           >
-            {isGenerating ? <Spinner /> : undefined}
+            {createMutation.isPending ? <Spinner /> : undefined}
             Generate
           </Button>
         </DialogFooter>
