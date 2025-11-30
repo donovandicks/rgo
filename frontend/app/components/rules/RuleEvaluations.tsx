@@ -23,16 +23,12 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getRuleStats } from "@/lib/rules/get-stats.ts";
-import { cn } from "@/lib/utils.ts";
+import { cn, formatDate } from "@/lib/utils.ts";
 import { useState } from "react";
 
 const formatLatency = (micros: number) => {
   if (micros < 1000) return `${micros.toFixed(0)}µs`;
   return `${(micros / 1000).toFixed(2)}ms`;
-};
-
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleString();
 };
 
 export interface RuleEvaluationsProps {
