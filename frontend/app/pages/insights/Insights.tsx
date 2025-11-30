@@ -17,6 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Spinner } from "@/components/ui/spinner.tsx";
 
 export default function Insights() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,7 +84,8 @@ export default function Insights() {
                 onClick={handleCreate}
                 disabled={createMutation.isPending}
               >
-                {createMutation.isPending ? "Creating..." : "Submit"}
+                {createMutation.isPending ? <Spinner /> : undefined}
+                Submit
               </Button>
             </DialogFooter>
           </DialogContent>
