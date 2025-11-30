@@ -51,7 +51,7 @@ func (r *InsightsRoute) Register(api huma.API) error {
 			Summary:     "List insights",
 			Tags:        []string{"insights"},
 		},
-		o11y.TraceRoute("list insights", r.ListInsights),
+		o11y.TraceRoute("list insights", r.ListInsights, o11y.WithInput[ListInsightsInput, ListInsightsOutput]()),
 	)
 
 	return nil
