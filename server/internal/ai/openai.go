@@ -80,6 +80,23 @@ func (a *OpenAIAgent) Provider() Provider {
 	return ProviderOpenAI
 }
 
+func (a *OpenAIAgent) EmbedDocument(ctx context.Context, text string) ([]float64, error) {
+	response, err := a.client.Embeddings.New(
+		ctx,
+		openai.EmbeddingNewParams{
+			Model: "text-embedding-3-small",
+			Input: openai.EmbeddingNewParamsInputUnion{
+				OfString: openai.String(text),
+			},
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return response.Data[0].Embedding, nil
+}
+
 func (a *OpenAIAgent) Run(ctx context.Context, prompt string) (string, error) {
 	var traceCtx context.Context
 	var span trace.Span

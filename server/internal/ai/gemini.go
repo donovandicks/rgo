@@ -41,6 +41,17 @@ type GeminiAgent struct {
 	logger          *slog.Logger
 }
 
+func NewGeminiEmbedder() (Embedder, error) {
+	client, err := genai.NewClient(context.Background(), &genai.ClientConfig{})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GeminiAgent{
+		client: client,
+	}, nil
+}
+
 func NewGeminiAgent(opts *AgentOptions) (Agent, error) {
 	client, err := genai.NewClient(context.Background(), &genai.ClientConfig{})
 	if err != nil {
@@ -64,6 +75,32 @@ func NewGeminiAgent(opts *AgentOptions) (Agent, error) {
 func (a *GeminiAgent) Model() string      { return a.model }
 func (a *GeminiAgent) Name() string       { return a.name }
 func (a *GeminiAgent) Provider() Provider { return ProviderGemini }
+
+func (a *GeminiAgent) createEmbedding(ctx context.Context, text string, taskType string) ([]float32, error) {
+	result, err := a.client.Models.EmbedContent(
+		ctx,
+		"gemini-embedding-001",
+		[]*genai.Content{
+			genai.NewContentFromText(text, genai.RoleModel),
+		},
+		&genai.EmbedContentConfig{
+			TaskType: taskType,
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return result.Embeddings[0].Values, nil
+}
+
+func (a *GeminiAgent) EmbedDocument(ctx context.Context, text string) ([]float32, error) {
+	return a.createEmbedding(ctx, text, "RETRIEVAL_DOCUMENT")
+}
+
+func (a *GeminiAgent) EmbedQuery(ctx context.Context, text string) ([]float32, error) {
+	return a.createEmbedding(ctx, text, "RETRIEVAL_QUERY")
+}
 
 func (a *GeminiAgent) Run(ctx context.Context, prompt string) (string, error) {
 	var traceCtx context.Context
