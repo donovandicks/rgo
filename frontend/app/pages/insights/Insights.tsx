@@ -1,27 +1,37 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-
 import { listInsights } from "@/lib/insights/list-insights";
-import { Input } from "@/components/ui/input";
+import { formatDate } from "@/lib/utils.ts";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
-import { formatDate } from "@/lib/utils.ts";
-import { NewInsightDialog } from "../../components/insights/NewInsightDialog.tsx";
+import { ButtonGroup } from "@/components/ui/button-group.tsx";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group.tsx";
+import { NewInsightDialog } from "@/components/insights/NewInsightDialog.tsx";
+import { Button } from "@/components/ui/button.tsx";
 
 export default function Insights() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isNewInsightDialogOpen, setIsNewInsightDialogOpen] = useState(false);
-  const [newInsightText, setNewInsightText] = useState("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const [newInsightText, setNewInsightText] = useState<string>("");
+  const [searchMode, setSearchMode] = useState<"Filter" | "Query">("Filter");
 
-  const { data: insights = [], isLoading } = useQuery({
-    queryKey: ["insights"],
-    queryFn: listInsights,
+  const { data: insights = [], isLoading, refetch } = useQuery({
+    staleTime: 1 * 60 * 60 * 1000,
+    enabled: searchMode === "Filter",
+    queryKey: ["insights", searchQuery || "unfiltered"],
+    queryFn: () => listInsights(searchMode === "Filter" ? "" : searchQuery),
   });
 
-  const filteredInsights = insights.filter((insight) =>
-    insight.content.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredInsights = searchMode === "Query"
+    ? insights
+    : insights.filter((insight) =>
+      insight.content.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
   return (
     <div className="flex flex-col h-full space-y-6 p-8">
@@ -33,21 +43,37 @@ export default function Insights() {
           </p>
         </div>
         <NewInsightDialog
-          isOpen={isNewInsightDialogOpen}
-          onOpenChange={setIsNewInsightDialogOpen}
+          isOpen={isDialogOpen}
+          onOpenChange={setIsDialogOpen}
           newInsightText={newInsightText}
           setNewInsightText={setNewInsightText}
         />
       </div>
-      <div className="relative">
-        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search insights..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-8"
-        />
-      </div>
+      <ButtonGroup className="w-full">
+        <InputGroup>
+          <InputGroupInput
+            placeholder="Search insights..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") return;
+              refetch();
+            }}
+          />
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+        </InputGroup>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-20 bg-card"
+          onClick={() =>
+            setSearchMode(searchMode === "Filter" ? "Query" : "Filter")}
+        >
+          {searchMode}
+        </Button>
+      </ButtonGroup>
 
       {isLoading
         ? <Skeleton className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" />
@@ -63,11 +89,18 @@ export default function Insights() {
                 </CardFooter>
               </Card>
             ))}
-            {filteredInsights.length === 0 && (
-              <div className="col-span-full text-center text-muted-foreground py-8">
-                No insights found.
-              </div>
-            )}
+            {searchMode === "Filter"
+              ? filteredInsights.length === 0 && (
+                <div className="col-span-full text-center text-muted-foreground py-8">
+                  No insights found.
+                </div>
+              )
+              // TODO: Handle no insights for query case
+              : filteredInsights.length === 0 && (
+                <div className="col-span-full text-center text-muted-foreground py-8">
+                  Press enter to query insights.
+                </div>
+              )}
           </div>
         )}
     </div>
