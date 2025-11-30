@@ -41,12 +41,24 @@ export type Node = {
 };
 
 export type Rule = {
+  /** UUID identifying the rule */
   id: string;
+  /** Hash of the graph */
   hash: string;
+  /** User-defined name for the rule */
   name: string;
+  /** Condition graph defining the rule logic. */
   graph: Node;
+  /** Version of this instance of the rule. */
+  version: string;
+  /** Whether the rule is active for evaluation. */
   active?: boolean;
+  /** Business outcomes for the rule. */
   outcome?: Outcome;
+  /** When the rule was created. RFC3339. */
+  createdAt: string;
+  /** When the rule was updated. RFC3339. */
+  updatedAt: string;
 };
 
 export type CreateRule = Pick<Rule, "name" | "graph" | "active" | "outcome">;
