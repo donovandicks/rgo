@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
         id: "insights",
         path: "/insights",
         Component: Insights,
-      }
+      },
     ],
   },
 ]);

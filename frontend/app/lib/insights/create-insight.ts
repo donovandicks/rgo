@@ -6,4 +6,3 @@ export async function createInsight(statement: string): Promise<boolean> {
   });
   return response.ok;
 }
-
