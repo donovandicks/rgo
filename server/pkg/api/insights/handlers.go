@@ -4,6 +4,7 @@ package insights
 import (
 	"context"
 
+	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/donovandicks/rgo/server/pkg/api/errors"
 )
 
@@ -17,7 +18,15 @@ func (r *InsightsRoute) CreateInsight(ctx context.Context, input *AddInsightInpu
 }
 
 func (r *InsightsRoute) ListInsights(ctx context.Context, input *ListInsightsInput) (*ListInsightsOutput, error) {
-	insights, err := r.embedder.ListInsights(ctx)
+	var insights []db.Insight
+	var err error
+
+	if input.Query == "" {
+		insights, err = r.embedder.ListInsights(ctx)
+	} else {
+		insights, err = r.embedder.FindInsights(ctx, input.Query)
+	}
+
 	if err != nil {
 		return nil, errors.NewInternalServerError(ctx, err)
 	}

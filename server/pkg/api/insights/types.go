@@ -28,7 +28,9 @@ type AddInsightInput struct {
 
 type AddInsightOutput struct{}
 
-type ListInsightsInput struct{}
+type ListInsightsInput struct {
+	Query string `query:"query"`
+}
 
 type ListInsightsOutput struct {
 	Body struct {
