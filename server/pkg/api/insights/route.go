@@ -11,12 +11,18 @@ import (
 )
 
 type InsightsRoute struct {
-	embedder *ai.Embedder
+	embedder *ai.EmbeddingService
 }
 
 func NewRoute(db *gorm.DB) *InsightsRoute {
+	embedder, err := ai.NewGeminiEmbedder()
+	if err != nil {
+		// TODO: Handle
+		panic(err)
+	}
+
 	return &InsightsRoute{
-		embedder: ai.NewEmbedder(nil, db),
+		embedder: ai.NewEmbeddingService(embedder, db),
 	}
 }
 

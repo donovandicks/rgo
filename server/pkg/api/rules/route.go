@@ -19,7 +19,7 @@ import (
 type RulesRoute struct {
 	explainer ai.Agent
 	generator ai.Agent
-	embedder  *ai.Embedder
+	embedder  *ai.EmbeddingService
 	db        *gorm.DB
 	events    chan<- workers.EvalEvent
 }
@@ -36,8 +36,14 @@ func (r *RulesRoute) Evaluate(ctx context.Context, data map[string]any, explain 
 }
 
 func NewRoute(db *gorm.DB, events chan<- workers.EvalEvent) *RulesRoute {
+	embedder, err := ai.NewGeminiEmbedder()
+	if err != nil {
+		// TODO: Handle
+		panic(err)
+	}
+
 	route := &RulesRoute{
-		embedder: ai.NewEmbedder(nil, db),
+		embedder: ai.NewEmbeddingService(embedder, db),
 		db:       db,
 		events:   events,
 	}
