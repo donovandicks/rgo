@@ -6,7 +6,7 @@ import { listInsights } from "@/lib/insights/list-insights";
 import { createInsight } from "@/lib/insights/create-insight";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner.tsx";
+import { Skeleton } from "../../components/ui/skeleton.tsx";
+import { formatDate } from "../../lib/utils.ts";
 
 export default function Insights() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -103,14 +105,17 @@ export default function Insights() {
       </div>
 
       {isLoading
-        ? <div>Loading...</div>
+        ? <Skeleton className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" />
         : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {filteredInsights.map((insight, index) => (
               <Card key={index} className="flex flex-col">
-                <CardContent className="pt-6">
+                <CardContent>
                   <p className="whitespace-pre-wrap">{insight.content}</p>
                 </CardContent>
+                <CardFooter className="text-muted-foreground">
+                  {formatDate(insight.createdAt)}
+                </CardFooter>
               </Card>
             ))}
             {filteredInsights.length === 0 && (
