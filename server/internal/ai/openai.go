@@ -80,7 +80,7 @@ func (a *OpenAIAgent) Provider() Provider {
 	return ProviderOpenAI
 }
 
-func (a *OpenAIAgent) EmbedDocument(ctx context.Context, text string) ([]float64, error) {
+func (a *OpenAIAgent) createEmbedding(ctx context.Context, text string) ([]float32, error) {
 	response, err := a.client.Embeddings.New(
 		ctx,
 		openai.EmbeddingNewParams{
@@ -94,7 +94,15 @@ func (a *OpenAIAgent) EmbedDocument(ctx context.Context, text string) ([]float64
 		return nil, err
 	}
 
-	return response.Data[0].Embedding, nil
+	return castToFloat32(response.Data[0].Embedding), nil
+}
+
+func (a *OpenAIAgent) EmbedDocument(ctx context.Context, text string) ([]float32, error) {
+	return a.createEmbedding(ctx, text)
+}
+
+func (a *OpenAIAgent) EmbedQuery(ctx context.Context, text string) ([]float32, error) {
+	return a.createEmbedding(ctx, text)
 }
 
 func (a *OpenAIAgent) Run(ctx context.Context, prompt string) (string, error) {
