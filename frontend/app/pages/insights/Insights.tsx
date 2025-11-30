@@ -1,55 +1,27 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 
 import { listInsights } from "@/lib/insights/list-insights";
-import { createInsight } from "@/lib/insights/create-insight";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner.tsx";
-import { Skeleton } from "../../components/ui/skeleton.tsx";
-import { formatDate } from "../../lib/utils.ts";
+import { Skeleton } from "@/components/ui/skeleton.tsx";
+import { formatDate } from "@/lib/utils.ts";
+import { NewInsightDialog } from "../../components/insights/NewInsightDialog.tsx";
 
 export default function Insights() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isNewInsightDialogOpen, setIsNewInsightDialogOpen] = useState(false);
   const [newInsightText, setNewInsightText] = useState("");
-
-  const queryClient = useQueryClient();
 
   const { data: insights = [], isLoading } = useQuery({
     queryKey: ["insights"],
     queryFn: listInsights,
   });
 
-  const createMutation = useMutation({
-    mutationFn: createInsight,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["insights"] });
-      setIsDialogOpen(false);
-      setNewInsightText("");
-    },
-  });
-
   const filteredInsights = insights.filter((insight) =>
     insight.content.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  const handleCreate = () => {
-    if (!newInsightText.trim()) return;
-    createMutation.mutate(newInsightText);
-  };
 
   return (
     <div className="flex flex-col h-full space-y-6 p-8">
@@ -60,40 +32,13 @@ export default function Insights() {
             View and manage your insights.
           </p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> New
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add New Insight</DialogTitle>
-            </DialogHeader>
-            <div className="py-4">
-              <Textarea
-                placeholder="Enter your insight here..."
-                value={newInsightText}
-                onChange={(e) => setNewInsightText(e.target.value)}
-                className="min-h-[100px]"
-              />
-            </div>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
-              </DialogClose>
-              <Button
-                onClick={handleCreate}
-                disabled={createMutation.isPending}
-              >
-                {createMutation.isPending ? <Spinner /> : undefined}
-                Submit
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <NewInsightDialog
+          isOpen={isNewInsightDialogOpen}
+          onOpenChange={setIsNewInsightDialogOpen}
+          newInsightText={newInsightText}
+          setNewInsightText={setNewInsightText}
+        />
       </div>
-
       <div className="relative">
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
