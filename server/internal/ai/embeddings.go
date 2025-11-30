@@ -7,7 +7,6 @@ import (
 	"github.com/donovandicks/rgo/server/internal/db"
 	"github.com/pgvector/pgvector-go"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 // castToFloat32 converts an embedding generated as a []float64 to a []float32.
@@ -46,13 +45,18 @@ func (e *EmbeddingService) FindInsights(ctx context.Context, query string) ([]db
 		return nil, fmt.Errorf("failed to get query embedding: %w", err)
 	}
 
+	vector := pgvector.NewVector(queryEmbedding)
+
 	var insights []db.Insight
-	err = e.db.WithContext(ctx).Clauses(clause.OrderBy{
-		Expression: clause.Expr{
-			SQL:  "embedding <-> ?",
-			Vars: []any{pgvector.NewVector(queryEmbedding)},
-		},
-	}).Limit(3).Find(&insights).Error
+	err = e.db.
+		WithContext(ctx).
+		Select("*, 1 - (embedding <=> ?) as similarity", vector).
+		// TODO: Parameterize minimum score
+		Where("1 - (embedding <=> ?) > ?", vector, 0.8).
+		Order(gorm.Expr("embedding <=> ?", vector)).
+		Limit(3).
+		Find(&insights).
+		Error
 	if err != nil {
 		return nil, err
 	}
