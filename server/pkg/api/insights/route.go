@@ -32,14 +32,14 @@ func (r *InsightsRoute) Register(api huma.API) error {
 	huma.Register(
 		group,
 		huma.Operation{
-			OperationID:   "insights-add",
+			OperationID:   "insights-create",
 			Method:        http.MethodPost,
 			Path:          "/",
 			Summary:       "Add a new insight",
 			Tags:          []string{"insights"},
 			DefaultStatus: 201,
 		},
-		o11y.TraceRoute("add insight", r.AddInsight),
+		o11y.TraceRoute("create insight", r.CreateInsight),
 	)
 
 	huma.Register(

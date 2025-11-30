@@ -16,7 +16,7 @@ type AddInsightInput struct {
 
 type AddInsightOutput struct{}
 
-func (r *InsightsRoute) AddInsight(ctx context.Context, input *AddInsightInput) (*AddInsightOutput, error) {
+func (r *InsightsRoute) CreateInsight(ctx context.Context, input *AddInsightInput) (*AddInsightOutput, error) {
 	err := r.embedder.StoreInsight(ctx, input.Body.Statement)
 	if err != nil {
 		return nil, errors.NewInternalServerError(ctx, err)
@@ -29,7 +29,7 @@ type ListInsightsInput struct{}
 
 type ListInsightsOutput struct {
 	Body struct {
-		Insights []db.Insight
+		Insights []db.Insight `json:"insights"`
 	}
 }
 
