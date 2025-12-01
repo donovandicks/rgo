@@ -46,7 +46,7 @@ export function NewInsightDialog(
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button>
-          <Plus className="mr-2 h-4 w-4" /> New
+          <Plus className="h-4 w-4" /> New
         </Button>
       </DialogTrigger>
       <DialogContent>
