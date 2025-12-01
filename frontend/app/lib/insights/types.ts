@@ -1,4 +1,5 @@
 export type Insight = {
+  id: string;
   content: string;
   createdAt: string;
   updatedAt: string;

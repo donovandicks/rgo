@@ -5,13 +5,13 @@ import (
 	"context"
 
 	"github.com/donovandicks/rgo/server/internal/db"
-	"github.com/donovandicks/rgo/server/pkg/api/errors"
+	apierr "github.com/donovandicks/rgo/server/pkg/api/errors"
 )
 
 func (r *InsightsRoute) CreateInsight(ctx context.Context, input *AddInsightInput) (*AddInsightOutput, error) {
 	err := r.embedder.StoreInsight(ctx, input.Body.Statement)
 	if err != nil {
-		return nil, errors.NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	return &AddInsightOutput{}, nil
@@ -28,7 +28,7 @@ func (r *InsightsRoute) ListInsights(ctx context.Context, input *ListInsightsInp
 	}
 
 	if err != nil {
-		return nil, errors.NewInternalServerError(ctx, err)
+		return nil, apierr.NewInternalServerError(ctx, err)
 	}
 
 	response := &ListInsightsOutput{}
@@ -38,4 +38,13 @@ func (r *InsightsRoute) ListInsights(ctx context.Context, input *ListInsightsInp
 	}
 
 	return response, nil
+}
+
+func (r *InsightsRoute) DeleteInsight(ctx context.Context, input *DeleteInsightInput) (*DeleteInsightOutput, error) {
+	err := r.embedder.DeleteInsight(ctx, input.ID)
+	if err != nil {
+		return nil, apierr.NewInternalServerError(ctx, err)
+	}
+
+	return &DeleteInsightOutput{}, nil
 }

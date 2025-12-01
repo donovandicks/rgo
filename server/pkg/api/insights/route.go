@@ -54,5 +54,18 @@ func (r *InsightsRoute) Register(api huma.API) error {
 		o11y.TraceRoute("list insights", r.ListInsights, o11y.WithInput[ListInsightsInput, ListInsightsOutput](), o11y.WithOutput[ListInsightsInput, ListInsightsOutput]()),
 	)
 
+	huma.Register(
+		group,
+		huma.Operation{
+			OperationID:   "insights-delete",
+			Method:        http.MethodDelete,
+			Path:          "/{id}",
+			Summary:       "Delete insight",
+			Tags:          []string{"insights"},
+			DefaultStatus: 204,
+		},
+		o11y.TraceRoute("delete insight", r.DeleteInsight, o11y.WithInput[DeleteInsightInput, DeleteInsightOutput]()),
+	)
+
 	return nil
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Search, Trash2 } from "lucide-react";
 import { listInsights } from "@/lib/insights/list-insights";
 import { formatDate } from "@/lib/utils.ts";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/input-group.tsx";
 import { NewInsightDialog } from "@/components/insights/NewInsightDialog.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import { deleteInsight } from "../../lib/insights/delete-insights.ts";
+import { Spinner } from "../../components/ui/spinner.tsx";
 
 export default function Insights() {
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -20,11 +22,20 @@ export default function Insights() {
   const [newInsightText, setNewInsightText] = useState<string>("");
   const [searchMode, setSearchMode] = useState<"Filter" | "Query">("Filter");
 
+  const queryClient = useQueryClient();
+
   const { data: insights = [], isLoading, refetch } = useQuery({
     staleTime: 1 * 60 * 60 * 1000,
     enabled: searchMode === "Filter",
     queryKey: ["insights", searchQuery || "unfiltered"],
     queryFn: () => listInsights(searchMode === "Filter" ? "" : searchQuery),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: deleteInsight,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["insights"] });
+    },
   });
 
   const filteredInsights = searchMode === "Query"
@@ -84,8 +95,21 @@ export default function Insights() {
                 <CardContent>
                   <p className="whitespace-pre-wrap">{insight.content}</p>
                 </CardContent>
-                <CardFooter className="text-muted-foreground">
-                  {formatDate(insight.createdAt)}
+                <CardFooter className="text-muted-foreground justify-between">
+                  <span>{formatDate(insight.createdAt)}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive/90"
+                    disabled={deleteMut.isPending}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteMut.mutate(insight.id);
+                    }}
+                  >
+                    {deleteMut.isPending ? <Spinner /> : <Trash2 />}
+                  </Button>
                 </CardFooter>
               </Card>
             ))}

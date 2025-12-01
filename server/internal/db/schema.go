@@ -56,6 +56,7 @@ func (Aggregate) TableName() string {
 
 type Insight struct {
 	gorm.Model
+	ID         datatypes.UUID  `gorm:"primaryKey;type:uuid;default:uuidv7()"` // Randomly geenrated UUID v7
 	Content    string          `gorm:"type:text;not null" json:"content"`
 	Embedding  pgvector.Vector `gorm:"type:vector(1536)" json:"-"`
 	Similarity float32         `gorm:"->"`

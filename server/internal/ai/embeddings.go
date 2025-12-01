@@ -2,10 +2,13 @@ package ai
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/donovandicks/rgo/server/internal/db"
+	"github.com/google/uuid"
 	"github.com/pgvector/pgvector-go"
+	"gorm.io/datatypes"
 	"gorm.io/gorm"
 )
 
@@ -81,4 +84,20 @@ func (e *EmbeddingService) StoreInsight(ctx context.Context, statement string) e
 // ListInsights retrieves all insights from the database.
 func (e *EmbeddingService) ListInsights(ctx context.Context) ([]db.Insight, error) {
 	return gorm.G[db.Insight](e.db).Find(ctx)
+}
+
+func (e *EmbeddingService) DeleteInsight(ctx context.Context, id uuid.UUID) error {
+	filter := db.Insight{ID: datatypes.UUID(id)}
+
+	err := e.db.Unscoped().
+		WithContext(ctx).
+		Where(&filter).
+		Delete(&filter).
+		Error
+
+	if err == nil || errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil
+	}
+
+	return err
 }
