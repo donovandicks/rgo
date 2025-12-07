@@ -1,3 +1,4 @@
+// Package sdk provides API Client bindings.
 package sdk
 
 import (
@@ -9,14 +10,22 @@ import (
 )
 
 type Client struct {
-	baseUrl string
-	client  *http.Client
+	baseURL    string
+	httpClient *http.Client
 }
 
-type ClientOption func(*Client)
-
 func NewClient(opts ...ClientOption) *Client {
-	return &Client{client: http.DefaultClient}
+	client := &Client{}
+
+	for _, opt := range opts {
+		opt(client)
+	}
+
+	if client.httpClient == nil {
+		client.httpClient = http.DefaultClient
+	}
+
+	return client
 }
 
 func (c *Client) FormatRule(input *apirules.FormatRuleInput) (*apirules.FormatRuleOutput, error) {
@@ -25,8 +34,8 @@ func (c *Client) FormatRule(input *apirules.FormatRuleInput) (*apirules.FormatRu
 		return nil, err
 	}
 
-	resp, err := c.client.Post(
-		c.baseUrl+"/format",
+	resp, err := c.httpClient.Post(
+		c.baseURL+"/format",
 		"application/json",
 		bytes.NewBuffer(body),
 	)
@@ -34,6 +43,7 @@ func (c *Client) FormatRule(input *apirules.FormatRuleInput) (*apirules.FormatRu
 		return nil, err
 	}
 
+	// nolint:errcheck
 	defer resp.Body.Close()
 
 	output := &apirules.FormatRuleOutput{}
