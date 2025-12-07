@@ -41,12 +41,12 @@
     "@radix-ui/react-tabs": "npm:@radix-ui/react-tabs@^1.1.13",
     "@radix-ui/react-tooltip": "npm:@radix-ui/react-tooltip@^1.2.8",
     // tanstack
-    "@tanstack/react-query": "npm:@tanstack/react-query@^5.90.11",
+    "@tanstack/react-query": "npm:@tanstack/react-query@^5.90.12",
     "@tanstack/react-table": "npm:@tanstack/react-table@^8.21.3",
     // css
     "class-variance-authority": "npm:class-variance-authority@^0.7.1",
     "clsx": "npm:clsx@^2.1.1",
-    "lucide-react": "npm:lucide-react@^0.553.0",
+    "lucide-react": "npm:lucide-react@^0.556.0",
     "next-themes": "npm:next-themes@^0.4.6",
     "tailwindcss": "npm:tailwindcss@^4.1.17",
     "tailwind-merge": "npm:tailwind-merge@^3.4.0",
@@ -56,15 +56,15 @@
     "isbot": "npm:isbot@^5.1.32",
     "sonner": "npm:sonner@^2.0.7",
     // react
-    "react": "npm:react@^19.2.0",
-    "react-dom": "npm:react-dom@^19.2.0",
-    "react-router": "npm:react-router@^7.9.6",
+    "react": "npm:react@^19.2.1",
+    "react-dom": "npm:react-dom@^19.2.1",
+    "react-router": "npm:react-router@^7.10.1",
     // vite
     "vite-tsconfig-paths": "npm:vite-tsconfig-paths@^5.1.4",
     "@vitejs/plugin-react": "npm:@vitejs/plugin-react@^5.1.1",
     "@deno/vite-plugin": "npm:@deno/vite-plugin@^1.0.5",
     "@tailwindcss/vite": "npm:@tailwindcss/vite@^4.1.17",
-    "vite": "npm:vite@^7.2.4",
+    "vite": "npm:vite@^7.2.6",
     // types
     "@types/node": "npm:@types/node@^24.10.1",
     "@types/react": "npm:@types/react@^19.2.7",
