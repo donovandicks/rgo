@@ -53,6 +53,8 @@ jobs:
           go-version-file: go.mod
 
       - name: Test
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: mise run test-unit
 
   test-integration:
@@ -70,6 +72,8 @@ jobs:
         uses: docker/setup-compose-action@v1
 
       - name: Test
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: mise run test-integration
 
   lint-backend:
