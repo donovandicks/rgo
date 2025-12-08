@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/donovandicks/rgo/server/internal/agents"
 	"github.com/donovandicks/rgo/server/internal/ai"
 	"github.com/donovandicks/rgo/server/internal/o11y"
 	"github.com/donovandicks/rgo/server/internal/workers"
-	"github.com/donovandicks/rgo/server/pkg/agents"
 	"github.com/donovandicks/rgo/server/pkg/rules"
 
 	"github.com/danielgtaylor/huma/v2"
