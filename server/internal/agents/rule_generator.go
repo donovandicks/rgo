@@ -61,13 +61,15 @@ var generatorPrompt string = new(ai.PromptBuilder).
 	}).
 	Build()
 
+var GeneratorOptions = []ai.AgentBuilderOption{
+	ai.WithProvider(ai.ProviderGemini),
+	ai.WithModel(ai.Gemini3ProPreview),
+	ai.WithName("rule-generator"),
+	ai.WithResponseSchema("rule_schema", "The desired schema of the generated rule", rules.RuleSchema()),
+	ai.WithSystemPrompt(generatorPrompt),
+	ai.WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true"),
+}
+
 func NewGeneratorAgent() (ai.Agent, error) {
-	return ai.NewAgentBuilder().
-		WithModel(ai.Gemini3ProPreview).
-		WithName("rule-generator").
-		WithProvider(ai.ProviderGemini).
-		WithResponseSchema("rule_schema", "The desired schema of the generated rule", rules.RuleSchema()).
-		WithSystemPrompt(generatorPrompt).
-		WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true").
-		Build()
+	return ai.NewAgentBuilder(GeneratorOptions...).Build()
 }

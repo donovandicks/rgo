@@ -6,33 +6,38 @@ import (
 	"slices"
 )
 
+type AgentBuilderOption func(*AgentBuilder)
+
 // AgentBuilder is a helper object to construct a new agent with various options.
 type AgentBuilder struct {
 	Options *AgentOptions
 }
 
-func NewAgentBuilder() *AgentBuilder {
-	return &AgentBuilder{
+func NewAgentBuilder(opts ...AgentBuilderOption) *AgentBuilder {
+	ab := &AgentBuilder{
 		Options: &AgentOptions{},
 	}
+
+	for _, opt := range opts {
+		opt(ab)
+	}
+
+	return ab
 }
 
 // WithName gives a readable name for the agent.
-func (b *AgentBuilder) WithName(name string) *AgentBuilder {
-	b.Options.Name = name
-	return b
+func WithName(name string) AgentBuilderOption {
+	return func(b *AgentBuilder) { b.Options.Name = name }
 }
 
 // WithModel sets the desired model for the agent.
-func (b *AgentBuilder) WithModel(model string) *AgentBuilder {
-	b.Options.Model = model
-	return b
+func WithModel(model string) AgentBuilderOption {
+	return func(b *AgentBuilder) { b.Options.Model = model }
 }
 
 // WithProvider sets the LLM provider to use for the agent.
-func (b *AgentBuilder) WithProvider(provider Provider) *AgentBuilder {
-	b.Options.Provider = provider
-	return b
+func WithProvider(provider Provider) AgentBuilderOption {
+	return func(b *AgentBuilder) { b.Options.Provider = provider }
 }
 
 // WithReasoningLevel sets the reasoning level for the agent.
@@ -41,32 +46,29 @@ func (b *AgentBuilder) WithProvider(provider Provider) *AgentBuilder {
 // level of reasoning for a given task. It is typically effective to defer to
 // the model provider for reasoning, but this option can be set to force the
 // desired reasoning.
-func (b *AgentBuilder) WithReasoningLevel(level ReasoningLevel) *AgentBuilder {
-	b.Options.ReasoningLevel = level
-	return b
+func WithReasoningLevel(level ReasoningLevel) AgentBuilderOption {
+	return func(b *AgentBuilder) { b.Options.ReasoningLevel = level }
 }
 
 // WithResponseSchema sets the expected response schema for the agent.
-func (b *AgentBuilder) WithResponseSchema(name, description string, schema map[string]any) *AgentBuilder {
-	b.Options.ResponseSchema = &ResponseSchema{
-		Name:        name,
-		Description: description,
-		Schema:      schema,
+func WithResponseSchema(name, description string, schema map[string]any) AgentBuilderOption {
+	return func(b *AgentBuilder) {
+		b.Options.ResponseSchema = &ResponseSchema{
+			Name:        name,
+			Description: description,
+			Schema:      schema,
+		}
 	}
-
-	return b
 }
 
 // WithSystemPrompt adds a system prompt to the agent.
-func (b *AgentBuilder) WithSystemPrompt(prompt string) *AgentBuilder {
-	b.Options.SystemPrompt = prompt
-	return b
+func WithSystemPrompt(prompt string) AgentBuilderOption {
+	return func(b *AgentBuilder) { b.Options.SystemPrompt = prompt }
 }
 
 // WithTracing enables tracing on all LLM calls the agent makes.
-func (b *AgentBuilder) WithTracing(enabled bool) *AgentBuilder {
-	b.Options.TracingEnabled = enabled
-	return b
+func WithTracing(enabled bool) AgentBuilderOption {
+	return func(b *AgentBuilder) { b.Options.TracingEnabled = enabled }
 }
 
 // validateGlobalOptions validates options that apply to all model providers.

@@ -18,13 +18,15 @@ var explainerPrompt = new(ai.PromptBuilder).
 	).
 	Build()
 
+var ExplainerAgentOptions = []ai.AgentBuilderOption{
+	ai.WithModel("gpt-5"),
+	ai.WithName("rule-explainer"),
+	ai.WithProvider(ai.ProviderOpenAI),
+	ai.WithReasoningLevel(ai.ReasoningMedium),
+	ai.WithSystemPrompt(explainerPrompt),
+	ai.WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true"),
+}
+
 func NewExplainerAgent() (ai.Agent, error) {
-	return ai.NewAgentBuilder().
-		WithModel("gpt-5").
-		WithName("rule-explainer").
-		WithProvider(ai.ProviderOpenAI).
-		WithReasoningLevel(ai.ReasoningMedium).
-		WithSystemPrompt(explainerPrompt).
-		WithTracing(os.Getenv("AGENT_TRACING_ENABLED") == "true").
-		Build()
+	return ai.NewAgentBuilder(ExplainerAgentOptions...).Build()
 }
