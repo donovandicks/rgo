@@ -1,3 +1,4 @@
+// Package middleware defines all API middleware.
 package middleware
 
 import (
