@@ -6,36 +6,62 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
+	"os"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/donovandicks/rgo/server/internal/env"
+	"github.com/caarlos0/env/v11"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/plugin/opentelemetry/tracing"
 )
 
-var Client = sync.OnceValue(func() *gorm.DB {
-	dbhost := env.GetEnvOr("POSTGRES_HOST", "localhost")
-	dbport := env.GetEnvOr("POSTGRES_PORT", "5432")
-	dbuser := env.GetEnvOr("POSTGRES_USER", "rgo")
-	dbpass := env.GetEnvOr("POSTGRES_PASSWORD", "password")
-	dbname := env.GetEnvOr("POSTGRES_DB", "rgo")
+type DatabaseOptions struct {
+	Host string `env:"POSTGRES_HOST" envDefault:"localhost"`
+	Port string `env:"POSTGRES_PORT" envDefault:"5432"`
+	User string `env:"POSTGRES_USER" envDefault:"rgo"`
+	Name string `env:"POSTGRES_DB" envDefault:"rgo"`
 
-	dsn := fmt.Sprintf(
+	MaxIdleConns    int           `env:"DB_MAX_IDLE_CONNS" envDefault:"10"`
+	MaxOpenConns    int           `env:"DB_MAX_OPEN_CONNS" envDefault:"100"`
+	MaxConnLifetime time.Duration `env:"DB_MAX_CONN_LIFETIME" envDefault:"1h"`
+}
+
+func LoadDatabaseOptions() *DatabaseOptions {
+	var dbo DatabaseOptions
+	if err := env.Parse(&dbo); err != nil {
+		panic(err)
+	}
+	return &dbo
+}
+
+func (dbo *DatabaseOptions) password() string {
+	if val := os.Getenv("POSTGRES_PASSWORD"); val != "" {
+		return val
+	}
+
+	return "password"
+}
+
+func (dbo *DatabaseOptions) dsn() string {
+	return fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s",
-		dbhost,
-		dbport,
-		dbuser,
-		dbpass,
-		dbname,
+		dbo.Host,
+		dbo.Port,
+		dbo.User,
+		dbo.password(),
+		dbo.Name,
 	)
+}
 
-	fmt.Printf("connecting to database dsn=%s\n", dsn)
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+var Client = sync.OnceValue(func() *gorm.DB {
+	dbo := LoadDatabaseOptions()
+
+	fmt.Printf("connecting to database")
+	db, err := gorm.Open(postgres.Open(dbo.dsn()), &gorm.Config{})
 	if err != nil {
 		slog.Error("failed to open database connection", "error", err)
 		panic(err)
@@ -46,10 +72,11 @@ var Client = sync.OnceValue(func() *gorm.DB {
 		slog.Error("failed to get *sql.DB from gorm.DB")
 		panic(err)
 	}
+
 	// Connection pooling settings
-	sqlDB.SetMaxIdleConns(10)
-	sqlDB.SetMaxOpenConns(100)
-	sqlDB.SetConnMaxLifetime(1 * time.Hour)
+	sqlDB.SetMaxIdleConns(dbo.MaxIdleConns)
+	sqlDB.SetMaxOpenConns(dbo.MaxOpenConns)
+	sqlDB.SetConnMaxLifetime(dbo.MaxConnLifetime)
 
 	if err := db.Use(tracing.NewPlugin()); err != nil {
 		slog.Error("failed to setup database tracing", "error", err)
