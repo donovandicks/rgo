@@ -29,7 +29,7 @@ func (Rule) TableName() string {
 type EvaluationEvent struct {
 	ID           uint           `gorm:"primaryKey;autoIncrement"`
 	CreatedAt    time.Time      `gorm:"autoCreateTime"`
-	RuleID       uuid.UUID      `gorm:"type:text;not null"`
+	RuleID       uuid.UUID      `gorm:"type:uuid;not null"`
 	Result       bool           `gorm:"type:bool;not null"`
 	Explanation  sql.NullString `gorm:"type:text"`
 	LatencyMicro int64          `gorm:"type:bigint;not null"`
@@ -41,7 +41,7 @@ func (EvaluationEvent) TableName() string {
 
 type Aggregate struct {
 	gorm.Model
-	RuleID         datatypes.UUID `gorm:"type:text;not null;index:idx_rule_id_window_start"`
+	RuleID         datatypes.UUID `gorm:"type:uuid;not null;index:idx_rule_id_window_start"`
 	WindowStart    time.Time      `gorm:"not null;index:idx_rule_id_window_start"`
 	WindowEnd      time.Time      `gorm:"not null"`
 	ExecCount      int            `gorm:"type:integer;not null"`
