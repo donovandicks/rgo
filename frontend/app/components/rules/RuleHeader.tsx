@@ -40,7 +40,7 @@ export function RuleHeader({
             type="button"
             variant="outline"
             onClick={onValidate}
-            className="hover:bg-secondary/60"
+            className="bg-card hover:bg-secondary/60"
           >
             Validate
           </Button>

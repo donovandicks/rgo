@@ -45,7 +45,7 @@ export function GenerateRuleButton({ onGenerate }: GenerateRuleButtonProps) {
           id="generate"
           type="button"
           variant="outline"
-          className="relative overflow-hidden hover:bg-secondary/60"
+          className="relative overflow-hidden bg-card hover:bg-secondary/60"
           onClick={() => setIsOpen(true)}
           onMouseEnter={() => {
             setHasHovered(true);
