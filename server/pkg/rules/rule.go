@@ -105,6 +105,12 @@ func (r *Rule) Eval(ctx context.Context, data map[string]any) *EvalResult {
 	return result
 }
 
+func (r *Rule) Size() int {
+	size := 0
+	r.Graph.Walk(func(_ *Node) { size++ })
+	return size
+}
+
 func (r *Rule) Validate() error {
 	var errs ValidationErrors
 

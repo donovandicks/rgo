@@ -232,6 +232,26 @@ func TestRule_Eval(t *testing.T) {
 	}
 }
 
+func TestRule_size(t *testing.T) {
+	t.Parallel()
+
+	root := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold")}
+	current := root
+
+	for range 32 {
+		next := &rules.Node{Condition: rules.NewCondition("team", rules.OpEquals, "Gold")}
+		current.Edges = &rules.Edges{Kind: rules.EdgeAnd, Nodes: []*rules.Node{next}}
+		current = next
+	}
+
+	rule := rules.Rule{
+		Name:  "Large Graph",
+		Graph: root,
+	}
+
+	assert.Equal(t, 33, rule.Size())
+}
+
 func TestRule_graphSizeExceeded(t *testing.T) {
 	t.Parallel()
 
