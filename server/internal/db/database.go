@@ -38,6 +38,19 @@ func LoadDatabaseOptions() *DatabaseOptions {
 	return &dbo
 }
 
+func (dbo *DatabaseOptions) String() string {
+	return fmt.Sprintf(
+		"postgresql://%s@%s:*****:%s/%s; maxIdle=%d maxOpen=%d maxLife=%s",
+		dbo.Host,
+		dbo.User,
+		dbo.Port,
+		dbo.Name,
+		dbo.MaxIdleConns,
+		dbo.MaxOpenConns,
+		dbo.MaxConnLifetime,
+	)
+}
+
 func (dbo *DatabaseOptions) password() string {
 	if val := os.Getenv("POSTGRES_PASSWORD"); val != "" {
 		return val
@@ -60,7 +73,7 @@ func (dbo *DatabaseOptions) dsn() string {
 var Client = sync.OnceValue(func() *gorm.DB {
 	dbo := LoadDatabaseOptions()
 
-	fmt.Printf("connecting to database")
+	slog.Info("connecting to database", "options", dbo.String())
 	db, err := gorm.Open(postgres.Open(dbo.dsn()), &gorm.Config{})
 	if err != nil {
 		slog.Error("failed to open database connection", "error", err)
