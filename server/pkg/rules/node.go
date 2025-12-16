@@ -68,6 +68,17 @@ func (n *Node) Eval(data map[string]any, traces *[]EvalTrace) bool {
 	return currResult
 }
 
+func (n *Node) Walk(visit func(*Node)) {
+	visit(n)
+	if !n.HasEdges() {
+		return
+	}
+
+	for _, edge := range n.Edges.Nodes {
+		edge.Walk(visit)
+	}
+}
+
 func (n *Node) Hash() [32]byte {
 	hasher := sha256.New()
 
