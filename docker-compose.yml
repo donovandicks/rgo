@@ -48,6 +48,7 @@ services:
       dockerfile: web.Dockerfile
       args:
         VITE_API_URL: http://rgo:9000
+        DENO_VERSION: ${DENO_VERSION:-2.6.1}
     ports:
       - "5173:5173"
       - "4173:4173"

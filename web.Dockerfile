@@ -1,4 +1,5 @@
-FROM denoland/deno:2.5.6 AS deps
+ARG DENO_VERSION
+FROM denoland/deno:${DENO_VERSION} AS deps
 
 WORKDIR /app
 
@@ -6,7 +7,7 @@ COPY deno.jsonc .
 COPY deno.lock .
 RUN deno install --frozen
 
-FROM denoland/deno:2.5.6 AS build
+FROM denoland/deno:${DENO_VERSION} AS build
 
 WORKDIR /app
 
@@ -17,7 +18,7 @@ COPY ./frontend/ ./frontend/
 
 RUN deno task build
 
-FROM denoland/deno:2.5.6 AS prod
+FROM denoland/deno:${DENO_VERSION} AS prod
 
 ARG VITE_API_URL
 

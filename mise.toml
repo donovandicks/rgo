@@ -138,7 +138,10 @@ watchexec -r -e go -i "server/internal/db/**" -- mise run run-backend
 
 [tasks.build-frontend-container]
 description = "Build the frontend docker container"
-run = "docker buildx bake web"
+run = '''
+DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
+DENO_VERSION=${DENO_VERSION} docker buildx bake web
+'''
 
 [tasks.dev-frontend]
 description = "Start frontend services locally with hot reloading"
@@ -162,13 +165,14 @@ flag "-p --profiles <profiles>" {
 '''
 run = '''
 #!/usr/bin/env bash
+DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
 
 if [ -n "${usage_profiles}" ]; then
   echo "setting profile flag to ${usage_profiles}"
   export COMPOSE_PROFILES=${usage_profiles}
 fi
 
-docker compose up --build --wait -d
+DENO_VERSION=${DENO_VERSION} docker compose up --build --wait -d
 '''
 
 [tasks.down]
@@ -181,11 +185,12 @@ flag "-p --profiles <profiles>" {
 '''
 run = '''
 #!/usr/bin/env bash
+DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
 
 if [ -n "${usage_profiles}" ]; then
   echo "setting profile flag to ${usage_profiles}"
   export COMPOSE_PROFILES=${usage_profiles}
 fi
 
-docker compose down --remove-orphans
+DENO_VERSION=${DENO_VERSION} docker compose down --remove-orphans
 '''
