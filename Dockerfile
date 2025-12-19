@@ -1,4 +1,5 @@
-FROM golang:1.25 AS setup
+ARG GO_VERSION
+FROM golang:${GO_VERSION} AS setup
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download

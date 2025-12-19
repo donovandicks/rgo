@@ -106,7 +106,11 @@ depends = ["build-healthcheck", "build-main"]
 
 [tasks.build-backend-container]
 description = "Build the backend docker container"
-run = "docker buildx bake rgo"
+run = '''
+GO_VERSION=$(grep -E "go \d.\d{2}" go.mod | awk '{print $2}')
+echo "using GO_VERSION=${GO_VERSION}"
+GO_VERSION=${GO_VERSION} docker buildx bake rgo
+'''
 
 [tasks.run-backend]
 description = "Run the compiled backend application"
@@ -140,6 +144,7 @@ watchexec -r -e go -i "server/internal/db/**" -- mise run run-backend
 description = "Build the frontend docker container"
 run = '''
 DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
+echo "using DENO_VERSION=${DENO_VERSION}"
 DENO_VERSION=${DENO_VERSION} docker buildx bake web
 '''
 
@@ -166,13 +171,18 @@ flag "-p --profiles <profiles>" {
 run = '''
 #!/usr/bin/env bash
 DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
+GO_VERSION=$(grep -E "go \d.\d{2}" go.mod | awk '{print $2}')
+
+echo "using DENO_VERSION=${DENO_VERSION} GO_VERSION=${GO_VERSION}"
 
 if [ -n "${usage_profiles}" ]; then
   echo "setting profile flag to ${usage_profiles}"
   export COMPOSE_PROFILES=${usage_profiles}
 fi
 
-DENO_VERSION=${DENO_VERSION} docker compose up --build --wait -d
+DENO_VERSION=${DENO_VERSION} \
+GO_VERSION=${GO_VERSION} \
+docker compose up --build --wait -d
 '''
 
 [tasks.down]
@@ -186,11 +196,16 @@ flag "-p --profiles <profiles>" {
 run = '''
 #!/usr/bin/env bash
 DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
+GO_VERSION=$(grep -E "go \d.\d{2}" go.mod | awk '{print $2}')
+
+echo "using DENO_VERSION=${DENO_VERSION} GO_VERSION=${GO_VERSION}"
 
 if [ -n "${usage_profiles}" ]; then
   echo "setting profile flag to ${usage_profiles}"
   export COMPOSE_PROFILES=${usage_profiles}
 fi
 
-DENO_VERSION=${DENO_VERSION} docker compose down --remove-orphans
+DENO_VERSION=${DENO_VERSION} \
+GO_VERSION=${GO_VERSION} \
+docker compose down --remove-orphans
 '''
