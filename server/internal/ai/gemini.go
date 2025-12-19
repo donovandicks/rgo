@@ -14,15 +14,16 @@ import (
 const (
 	ProviderGemini Provider = "gemini"
 
-	Gemini3ProPreview string = "gemini-3-pro-preview"
-	Gemini25Pro       string = "gemini-2.5.pro"
-	Gemini25Flash     string = "gemini-2.5-flash"
+	Gemini3Pro    string = "gemini-3-pro-preview"
+	Gemini3Flash  string = "gemini-3-flash-preview"
+	Gemini25Pro   string = "gemini-2.5.pro"
+	Gemini25Flash string = "gemini-2.5-flash"
 )
 
 var EmbeddingDimensions int32 = 1536
 
 var GeminiModels = []string{
-	Gemini3ProPreview,
+	Gemini3Pro,
 	Gemini25Pro,
 	Gemini25Flash,
 }

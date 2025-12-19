@@ -63,7 +63,7 @@ var generatorPrompt string = new(ai.PromptBuilder).
 
 var GeneratorOptions = []ai.AgentBuilderOption{
 	ai.WithProvider(ai.ProviderGemini),
-	ai.WithModel(ai.Gemini3ProPreview),
+	ai.WithModel(ai.Gemini3Pro),
 	ai.WithName("rule-generator"),
 	ai.WithResponseSchema("rule_schema", "The desired schema of the generated rule", rules.RuleSchema()),
 	ai.WithSystemPrompt(generatorPrompt),
