@@ -23,9 +23,9 @@
   },
   "imports": {
     "@/": "./frontend/app/",
-    "@std/async": "jsr:@std/async@^1.0.15",
-    "@std/path": "jsr:@std/path@^1.1.3",
-    "@std/uuid": "jsr:@std/uuid@^1.0.9",
+    "@std/async": "jsr:@std/async@^1.0.16",
+    "@std/path": "jsr:@std/path@^1.1.4",
+    "@std/uuid": "jsr:@std/uuid@^1.1.0",
     "@std/yaml": "jsr:@std/yaml@^1.0.10",
     // radix-ui
     "@radix-ui/react-label": "npm:@radix-ui/react-label@^2.1.8",
