@@ -10,11 +10,9 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-var (
-	templateFuncMap = template.FuncMap{
-		"kebabify": Kebabify,
-	}
-)
+var templateFuncMap = template.FuncMap{
+	"kebabify": Kebabify,
+}
 
 // Outcome defines business outcomes for a set of data that passes a
 // given rule. Static outcomes are static values for all data, and
