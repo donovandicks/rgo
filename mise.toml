@@ -107,7 +107,7 @@ depends = ["build-healthcheck", "build-main"]
 [tasks.build-backend-container]
 description = "Build the backend docker container"
 run = '''
-GO_VERSION=$(grep -E "go \d.\d{2}" go.mod | awk '{print $2}')
+GO_VERSION=$(grep "go" .tool-versions | awk '{print $2}')
 echo "using GO_VERSION=${GO_VERSION}"
 GO_VERSION=${GO_VERSION} docker buildx bake rgo
 '''
@@ -171,7 +171,7 @@ flag "-p --profiles <profiles>" {
 run = '''
 #!/usr/bin/env bash
 DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
-GO_VERSION=$(grep -E "go \d.\d{2}" go.mod | awk '{print $2}')
+GO_VERSION=$(grep "go" .tool-versions | awk '{print $2}')
 
 echo "using DENO_VERSION=${DENO_VERSION} GO_VERSION=${GO_VERSION}"
 
@@ -196,7 +196,7 @@ flag "-p --profiles <profiles>" {
 run = '''
 #!/usr/bin/env bash
 DENO_VERSION=$(grep "deno" .tool-versions | awk '{print $2}')
-GO_VERSION=$(grep -E "go \d.\d{2}" go.mod | awk '{print $2}')
+GO_VERSION=$(grep "go" .tool-versions | awk '{print $2}')
 
 echo "using DENO_VERSION=${DENO_VERSION} GO_VERSION=${GO_VERSION}"
 
