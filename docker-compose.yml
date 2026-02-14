@@ -70,7 +70,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        GO_VERSION: ${GO_VERSION:-1.25.5}
+        GO_VERSION: ${GO_VERSION:-1.26}
     ports:
       - "9000:9000"
     environment:
